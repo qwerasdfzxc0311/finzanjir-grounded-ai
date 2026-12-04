@@ -20,6 +20,7 @@ class NormalizedKnowledgeRecord:
     facet: str | None = None
     domain: str | None = None
     title: str | None = None
+    structured_facts: Any = None
 
     @property
     def searchable_text(self) -> str:
@@ -93,6 +94,7 @@ def normalize_record(record: Mapping[str, Any]) -> NormalizedKnowledgeRecord:
         facet=str(record["facet"]) if record.get("facet") else None,
         domain=str(record["domain"]) if record.get("domain") else None,
         title=str(record["title"]) if record.get("title") else None,
+        structured_facts=record.get("structured_facts"),
     )
 
 

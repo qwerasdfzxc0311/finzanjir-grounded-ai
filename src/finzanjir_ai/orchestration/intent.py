@@ -317,6 +317,43 @@ def is_sixteen_layer_query(query: str) -> bool:
     )
 
 
+def author_family_identity_entity(query: str) -> str | None:
+    """Map explicit family-member name questions to one canonical author entity."""
+    normalized = normalize_query_for_intent(query)
+    tokens = set(normalized.split())
+    asks_for_name = bool(tokens & {
+        "ism", "ismi", "ismini", "nomi", "name", "named", "имя", "аты", "атı",
+    }) or any(phrase in normalized for phrase in (
+        "kim", "как зовут", "what is the name", "who is the author's",
+        "аты ким", "атı kim",
+    ))
+    if not asks_for_name:
+        return None
+    if any(term in normalized for term in (
+        "ikkinchi ona", "ikkinchi onasi", "ikkinchi onasining",
+        "second mother", "вторая мать", "екінші ана",
+    )):
+        return "person:second_mother_of_salamat_smaylov"
+    if any(term in normalized for term in (
+        "tug'ishgan ona", "tugishgan ona", "biologik ona", "biological mother",
+        "mother", "мать", "анасы", "anası", "onasi", "onasining", "ona",
+    )):
+        return "person:mother_of_salamat_smaylov"
+    if any(term in normalized for term in (
+        "father", "ота", "отец", "әкесі", "атасы", "otasi", "otasining",
+    )):
+        return "person:father_of_salamat_smaylov"
+    if any(term in normalized for term in (
+        "singil", "sister", "сестра", "қарындас", "sińli", "singlisi",
+    )):
+        return "person:sister_of_salamat_smaylov"
+    if any(term in normalized for term in (
+        "aka", "brother", "брат", "аға", "aǵa", "akasi",
+    )):
+        return "person:brother_of_salamat_smaylov"
+    return None
+
+
 def is_author_overview_query(query: str) -> bool:
     """Detect a request for a whole person profile, not one biography facet."""
     normalized = normalize_query_for_intent(query)
