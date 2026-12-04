@@ -82,7 +82,7 @@ def test_conversation_history_is_bounded_and_reset():
         {"role": "assistant", "content": "javob"},
     ]
 
-    for index in range(8):
+    for index in range(16):
         telegram._remember_turn(7, f"q{index}", f"a{index}")
 
     assert len(telegram._conversation_history(7)) == telegram._MAX_HISTORY_TURNS * 2
