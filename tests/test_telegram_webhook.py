@@ -132,8 +132,7 @@ def test_telegram_registration_uses_webhook_secret(monkeypatch):
     class FakeAsyncClient:
         def __init__(self, timeout):
             self.timeout = timeout
-            self.request_url = None
-            self.request_json = None
+            self.calls = []
 
         async def __aenter__(self):
             return self
@@ -142,10 +141,16 @@ def test_telegram_registration_uses_webhook_secret(monkeypatch):
             return False
 
         async def post(self, url, json):
-            self.request_url = url
-            self.request_json = json
-            assert json["secret_token"] == "test_webhook_secret_123"
-            assert json["url"] == "https://finzanjir.example/api/telegram/webhook"
+            self.calls.append((url, json))
+            if url.endswith("/setWebhook"):
+                assert json["secret_token"] == "test_webhook_secret_123"
+                assert json["url"] == "https://finzanjir.example/api/telegram/webhook"
+            elif url.endswith("/setMyCommands"):
+                commands = {item["command"] for item in json["commands"]}
+                assert {"start", "help", "about", "project", "signals", "status", "privacy", "reset"} <= commands
+                assert all(len(item["description"]) <= 256 for item in json["commands"])
+            else:
+                raise AssertionError(f"Unexpected Telegram API endpoint: {url}")
             return FakeResponse()
 
     monkeypatch.setattr(telegram.httpx, "AsyncClient", FakeAsyncClient)
@@ -157,6 +162,7 @@ def test_telegram_registration_uses_webhook_secret(monkeypatch):
 
     assert response.status_code == 200
     assert response.json()["ok"] is True
+    assert response.json()["commands_configured"] is True
 
 
 def test_telegram_memory_chat_key_is_hashed_and_history_is_bounded():
