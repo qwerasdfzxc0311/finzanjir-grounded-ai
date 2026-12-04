@@ -105,6 +105,7 @@ test("Telegram memory API rejects malformed keys and oversized ciphertext", asyn
 function guardDb() {
   const updates = new Map();
   const limits = new Map();
+  const locks = new Map();
   return {
     prepare(sql) {
       return {
@@ -122,6 +123,21 @@ function guardDb() {
               return null;
             },
             async run() {
+              if (sql.includes("INSERT INTO telegram_chat_processing_locks")) {
+                const [chat, updateId, lease, expiry, now] = args;
+                const existing = locks.get(chat);
+                if (!existing || existing.lease_until <= now) {
+                  locks.set(chat, { update_id: updateId, lease_until: lease, expires_at: expiry });
+                  return { meta: { changes: 1 } };
+                }
+                return { meta: { changes: 0 } };
+              }
+              if (sql.includes("DELETE FROM telegram_chat_processing_locks")) {
+                const [chat, updateId] = args;
+                const existing = locks.get(chat);
+                if (existing && existing.update_id === updateId) locks.delete(chat);
+                return { meta: { changes: 1 } };
+              }
               if (sql.includes("INSERT INTO telegram_update_guard")) {
                 const [id, chat, lease, expiry, now] = args;
                 const row = updates.get(id);
@@ -200,4 +216,22 @@ test("Telegram durable guard reports an active reservation as pending", async ()
   }), env);
   assert.deepEqual(await (await request()).json(), { acquired: true, limited: false });
   assert.deepEqual(await (await request()).json(), { acquired: false, pending: true });
+});
+
+
+test("Telegram durable guard serializes distinct updates from the same chat", async () => {
+  const env = { DB: guardDb(), TELEGRAM_STORE_TOKEN: "guard-test-token" };
+  const chat = "a".repeat(64);
+  const url = `https://runtime.example/v1/telegram/guard/${chat}`;
+  const headers = { authorization: "Bearer guard-test-token", "content-type": "application/json" };
+  const send = (updateId, action = "reserve") => worker.fetch(new Request(url, {
+    method: "POST", headers, body: JSON.stringify({ action, update_id: updateId }),
+  }), env);
+
+  assert.deepEqual(await (await send(101)).json(), { acquired: true, limited: false });
+  assert.deepEqual(await (await send(102)).json(), { acquired: false, pending: true });
+  assert.deepEqual(await (await send(101, "complete")).json(), { completed: true });
+  assert.deepEqual(await (await send(102)).json(), { acquired: true, limited: false });
+  assert.deepEqual(await (await send(102, "release")).json(), { released: true });
+  assert.deepEqual(await (await send(103)).json(), { acquired: true, limited: false });
 });
