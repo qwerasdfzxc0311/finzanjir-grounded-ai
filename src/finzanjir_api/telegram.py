@@ -173,7 +173,7 @@ async def telegram_webhook(
 async def register_telegram_webhook(
     x_finzanjir_setup_secret: str | None = Header(default=None),
 ) -> JSONResponse:
-    token, _, setup_secret = _credentials()
+    token, webhook_secret, setup_secret = _credentials()
     _check_secret(x_finzanjir_setup_secret, setup_secret)
 
     base_url = (
@@ -193,7 +193,7 @@ async def register_telegram_webhook(
             f"{_TELEGRAM_API}/bot{token}/setWebhook",
             json={
                 "url": f"{base_url}/api/telegram/webhook",
-                "secret_token": secret,
+                "secret_token": webhook_secret,
                 "allowed_updates": ["message"],
                 "drop_pending_updates": False,
             },
