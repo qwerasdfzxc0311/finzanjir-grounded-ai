@@ -330,7 +330,7 @@ async def _ask_finzanjir(
             "question": question[:_MAX_QUESTION_LENGTH],
             "runtime_refs": [],
             "conversation_history": conversation_history[-(_MAX_HISTORY_TURNS * 2):],
-            "model_policy": "auto",
+            "model_policy": "grounded",
         },
     )
     response.raise_for_status()
