@@ -181,11 +181,9 @@ def test_telegram_memory_configuration_is_all_or_nothing(monkeypatch):
         telegram._memory_config()
 
 
-@pytest.mark.asyncio
-async def test_durable_telegram_memory_encrypts_before_sending(monkeypatch):
+def test_durable_telegram_memory_encrypts_before_sending(monkeypatch):
+    import asyncio
     from cryptography.fernet import Fernet
-    import json
-
     encryption_key = Fernet.generate_key().decode("ascii")
     monkeypatch.setenv("FINZANJIR_MEMORY_URL", "https://runtime.example")
     monkeypatch.setenv("FINZANJIR_MEMORY_SERVICE_TOKEN", "service-test-token")
@@ -221,10 +219,10 @@ async def test_durable_telegram_memory_encrypts_before_sending(monkeypatch):
             return FakeResponse({"deleted": True})
 
     client = FakeClient()
-    saved = await telegram._durable_memory(
+    saved = asyncio.run(telegram._durable_memory(
         client, 99, "PUT", [{"role": "user", "content": "savol"}]
-    )
+    ))
     assert saved == [{"role": "user", "content": "savol"}]
-    loaded = await telegram._durable_memory(client, 99, "GET")
+    loaded = asyncio.run(telegram._durable_memory(client, 99, "GET"))
     assert loaded == [{"role": "user", "content": "savol"}]
-    assert await telegram._durable_memory(client, 99, "DELETE") == []
+    assert asyncio.run(telegram._durable_memory(client, 99, "DELETE")) == []
