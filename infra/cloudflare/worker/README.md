@@ -30,4 +30,4 @@ Routes:
 - `PUT /v1/telegram/chats/{64-char-lowercase-hmac}` with JSON `{"ciphertext":"..."}`
 - `DELETE /v1/telegram/chats/{64-char-lowercase-hmac}`
 
-All routes require `Authorization: Bearer <TELEGRAM_STORE_TOKEN>`. The Worker stores ciphertext only and expires records after 24 hours. This API is not enabled for personal data until the operator completes the separate configuration steps.
+All routes require `Authorization: Bearer <TELEGRAM_STORE_TOKEN>`. The Worker stores ciphertext only and expires records after 24 hours. The same optional service exposes authenticated update de-duplication, shared per-chat rate limiting and a per-chat processing lease; apply migrations `0003_telegram_guard_state.sql` and `0004_telegram_chat_serialization.sql` before enabling those controls. This API is not enabled for personal data until the operator completes the separate configuration steps.
