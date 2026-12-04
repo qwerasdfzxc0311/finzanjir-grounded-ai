@@ -39,7 +39,7 @@ Telegram must send the `X-Telegram-Bot-Api-Secret-Token` header. The adapter ver
 - `/reset` — clear the temporary conversation context for the current chat.
 - `/privacy` — explain what is sent to the AI API and the current temporary storage behavior.
 
-Other text messages are sent to the existing FINZANJIR AI answer API. The adapter now passes up to 12 recent user/assistant turns to the answer endpoint, allowing short follow-up questions to use recent context. The history is process-local, limited to 500 chats, expires after 24 hours of inactivity, and is cleared by `/reset`. It is not durable: it is lost when the process restarts or the service is redeployed.
+Other text messages are sent to the existing FINZANJIR AI answer API. The adapter now passes up to 12 recent user/assistant exchanges to the answer endpoint, allowing short follow-up questions to use recent context. The history is process-local, limited to 500 chats, expires after 24 hours of inactivity, and is cleared by `/reset`. It is not durable: it is lost when the process restarts or the service is redeployed.
 
 ## Initial abuse and reliability safeguards
 
