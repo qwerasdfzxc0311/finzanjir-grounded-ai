@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import hashlib
 import hmac
+import json
 import os
 import re
 import time
@@ -8,6 +10,7 @@ from collections import OrderedDict, deque
 from typing import Any
 
 import httpx
+from cryptography.fernet import Fernet, InvalidToken
 from fastapi import APIRouter, Header, HTTPException, Request
 from fastapi.responses import JSONResponse
 
@@ -108,8 +111,8 @@ def _command_reply(text: str) -> str | None:
         "/privacy": (
             "Maxfiylik eslatmasi: bot yuborgan savolingizni FINZANJIR AI API "
             "ga javob tayyorlash uchun uzatadi. Suhbat konteksti hozircha "
-            "server xotirasida vaqtincha saqlanadi va server qayta ishga tushsa "
-            "yo‘qoladi. Karta raqami, parol, SMS-kod yoki boshqa maxfiy "
+            "xavfsiz sozlangan bo‘lsa shifrlangan holda 24 soatgacha saqlanadi; "
+            "aks holda faqat server xotirasida turadi. Karta raqami, parol, SMS-kod yoki boshqa maxfiy "
             "ma’lumotlarni yubormang."
         ),
     }
@@ -128,6 +131,74 @@ def _chat_state(chat_id: int) -> dict[str, Any]:
         _CHAT_STATE.popitem(last=False)
     return state
 
+
+def _memory_config() -> tuple[str, str, Fernet, str] | None:
+    base_url = os.getenv("FINZANJIR_MEMORY_URL", "").strip().rstrip("/")
+    service_token = os.getenv("FINZANJIR_MEMORY_SERVICE_TOKEN", "").strip()
+    encryption_key = os.getenv("TELEGRAM_MEMORY_ENCRYPTION_KEY", "").strip()
+    hash_key = os.getenv("TELEGRAM_MEMORY_HASH_KEY", "").strip()
+    configured = (base_url, service_token, encryption_key, hash_key)
+    if not any(configured):
+        return None
+    if not all(configured) or not base_url.startswith("https://") or len(hash_key) < 32:
+        raise RuntimeError("Telegram durable memory configuration is incomplete.")
+    try:
+        cipher = Fernet(encryption_key.encode("ascii"))
+    except (ValueError, UnicodeEncodeError) as exc:
+        raise RuntimeError("Telegram memory encryption key is invalid.") from exc
+    return base_url, service_token, cipher, hash_key
+
+
+def _memory_chat_key(chat_id: int, hash_key: str) -> str:
+    return hmac.new(hash_key.encode(), str(chat_id).encode(), hashlib.sha256).hexdigest()
+
+
+def _validate_history(value: Any) -> list[dict[str, str]]:
+    if not isinstance(value, list):
+        raise ValueError("Invalid Telegram memory payload.")
+    cleaned: list[dict[str, str]] = []
+    for item in value[-(_MAX_HISTORY_TURNS * 2):]:
+        if not isinstance(item, dict) or item.get("role") not in {"user", "assistant"}:
+            raise ValueError("Invalid Telegram memory item.")
+        content = item.get("content")
+        if not isinstance(content, str):
+            raise ValueError("Invalid Telegram memory content.")
+        cleaned.append({"role": item["role"], "content": content[:_MAX_QUESTION_LENGTH]})
+    return cleaned
+
+
+async def _durable_memory(
+    client: httpx.AsyncClient, chat_id: int, method: str, history: list[dict[str, str]] | None = None
+) -> list[dict[str, str]]:
+    config = _memory_config()
+    if config is None:
+        return _conversation_history(chat_id)
+    base_url, service_token, cipher, hash_key = config
+    key = _memory_chat_key(chat_id, hash_key)
+    headers = {"Authorization": "Bearer " + service_token}
+    url = base_url + "/v1/telegram/chats/" + key
+    if method == "GET":
+        response = await client.get(url, headers=headers)
+        response.raise_for_status()
+        payload = response.json()
+        if not payload.get("found"):
+            return []
+        try:
+            plaintext = cipher.decrypt(payload["ciphertext"].encode("ascii"))
+            return _validate_history(json.loads(plaintext.decode("utf-8")))
+        except (KeyError, TypeError, ValueError, UnicodeEncodeError, InvalidToken) as exc:
+            raise RuntimeError("Stored Telegram memory could not be authenticated.") from exc
+    if method == "PUT":
+        safe_history = _validate_history(history or [])
+        encrypted = cipher.encrypt(json.dumps(safe_history, ensure_ascii=False).encode("utf-8")).decode("ascii")
+        response = await client.put(url, headers=headers, json={"ciphertext": encrypted})
+        response.raise_for_status()
+        return safe_history
+    if method == "DELETE":
+        response = await client.delete(url, headers=headers)
+        response.raise_for_status()
+        return []
+    raise ValueError("Unsupported Telegram memory operation.")
 
 def _conversation_history(chat_id: int) -> list[dict[str, str]]:
     return list(_chat_state(chat_id)["history"])
@@ -283,20 +354,24 @@ async def telegram_webhook(
 
         question = text.strip()[:_MAX_QUESTION_LENGTH]
         command = _command_name(question)
-        if command == "/reset":
-            _clear_conversation(chat_id)
-            reply = "Suhbat xotirasi tozalandi. Yangi savolingizni yuborishingiz mumkin."
-        else:
-            reply = _command_reply(question)
+        reply = _command_reply(question)
 
         try:
             timeout = httpx.Timeout(25.0, connect=8.0)
             async with httpx.AsyncClient(timeout=timeout) as client:
-                if reply is None and _rate_limited(chat_id):
+                if command == "/reset":
+                    _clear_conversation(chat_id)
+                    try:
+                        await _durable_memory(client, chat_id, "DELETE")
+                    except (httpx.HTTPError, RuntimeError, ValueError):
+                        reply = "Xotirani tozalashning serverdagi qismi bajarilmadi. Iltimos, qayta urinib ko‘ring."
+                    else:
+                        reply = "Suhbat xotirasi tozalandi. Yangi savolingizni yuborishingiz mumkin."
+                elif reply is None and _rate_limited(chat_id):
                     reply = "Xabarlar juda tez yuborildi. Iltimos, bir daqiqa kutib, qayta urinib ko‘ring."
                 elif reply is None:
-                    history = _conversation_history(chat_id)
                     try:
+                        history = await _durable_memory(client, chat_id, "GET")
                         reply = await _ask_finzanjir(client, question, history)
                     except (httpx.HTTPError, RuntimeError, ValueError):
                         reply = (
@@ -304,7 +379,15 @@ async def telegram_webhook(
                             "Iltimos, birozdan keyin qayta urinib ko‘ring."
                         )
                     else:
+                        updated_history = history + [
+                            {"role": "user", "content": question[:_MAX_QUESTION_LENGTH]},
+                            {"role": "assistant", "content": reply[:_MAX_QUESTION_LENGTH]},
+                        ]
                         _remember_turn(chat_id, question, reply)
+                        try:
+                            await _durable_memory(client, chat_id, "PUT", updated_history)
+                        except (httpx.HTTPError, RuntimeError, ValueError):
+                            reply = "Javob tayyorlandi, ammo suhbat xotirasini xavfsiz saqlashda muammo yuz berdi. Maxfiy ma’lumot yubormang."
                 await _send_message(client, token, chat_id, reply)
         except httpx.HTTPError as exc:
             raise HTTPException(status_code=502, detail="Telegram message delivery failed.") from exc
