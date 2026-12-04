@@ -26,6 +26,7 @@ export async function runSupervisorTick(env, nowMs = Date.now()) {
       env.DB.prepare("DELETE FROM telegram_chat_memory WHERE expires_at <= ?").bind(now),
       env.DB.prepare("DELETE FROM telegram_update_guard WHERE expires_at <= ?").bind(nowMs),
       env.DB.prepare("DELETE FROM telegram_chat_rate_limits WHERE expires_at <= ?").bind(nowMs),
+      env.DB.prepare("DELETE FROM telegram_chat_processing_locks WHERE expires_at <= ?").bind(nowMs),
     ]);
   } catch (error) {
     // Keep the supervisor available during staged rollout before Telegram migrations are applied.
@@ -126,15 +127,25 @@ async function telegramGuardRoute(request, env, url) {
   const updateKey = String(updateId);
   const now = Date.now();
   if (action === "complete") {
-    await env.DB.prepare(
-      "UPDATE telegram_update_guard SET status = 'completed', lease_until = 0, expires_at = ? WHERE update_id = ? AND chat_key = ?"
-    ).bind(now + 24 * 60 * 60 * 1000, updateKey, chatKey).run();
+    await env.DB.batch([
+      env.DB.prepare(
+        "UPDATE telegram_update_guard SET status = 'completed', lease_until = 0, expires_at = ? WHERE update_id = ? AND chat_key = ?"
+      ).bind(now + 24 * 60 * 60 * 1000, updateKey, chatKey),
+      env.DB.prepare(
+        "DELETE FROM telegram_chat_processing_locks WHERE chat_key = ? AND update_id = ?"
+      ).bind(chatKey, updateKey),
+    ]);
     return json({ completed: true });
   }
   if (action === "release") {
-    await env.DB.prepare(
-      "DELETE FROM telegram_update_guard WHERE update_id = ? AND chat_key = ? AND status = 'processing'"
-    ).bind(updateKey, chatKey).run();
+    await env.DB.batch([
+      env.DB.prepare(
+        "DELETE FROM telegram_update_guard WHERE update_id = ? AND chat_key = ? AND status = 'processing'"
+      ).bind(updateKey, chatKey),
+      env.DB.prepare(
+        "DELETE FROM telegram_chat_processing_locks WHERE chat_key = ? AND update_id = ?"
+      ).bind(chatKey, updateKey),
+    ]);
     return json({ released: true });
   }
 
@@ -158,6 +169,22 @@ async function telegramGuardRoute(request, env, url) {
     return json({ acquired: false, pending: true });
   }
 
+  const lock = await env.DB.prepare(`
+    INSERT INTO telegram_chat_processing_locks(chat_key, update_id, lease_until, expires_at)
+    VALUES (?, ?, ?, ?)
+    ON CONFLICT(chat_key) DO UPDATE SET
+      update_id = excluded.update_id,
+      lease_until = excluded.lease_until,
+      expires_at = excluded.expires_at
+    WHERE telegram_chat_processing_locks.lease_until <= ?
+  `).bind(chatKey, updateKey, now + 60 * 1000, now + 24 * 60 * 60 * 1000, now).run();
+  if ((lock?.meta?.changes ?? 0) < 1) {
+    await env.DB.prepare(
+      "DELETE FROM telegram_update_guard WHERE update_id = ? AND chat_key = ? AND status = 'processing'"
+    ).bind(updateKey, chatKey).run();
+    return json({ acquired: false, pending: true });
+  }
+
   if (body?.count_rate === true) {
     const windowMs = 60 * 1000;
     await env.DB.prepare(`
@@ -176,9 +203,14 @@ async function telegramGuardRoute(request, env, url) {
       "SELECT request_count FROM telegram_chat_rate_limits WHERE chat_key = ?"
     ).bind(chatKey).first();
     if ((bucket?.request_count ?? 0) > 8) {
-      await env.DB.prepare(
-        "UPDATE telegram_update_guard SET status = 'completed', lease_until = 0 WHERE update_id = ?"
-      ).bind(updateKey).run();
+      await env.DB.batch([
+        env.DB.prepare(
+          "UPDATE telegram_update_guard SET status = 'completed', lease_until = 0 WHERE update_id = ?"
+        ).bind(updateKey),
+        env.DB.prepare(
+          "DELETE FROM telegram_chat_processing_locks WHERE chat_key = ? AND update_id = ?"
+        ).bind(chatKey, updateKey),
+      ]);
       return json({ acquired: true, limited: true });
     }
   }
