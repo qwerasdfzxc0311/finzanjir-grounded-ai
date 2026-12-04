@@ -21,6 +21,17 @@ function iso(ms) {
 export async function runSupervisorTick(env, nowMs = Date.now()) {
   if (!env?.DB) throw new Error("D1 binding is not configured");
   const now = iso(nowMs);
+  try {
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM telegram_chat_memory WHERE expires_at <= ?").bind(now),
+      env.DB.prepare("DELETE FROM telegram_update_guard WHERE expires_at <= ?").bind(nowMs),
+      env.DB.prepare("DELETE FROM telegram_chat_rate_limits WHERE expires_at <= ?").bind(nowMs),
+      env.DB.prepare("DELETE FROM telegram_chat_processing_locks WHERE expires_at <= ?").bind(nowMs),
+    ]);
+  } catch (error) {
+    // Keep the supervisor available during staged rollout before Telegram migrations are applied.
+    console.error("Telegram state expiry cleanup unavailable", error?.message || "unknown error");
+  }
   const leaseOwner = crypto.randomUUID();
   const leaseUntil = iso(nowMs + LEASE_MS);
 
@@ -83,9 +94,182 @@ export async function runSupervisorTick(env, nowMs = Date.now()) {
   return { acquired: true, mode: nextMode, event: eventType };
 }
 
+const TELEGRAM_CHAT_KEY_RE = /^[a-f0-9]{64}$/;
+const MAX_CIPHERTEXT_LENGTH = 64 * 1024;
+const MEMORY_TTL_MS = 24 * 60 * 60 * 1000;
+
+function safeTokenEqual(provided, expected) {
+  if (typeof provided !== "string" || typeof expected !== "string" || provided.length !== expected.length) return false;
+  let mismatch = 0;
+  for (let i = 0; i < provided.length; i++) mismatch |= provided.charCodeAt(i) ^ expected.charCodeAt(i);
+  return mismatch === 0;
+}
+
+async function telegramGuardRoute(request, env, url) {
+  const match = url.pathname.match(/^\/v1\/telegram\/guard\/([a-f0-9]{64})$/);
+  if (!match) return null;
+  if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
+  if (!env?.DB || !env?.TELEGRAM_STORE_TOKEN) return json({ error: "not_configured" }, 503);
+  const authorization = request.headers.get("authorization") || "";
+  const provided = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
+  if (!safeTokenEqual(provided, env.TELEGRAM_STORE_TOKEN)) return json({ error: "unauthorized" }, 401);
+
+  let body;
+  try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+  const action = body?.action;
+  const updateId = body?.update_id;
+  if (!["reserve", "complete", "release"].includes(action) ||
+      !Number.isSafeInteger(updateId) || updateId < 0) {
+    return json({ error: "invalid_guard_request" }, 400);
+  }
+
+  const chatKey = match[1];
+  const updateKey = String(updateId);
+  const now = Date.now();
+  if (action === "complete") {
+    await env.DB.batch([
+      env.DB.prepare(
+        "UPDATE telegram_update_guard SET status = 'completed', lease_until = 0, expires_at = ? WHERE update_id = ? AND chat_key = ?"
+      ).bind(now + 24 * 60 * 60 * 1000, updateKey, chatKey),
+      env.DB.prepare(
+        "DELETE FROM telegram_chat_processing_locks WHERE chat_key = ? AND update_id = ?"
+      ).bind(chatKey, updateKey),
+    ]);
+    return json({ completed: true });
+  }
+  if (action === "release") {
+    await env.DB.batch([
+      env.DB.prepare(
+        "DELETE FROM telegram_update_guard WHERE update_id = ? AND chat_key = ? AND status = 'processing'"
+      ).bind(updateKey, chatKey),
+      env.DB.prepare(
+        "DELETE FROM telegram_chat_processing_locks WHERE chat_key = ? AND update_id = ?"
+      ).bind(chatKey, updateKey),
+    ]);
+    return json({ released: true });
+  }
+
+  const reserve = await env.DB.prepare(`
+    INSERT INTO telegram_update_guard(update_id, chat_key, status, lease_until, expires_at)
+    VALUES (?, ?, 'processing', ?, ?)
+    ON CONFLICT(update_id) DO UPDATE SET
+      chat_key = excluded.chat_key,
+      status = 'processing',
+      lease_until = excluded.lease_until,
+      expires_at = excluded.expires_at
+    WHERE telegram_update_guard.status != 'completed'
+      AND telegram_update_guard.lease_until <= ?
+  `).bind(updateKey, chatKey, now + 4 * 60 * 1000, now + 24 * 60 * 60 * 1000, now).run();
+
+  if ((reserve?.meta?.changes ?? 0) < 1) {
+    const existing = await env.DB.prepare(
+      "SELECT status, lease_until FROM telegram_update_guard WHERE update_id = ?"
+    ).bind(updateKey).first();
+    if (existing?.status === "completed") return json({ acquired: false, duplicate: true });
+    return json({ acquired: false, pending: true });
+  }
+
+  const lock = await env.DB.prepare(`
+    INSERT INTO telegram_chat_processing_locks(chat_key, update_id, lease_until, expires_at)
+    VALUES (?, ?, ?, ?)
+    ON CONFLICT(chat_key) DO UPDATE SET
+      update_id = excluded.update_id,
+      lease_until = excluded.lease_until,
+      expires_at = excluded.expires_at
+    WHERE telegram_chat_processing_locks.lease_until <= ?
+  `).bind(chatKey, updateKey, now + 4 * 60 * 1000, now + 24 * 60 * 60 * 1000, now).run();
+  if ((lock?.meta?.changes ?? 0) < 1) {
+    await env.DB.prepare(
+      "DELETE FROM telegram_update_guard WHERE update_id = ? AND chat_key = ? AND status = 'processing'"
+    ).bind(updateKey, chatKey).run();
+    return json({ acquired: false, pending: true });
+  }
+
+  if (body?.count_rate === true) {
+    const windowMs = 60 * 1000;
+    await env.DB.prepare(`
+      INSERT INTO telegram_chat_rate_limits(chat_key, window_started_at, request_count, expires_at)
+      VALUES (?, ?, 1, ?)
+      ON CONFLICT(chat_key) DO UPDATE SET
+        window_started_at = CASE
+          WHEN telegram_chat_rate_limits.window_started_at <= ? THEN excluded.window_started_at
+          ELSE telegram_chat_rate_limits.window_started_at END,
+        request_count = CASE
+          WHEN telegram_chat_rate_limits.window_started_at <= ? THEN 1
+          ELSE telegram_chat_rate_limits.request_count + 1 END,
+        expires_at = excluded.expires_at
+    `).bind(chatKey, now, now + 2 * windowMs, now - windowMs, now - windowMs).run();
+    const bucket = await env.DB.prepare(
+      "SELECT request_count FROM telegram_chat_rate_limits WHERE chat_key = ?"
+    ).bind(chatKey).first();
+    if ((bucket?.request_count ?? 0) > 8) {
+      await env.DB.batch([
+        env.DB.prepare(
+          "UPDATE telegram_update_guard SET status = 'completed', lease_until = 0 WHERE update_id = ?"
+        ).bind(updateKey),
+        env.DB.prepare(
+          "DELETE FROM telegram_chat_processing_locks WHERE chat_key = ? AND update_id = ?"
+        ).bind(chatKey, updateKey),
+      ]);
+      return json({ acquired: true, limited: true });
+    }
+  }
+  return json({ acquired: true, limited: false });
+}
+
+async function telegramMemoryRoute(request, env, url) {
+  const match = url.pathname.match(/^\/v1\/telegram\/chats\/([a-f0-9]{64})$/);
+  if (!match) return null;
+  if (!env?.DB || !env?.TELEGRAM_STORE_TOKEN) return json({ error: "not_configured" }, 503);
+  const authorization = request.headers.get("authorization") || "";
+  const provided = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
+  if (!safeTokenEqual(provided, env.TELEGRAM_STORE_TOKEN)) return json({ error: "unauthorized" }, 401);
+
+  const chatKey = match[1];
+  const now = Date.now();
+  const nowIso = iso(now);
+  if (request.method === "GET") {
+    const row = await env.DB.prepare(
+      "SELECT history_ciphertext FROM telegram_chat_memory WHERE chat_key = ? AND expires_at > ?"
+    ).bind(chatKey, nowIso).first();
+    if (!row) {
+      await env.DB.prepare("DELETE FROM telegram_chat_memory WHERE chat_key = ? AND expires_at <= ?")
+        .bind(chatKey, nowIso).run();
+      return json({ found: false });
+    }
+    return json({ found: true, ciphertext: row.history_ciphertext });
+  }
+  if (request.method === "PUT") {
+    let body;
+    try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+    const ciphertext = body?.ciphertext;
+    if (typeof ciphertext !== "string" || !ciphertext.length || ciphertext.length > MAX_CIPHERTEXT_LENGTH) {
+      return json({ error: "invalid_ciphertext" }, 400);
+    }
+    await env.DB.prepare(`
+      INSERT INTO telegram_chat_memory(chat_key, history_ciphertext, updated_at, expires_at)
+      VALUES (?, ?, ?, ?)
+      ON CONFLICT(chat_key) DO UPDATE SET
+        history_ciphertext = excluded.history_ciphertext,
+        updated_at = excluded.updated_at,
+        expires_at = excluded.expires_at
+    `).bind(chatKey, ciphertext, nowIso, iso(now + MEMORY_TTL_MS)).run();
+    return json({ saved: true });
+  }
+  if (request.method === "DELETE") {
+    await env.DB.prepare("DELETE FROM telegram_chat_memory WHERE chat_key = ?").bind(chatKey).run();
+    return json({ deleted: true });
+  }
+  return json({ error: "method_not_allowed" }, 405);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const guardResponse = await telegramGuardRoute(request, env, url);
+    if (guardResponse) return guardResponse;
+    const memoryResponse = await telegramMemoryRoute(request, env, url);
+    if (memoryResponse) return memoryResponse;
     if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/health")) {
       try {
         await env.DB.prepare("SELECT 1 AS ok").first();
