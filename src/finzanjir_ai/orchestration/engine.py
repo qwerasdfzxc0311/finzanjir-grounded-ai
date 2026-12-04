@@ -22,6 +22,7 @@ from finzanjir_ai.orchestration.intent import (
     is_author_motivation_follow_up,
     is_author_overview_query,
     is_author_critique_query,
+    author_family_identity_entity,
 )
 
 
@@ -205,6 +206,48 @@ class FINZANJIRAI:
                 grounded_context=GroundedContext(items=()),
                 runtime_context=runtime,
             )
+
+        # Exact family-name questions are fact lookups, not biography requests.
+        # Resolve the requested relationship to one author-confirmed entity and
+        # return only its structured name; never let a longer biography outrank it.
+        family_entity_id = author_family_identity_entity(contextual_query)
+        if query_intent == "author" and family_entity_id:
+            family_record = next(
+                (record for record in self.index.records
+                 if record.entity_id == family_entity_id and record.facet == "family_identity"),
+                None,
+            )
+            if family_record is not None:
+                facts = family_record.structured_facts or {}
+                person_name = str(facts.get("person_name") or "").strip()
+                if person_name:
+                    runtime = RuntimeContext.from_refs(
+                        knowledge_refs=(family_record.record_id,),
+                        runtime_refs=runtime_refs,
+                        working_memory_scope=working_memory_scope,
+                    )
+                    answer = AnswerResult(
+                        answer=person_name,
+                        confidence=1.0,
+                        abstained=False,
+                        citations=(family_record.record_id,),
+                        generation_mode="author_family_identity",
+                        provider_status="not_attempted",
+                    )
+                    context_item = GroundedContextItem(
+                        record_id=family_record.record_id,
+                        concept_id=family_record.concept_id,
+                        statement=family_record.statement,
+                        score=1.0,
+                        provenance=family_record.provenance,
+                        evidence=family_record.evidence,
+                        aliases=family_record.aliases,
+                    )
+                    return OrchestrationResult(
+                        answer=answer,
+                        grounded_context=GroundedContext(items=(context_item,)),
+                        runtime_context=runtime,
+                    )
 
         # A broad "tell me about this person" request is an entity lookup,
         # not a keyword-match task. Resolve the canonical entity first, then let
