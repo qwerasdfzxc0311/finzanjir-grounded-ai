@@ -376,6 +376,10 @@ async def telegram_webhook(
         if not isinstance(chat_id, int) or not isinstance(text, str) or not text.strip():
             success = True
             return JSONResponse({"ok": True, "ignored": True})
+        # Do not collect or expose conversational context in group chats.
+        if chat.get("type") != "private":
+            success = True
+            return JSONResponse({"ok": True, "ignored": True})
 
         question = text.strip()[:_MAX_QUESTION_LENGTH]
         command = _command_name(question)
