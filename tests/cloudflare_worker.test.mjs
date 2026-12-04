@@ -107,6 +107,9 @@ function guardDb() {
   const limits = new Map();
   const locks = new Map();
   return {
+    async batch(statements) {
+      return Promise.all(statements.map((statement) => statement.run()));
+    },
     prepare(sql) {
       return {
         bind(...args) {
