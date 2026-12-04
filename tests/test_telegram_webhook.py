@@ -2,6 +2,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from finzanjir_api.app import app
+import finzanjir_api.telegram as telegram
 
 
 client = TestClient(app)
@@ -11,6 +12,17 @@ def _configure(monkeypatch):
     monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "test-token-not-real")
     monkeypatch.setenv("TELEGRAM_WEBHOOK_SECRET", "test_webhook_secret_123")
     monkeypatch.setenv("TELEGRAM_SETUP_SECRET", "test_setup_secret_456")
+
+
+@pytest.fixture(autouse=True)
+def _clear_telegram_memory():
+    telegram._CHAT_STATE.clear()
+    telegram._SEEN_UPDATES.clear()
+    telegram._PENDING_UPDATES.clear()
+    yield
+    telegram._CHAT_STATE.clear()
+    telegram._SEEN_UPDATES.clear()
+    telegram._PENDING_UPDATES.clear()
 
 
 def test_telegram_webhook_requires_configuration(monkeypatch):
@@ -48,6 +60,51 @@ def test_telegram_webhook_acknowledges_non_message_updates(monkeypatch):
     assert response.json() == {"ok": True, "ignored": True}
 
 
+def test_duplicate_telegram_update_is_ignored(monkeypatch):
+    _configure(monkeypatch)
+    headers = {"X-Telegram-Bot-Api-Secret-Token": "test_webhook_secret_123"}
+    payload = {"update_id": 22, "callback_query": {"id": "example"}}
+
+    first = client.post("/api/telegram/webhook", headers=headers, json=payload)
+    second = client.post("/api/telegram/webhook", headers=headers, json=payload)
+
+    assert first.status_code == 200
+    assert second.status_code == 200
+    assert second.json() == {"ok": True, "duplicate": True}
+
+
+def test_conversation_history_is_bounded_and_reset():
+    telegram._remember_turn(7, "savol", "javob")
+    history = telegram._conversation_history(7)
+
+    assert history == [
+        {"role": "user", "content": "savol"},
+        {"role": "assistant", "content": "javob"},
+    ]
+
+    for index in range(8):
+        telegram._remember_turn(7, f"q{index}", f"a{index}")
+
+    assert len(telegram._conversation_history(7)) == telegram._MAX_HISTORY_TURNS
+    telegram._clear_conversation(7)
+    assert telegram._conversation_history(7) == []
+
+
+def test_rate_limit_allows_eight_messages_then_blocks():
+    for _ in range(telegram._RATE_MAX_MESSAGES):
+        assert telegram._rate_limited(10) is False
+    assert telegram._rate_limited(10) is True
+
+
+def test_long_telegram_answer_is_split_without_losing_text():
+    source = ("a" * 3800) + " " + ("b" * 500)
+    chunks = telegram._split_message(source)
+
+    assert len(chunks) == 2
+    assert all(len(chunk) <= telegram._MAX_MESSAGE_LENGTH for chunk in chunks)
+    assert "".join(chunks).replace(" ", "") == source.replace(" ", "")
+
+
 def test_telegram_registration_fails_closed_without_public_https_url(monkeypatch):
     _configure(monkeypatch)
     monkeypatch.delenv("FINZANJIR_PUBLIC_URL", raising=False)
@@ -59,7 +116,6 @@ def test_telegram_registration_fails_closed_without_public_https_url(monkeypatch
     )
 
     assert response.status_code == 503
-
 
 
 def test_telegram_registration_uses_webhook_secret(monkeypatch):
@@ -91,8 +147,6 @@ def test_telegram_registration_uses_webhook_secret(monkeypatch):
             assert json["secret_token"] == "test_webhook_secret_123"
             assert json["url"] == "https://finzanjir.example/api/telegram/webhook"
             return FakeResponse()
-
-    import finzanjir_api.telegram as telegram
 
     monkeypatch.setattr(telegram.httpx, "AsyncClient", FakeAsyncClient)
 
