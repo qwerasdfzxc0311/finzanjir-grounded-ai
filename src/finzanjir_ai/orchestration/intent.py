@@ -190,6 +190,10 @@ def classify_query_intent(query: str) -> str:
         tokens & search_action_markers or tokens & {"youtube", "google", "website", "havola", "link"}
     ):
         return "web_search"
+    # Explicit family-name questions are author identity lookups even when
+    # the user omits the words "muallif" or "FINZANJIR" (e.g. "Ikkinchi onasi kim?").
+    if author_family_identity_entity(query):
+        return "author"
     author_markers = {
         "muallif", "muallifi", "muallifning", "yaratuvchi", "asoschi",
         "biografiya", "tarjimai", "hayoti", "qiziqishlari", "motivatsiya",
