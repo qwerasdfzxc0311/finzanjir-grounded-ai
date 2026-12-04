@@ -229,3 +229,31 @@ def test_family_biography_question_does_not_collapse_to_name_only():
     assert author_family_identity_entity("Muallif onasi haqida aytib ber") is None
     assert author_family_identity_entity("Muallifning onasi ismi kim?") == "person:mother_of_salamat_smaylov"
     assert author_family_identity_entity("Muallifning ikkinchi onasi kim?") == "person:second_mother_of_salamat_smaylov"
+
+
+def test_explicit_family_question_uses_current_turn_not_previous_family_topic():
+    ai = _engine_with_author_profile()
+
+    father = ai.answer(
+        "Finzanjir muallifi otasi kim?",
+        runtime_refs=(),
+        working_memory_scope="family-history-test",
+        conversation_history=(
+            {"role": "user", "content": "Finzanjir muallifi onasi kim?"},
+            {"role": "assistant", "content": "Raygul"},
+        ),
+    )
+    assert father.answer.answer == "Tangrbergen"
+    assert father.answer.citations == ("author_0011",)
+
+    mother = ai.answer(
+        "Muallif onasi kim?",
+        runtime_refs=(),
+        working_memory_scope="family-history-test",
+        conversation_history=(
+            {"role": "user", "content": "Muallifning ikkinchi onasi kim?"},
+            {"role": "assistant", "content": "Tolg'anay"},
+        ),
+    )
+    assert mother.answer.answer == "Raygul"
+    assert mother.answer.citations == ("author_0010",)
