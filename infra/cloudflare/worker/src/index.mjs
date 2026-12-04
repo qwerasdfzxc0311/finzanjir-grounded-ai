@@ -159,7 +159,7 @@ async function telegramGuardRoute(request, env, url) {
       expires_at = excluded.expires_at
     WHERE telegram_update_guard.status != 'completed'
       AND telegram_update_guard.lease_until <= ?
-  `).bind(updateKey, chatKey, now + 60 * 1000, now + 24 * 60 * 60 * 1000, now).run();
+  `).bind(updateKey, chatKey, now + 4 * 60 * 1000, now + 24 * 60 * 60 * 1000, now).run();
 
   if ((reserve?.meta?.changes ?? 0) < 1) {
     const existing = await env.DB.prepare(
@@ -177,7 +177,7 @@ async function telegramGuardRoute(request, env, url) {
       lease_until = excluded.lease_until,
       expires_at = excluded.expires_at
     WHERE telegram_chat_processing_locks.lease_until <= ?
-  `).bind(chatKey, updateKey, now + 60 * 1000, now + 24 * 60 * 60 * 1000, now).run();
+  `).bind(chatKey, updateKey, now + 4 * 60 * 1000, now + 24 * 60 * 60 * 1000, now).run();
   if ((lock?.meta?.changes ?? 0) < 1) {
     await env.DB.prepare(
       "DELETE FROM telegram_update_guard WHERE update_id = ? AND chat_key = ? AND status = 'processing'"
