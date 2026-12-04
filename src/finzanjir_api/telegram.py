@@ -26,6 +26,7 @@ _RATE_WINDOW_SECONDS = 60
 _RATE_MAX_MESSAGES = 8
 _UPDATE_TTL_SECONDS = 10 * 60
 _MAX_TRACKED_UPDATES = 5000
+_TELEGRAM_PROCESSING_LEASE_MS = 4 * 60 * 1000
 
 # Process-local safeguards only. These reset on restart and are not a durable
 # substitute for Redis/Postgres when the service scales beyond one instance.
@@ -486,7 +487,30 @@ async def register_telegram_webhook(
         )
         response.raise_for_status()
         payload = response.json()
+        if not payload.get("ok"):
+            raise HTTPException(status_code=502, detail="Telegram rejected webhook registration.")
 
-    if not payload.get("ok"):
-        raise HTTPException(status_code=502, detail="Telegram rejected webhook registration.")
-    return JSONResponse({"ok": True, "webhook_url": f"{base_url}/api/telegram/webhook"})
+        # Keep the Telegram command picker aligned with the commands the webhook handles.
+        commands_response = await client.post(
+            f"{_TELEGRAM_API}/bot{token}/setMyCommands",
+            json={
+                "commands": [
+                    {"command": "start", "description": "Botni ishga tushirish"},
+                    {"command": "help", "description": "Yordam va qo‘llanma"},
+                    {"command": "about", "description": "FINZANJIR haqida"},
+                    {"command": "project", "description": "Loyiha imkoniyatlari"},
+                    {"command": "signals", "description": "Xavf signallari haqida"},
+                    {"command": "status", "description": "Tizim holati"},
+                    {"command": "privacy", "description": "Maxfiylik haqida"},
+                    {"command": "reset", "description": "Suhbat xotirasini tozalash"},
+                ]
+            },
+        )
+        commands_response.raise_for_status()
+        commands_payload = commands_response.json()
+
+    return JSONResponse({
+        "ok": True,
+        "webhook_url": f"{base_url}/api/telegram/webhook",
+        "commands_configured": bool(commands_payload.get("ok")),
+    })
