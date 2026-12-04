@@ -157,3 +157,74 @@ def test_telegram_registration_uses_webhook_secret(monkeypatch):
 
     assert response.status_code == 200
     assert response.json()["ok"] is True
+
+
+def test_telegram_memory_chat_key_is_hashed_and_history_is_bounded():
+    key = telegram._memory_chat_key(123456789, "x" * 40)
+    assert len(key) == 64
+    assert key != "123456789"
+    history = [{"role": "user", "content": str(i)} for i in range(30)]
+    assert len(telegram._validate_history(history)) == telegram._MAX_HISTORY_TURNS * 2
+
+
+def test_telegram_memory_configuration_is_all_or_nothing(monkeypatch):
+    for name in (
+        "FINZANJIR_MEMORY_URL",
+        "FINZANJIR_MEMORY_SERVICE_TOKEN",
+        "TELEGRAM_MEMORY_ENCRYPTION_KEY",
+        "TELEGRAM_MEMORY_HASH_KEY",
+    ):
+        monkeypatch.delenv(name, raising=False)
+    assert telegram._memory_config() is None
+    monkeypatch.setenv("FINZANJIR_MEMORY_URL", "https://runtime.example")
+    with pytest.raises(RuntimeError):
+        telegram._memory_config()
+
+
+@pytest.mark.asyncio
+async def test_durable_telegram_memory_encrypts_before_sending(monkeypatch):
+    from cryptography.fernet import Fernet
+    import json
+
+    encryption_key = Fernet.generate_key().decode("ascii")
+    monkeypatch.setenv("FINZANJIR_MEMORY_URL", "https://runtime.example")
+    monkeypatch.setenv("FINZANJIR_MEMORY_SERVICE_TOKEN", "service-test-token")
+    monkeypatch.setenv("TELEGRAM_MEMORY_ENCRYPTION_KEY", encryption_key)
+    monkeypatch.setenv("TELEGRAM_MEMORY_HASH_KEY", "h" * 40)
+
+    class FakeResponse:
+        def __init__(self, payload):
+            self.payload = payload
+
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return self.payload
+
+    class FakeClient:
+        async def put(self, url, headers, json):
+            assert url.startswith("https://runtime.example/v1/telegram/chats/")
+            assert headers["Authorization"] == "Bearer service-test-token"
+            assert len(url.rsplit("/", 1)[-1]) == 64
+            assert "savol" not in json["ciphertext"]
+            return FakeResponse({"saved": True})
+
+        async def get(self, url, headers):
+            cipher = Fernet(encryption_key.encode("ascii"))
+            encrypted = cipher.encrypt(
+                '[{"role":"user","content":"savol"}]'.encode("utf-8")
+            ).decode("ascii")
+            return FakeResponse({"found": True, "ciphertext": encrypted})
+
+        async def delete(self, url, headers):
+            return FakeResponse({"deleted": True})
+
+    client = FakeClient()
+    saved = await telegram._durable_memory(
+        client, 99, "PUT", [{"role": "user", "content": "savol"}]
+    )
+    assert saved == [{"role": "user", "content": "savol"}]
+    loaded = await telegram._durable_memory(client, 99, "GET")
+    assert loaded == [{"role": "user", "content": "savol"}]
+    assert await telegram._durable_memory(client, 99, "DELETE") == []
