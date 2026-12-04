@@ -49,7 +49,7 @@ Other text messages are sent to the existing FINZANJIR AI answer API. The adapte
 - Incoming question text sent to the AI endpoint is limited to 1,200 characters.
 - The adapter does not intentionally log chat contents or credentials.
 
-These safeguards are process-local and reset on restart. They are not sufficient for a high-volume public launch or multiple service instances. Before broad public release, move conversation state, rate-limit counters, and update de-duplication to a durable shared store (for example, managed Redis or PostgreSQL), add monitoring and a documented retention/deletion policy, and test abuse controls under load.
+When the optional Cloudflare D1 service is configured, update de-duplication and per-chat rate limits use shared durable state across API instances. Without that configuration, both protections remain process-local and reset on restart. The 60-second processing lease allows a failed webhook update to be retried; completed update IDs are retained for 24 hours. These controls still need load testing, operational monitoring, and a documented retention/deletion policy before broad public release.
 
 ## Safety and deployment
 
@@ -76,4 +76,4 @@ The default remains process-local memory. Durable storage is **opt-in** and is n
 
 The API encrypts the conversation JSON with Fernet before sending it to the Worker. D1 stores only ciphertext, a keyed HMAC chat identifier, and timestamps; the Telegram chat ID and plaintext conversation are not sent to D1. The Worker accepts only an authenticated service token, enforces a 64 KiB ciphertext limit, and expires records after 24 hours. `/reset` deletes the durable record. The encryption and HMAC keys must be kept separately from the database and never committed.
 
-If the durable-memory settings are absent, the bot uses bounded process-local memory. If only some durable settings are present, the adapter fails closed rather than silently switching storage modes. This feature is not enabled by this code change alone: D1 migration, Worker deployment and Render secrets are separate operator steps. Backups, key rotation/recovery, retention verification and multi-instance rate-limit storage remain future work.
+If the durable-memory settings are absent, the bot uses bounded process-local memory. If only some durable settings are present, the adapter fails closed rather than silently switching storage modes. This feature is not enabled by this code change alone: D1 migration, Worker deployment and Render secrets are separate operator steps. Backups, key rotation/recovery, retention verification, load testing and operational monitoring remain future work. The optional D1 configuration also enables shared update de-duplication and per-chat rate limiting through migration `0003_telegram_guard_state.sql`; these controls are not active until the migration and Worker/Render secrets are configured.
