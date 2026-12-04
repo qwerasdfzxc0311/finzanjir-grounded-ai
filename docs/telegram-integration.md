@@ -15,7 +15,7 @@ Do not add either secret to source files, `.env` files committed to Git, or scre
 
 ## Register the webhook
 
-After the branch has been reviewed and deployed to the existing API service, register the webhook by calling. The endpoint also asks Telegram to publish the supported command list (including `/privacy` and `/reset`) in the bot command menu:
+After the branch has been reviewed and deployed to the existing API service, register the webhook by calling the command below. The endpoint also asks Telegram to publish the supported command list (including `/privacy` and `/reset`) in the bot command menu:
 
 ```bash
 curl -X POST "https://finzanjir-grounded-ai-api.onrender.com/api/telegram/register" \
