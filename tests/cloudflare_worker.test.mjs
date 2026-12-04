@@ -142,12 +142,12 @@ function guardDb() {
                 }
                 return { meta: { changes: 1 } };
               }
-              if (sql.includes("UPDATE telegram_update_guard SET status = 'completed'")) {
-                const row = updates.get(args[0]);
-                if (row) { row.status = "completed"; row.lease_until = 0; }
-              } else if (sql.includes("UPDATE telegram_update_guard SET status = 'completed', lease_until")) {
+              if (sql.includes("SET status = 'completed', lease_until = 0, expires_at = ?")) {
                 const row = updates.get(args[1]);
                 if (row && row.chat_key === args[2]) { row.status = "completed"; row.lease_until = 0; row.expires_at = args[0]; }
+              } else if (sql.includes("SET status = 'completed', lease_until = 0 WHERE update_id = ?")) {
+                const row = updates.get(args[0]);
+                if (row) { row.status = "completed"; row.lease_until = 0; }
               } else if (sql.includes("DELETE FROM telegram_update_guard")) {
                 const row = updates.get(args[0]);
                 if (row && row.chat_key === args[1] && row.status === "processing") updates.delete(args[0]);
