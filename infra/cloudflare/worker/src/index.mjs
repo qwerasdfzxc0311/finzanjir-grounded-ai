@@ -83,9 +83,68 @@ export async function runSupervisorTick(env, nowMs = Date.now()) {
   return { acquired: true, mode: nextMode, event: eventType };
 }
 
+const TELEGRAM_CHAT_KEY_RE = /^[a-f0-9]{64}$/;
+const MAX_CIPHERTEXT_LENGTH = 64 * 1024;
+const MEMORY_TTL_MS = 24 * 60 * 60 * 1000;
+
+function safeTokenEqual(provided, expected) {
+  if (typeof provided !== "string" || typeof expected !== "string" || provided.length !== expected.length) return false;
+  let mismatch = 0;
+  for (let i = 0; i < provided.length; i++) mismatch |= provided.charCodeAt(i) ^ expected.charCodeAt(i);
+  return mismatch === 0;
+}
+
+async function telegramMemoryRoute(request, env, url) {
+  const match = url.pathname.match(/^\/v1\/telegram\/chats\/([a-f0-9]{64})$/);
+  if (!match) return null;
+  if (!env?.DB || !env?.TELEGRAM_STORE_TOKEN) return json({ error: "not_configured" }, 503);
+  const authorization = request.headers.get("authorization") || "";
+  const provided = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
+  if (!safeTokenEqual(provided, env.TELEGRAM_STORE_TOKEN)) return json({ error: "unauthorized" }, 401);
+
+  const chatKey = match[1];
+  const now = Date.now();
+  const nowIso = iso(now);
+  if (request.method === "GET") {
+    const row = await env.DB.prepare(
+      "SELECT history_ciphertext FROM telegram_chat_memory WHERE chat_key = ? AND expires_at > ?"
+    ).bind(chatKey, nowIso).first();
+    if (!row) {
+      await env.DB.prepare("DELETE FROM telegram_chat_memory WHERE chat_key = ? AND expires_at <= ?")
+        .bind(chatKey, nowIso).run();
+      return json({ found: false });
+    }
+    return json({ found: true, ciphertext: row.history_ciphertext });
+  }
+  if (request.method === "PUT") {
+    let body;
+    try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+    const ciphertext = body?.ciphertext;
+    if (typeof ciphertext !== "string" || !ciphertext.length || ciphertext.length > MAX_CIPHERTEXT_LENGTH) {
+      return json({ error: "invalid_ciphertext" }, 400);
+    }
+    await env.DB.prepare(`
+      INSERT INTO telegram_chat_memory(chat_key, history_ciphertext, updated_at, expires_at)
+      VALUES (?, ?, ?, ?)
+      ON CONFLICT(chat_key) DO UPDATE SET
+        history_ciphertext = excluded.history_ciphertext,
+        updated_at = excluded.updated_at,
+        expires_at = excluded.expires_at
+    `).bind(chatKey, ciphertext, nowIso, iso(now + MEMORY_TTL_MS)).run();
+    return json({ saved: true });
+  }
+  if (request.method === "DELETE") {
+    await env.DB.prepare("DELETE FROM telegram_chat_memory WHERE chat_key = ?").bind(chatKey).run();
+    return json({ deleted: true });
+  }
+  return json({ error: "method_not_allowed" }, 405);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const memoryResponse = await telegramMemoryRoute(request, env, url);
+    if (memoryResponse) return memoryResponse;
     if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/health")) {
       try {
         await env.DB.prepare("SELECT 1 AS ok").first();
