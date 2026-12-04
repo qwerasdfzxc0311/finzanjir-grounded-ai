@@ -57,3 +57,23 @@ These safeguards are process-local and reset on restart. They are not sufficient
 - A risk signal is not proof of guilt. The bot must not make authoritative financial or account-blocking decisions.
 - Keep the existing API health check at `/api/health`.
 - The webhook and setup endpoint use different secret headers and fail closed when configuration is missing or the secrets are identical.
+
+## Optional durable encrypted conversation memory
+
+The default remains process-local memory. Durable storage is **opt-in** and is not active until every setting below is configured and the Cloudflare migration is applied.
+
+1. Apply the D1 migration from `infra/cloudflare/worker`:
+   `wrangler d1 migrations apply finzanjir-memory-v1 --remote`
+2. Deploy the Worker after setting its service credential:
+   `wrangler secret put TELEGRAM_STORE_TOKEN`
+   Use a newly generated random value; do not put it in Git or chat.
+3. In the Render API service, set:
+   - `FINZANJIR_MEMORY_URL`: the deployed HTTPS base URL of the `finzanjir-runtime` Worker.
+   - `FINZANJIR_MEMORY_SERVICE_TOKEN`: the same random service credential configured as the Worker secret.
+   - `TELEGRAM_MEMORY_ENCRYPTION_KEY`: a Fernet key generated on a trusted device with Python `Fernet.generate_key()`.
+   - `TELEGRAM_MEMORY_HASH_KEY`: a separate random secret of at least 32 characters.
+4. Restart/redeploy the API service after configuration.
+
+The API encrypts the conversation JSON with Fernet before sending it to the Worker. D1 stores only ciphertext, a keyed HMAC chat identifier, and timestamps; the Telegram chat ID and plaintext conversation are not sent to D1. The Worker accepts only an authenticated service token, enforces a 64 KiB ciphertext limit, and expires records after 24 hours. `/reset` deletes the durable record. The encryption and HMAC keys must be kept separately from the database and never committed.
+
+If the durable-memory settings are absent, the bot uses bounded process-local memory. If only some durable settings are present, the adapter fails closed rather than silently switching storage modes. This feature is not enabled by this code change alone: D1 migration, Worker deployment and Render secrets are separate operator steps. Backups, key rotation/recovery, retention verification and multi-instance rate-limit storage remain future work.
