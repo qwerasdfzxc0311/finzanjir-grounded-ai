@@ -226,3 +226,34 @@ def test_durable_telegram_memory_encrypts_before_sending(monkeypatch):
     loaded = asyncio.run(telegram._durable_memory(client, 99, "GET"))
     assert loaded == [{"role": "user", "content": "savol"}]
     assert asyncio.run(telegram._durable_memory(client, 99, "DELETE")) == []
+
+
+def test_durable_telegram_guard_uses_hashed_chat_key_and_shared_store(monkeypatch):
+    import asyncio
+    from cryptography.fernet import Fernet
+
+    monkeypatch.setenv("FINZANJIR_MEMORY_URL", "https://runtime.example")
+    monkeypatch.setenv("FINZANJIR_MEMORY_SERVICE_TOKEN", "service-test-token")
+    monkeypatch.setenv("TELEGRAM_MEMORY_ENCRYPTION_KEY", Fernet.generate_key().decode("ascii"))
+    monkeypatch.setenv("TELEGRAM_MEMORY_HASH_KEY", "g" * 40)
+
+    class FakeResponse:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {"acquired": True, "limited": False}
+
+    class FakeClient:
+        async def post(self, url, headers, json):
+            assert url.startswith("https://runtime.example/v1/telegram/guard/")
+            assert len(url.rsplit("/", 1)[-1]) == 64
+            assert "123456789" not in url
+            assert headers["Authorization"] == "Bearer service-test-token"
+            assert json == {"action": "reserve", "update_id": 314, "count_rate": True}
+            return FakeResponse()
+
+    result = asyncio.run(telegram._durable_guard(
+        FakeClient(), 123456789, 314, "reserve", count_rate=True
+    ))
+    assert result == {"acquired": True, "limited": False}
