@@ -47,6 +47,7 @@ Other text messages are sent to the existing FINZANJIR AI answer API. The adapte
 - Duplicate Telegram update IDs are ignored for a short process-local window.
 - Long AI responses are split into Telegram-sized messages instead of silently truncated.
 - Incoming question text sent to the AI endpoint is limited to 1,200 characters.
+- The assistant processes private chats only; group and supergroup messages are ignored to avoid shared conversation context.
 - The adapter does not intentionally log chat contents or credentials.
 
 When the optional Cloudflare D1 service is configured, update de-duplication and per-chat rate limits use shared durable state across API instances. Without that configuration, both protections remain process-local and reset on restart. The four-minute processing lease gives normal AI responses and multi-part Telegram replies more time to finish before a failed webhook update can be retried; completed update IDs are retained for 24 hours. These controls still need load testing, operational monitoring, and a documented retention/deletion policy before broad public release.
