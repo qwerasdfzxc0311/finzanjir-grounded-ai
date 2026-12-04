@@ -3,6 +3,8 @@ from __future__ import annotations
 import hmac
 import os
 import re
+import time
+from collections import OrderedDict, deque
 from typing import Any
 
 import httpx
@@ -13,6 +15,20 @@ router = APIRouter(prefix="/api/telegram", tags=["telegram"])
 
 _TELEGRAM_API = "https://api.telegram.org"
 _MAX_MESSAGE_LENGTH = 3900
+_MAX_QUESTION_LENGTH = 1200
+_MAX_HISTORY_TURNS = 12
+_MAX_TRACKED_CHATS = 500
+_CHAT_TTL_SECONDS = 24 * 60 * 60
+_RATE_WINDOW_SECONDS = 60
+_RATE_MAX_MESSAGES = 8
+_UPDATE_TTL_SECONDS = 10 * 60
+_MAX_TRACKED_UPDATES = 5000
+
+# Process-local safeguards only. These reset on restart and are not a durable
+# substitute for Redis/Postgres when the service scales beyond one instance.
+_CHAT_STATE: OrderedDict[int, dict[str, Any]] = OrderedDict()
+_SEEN_UPDATES: OrderedDict[int, float] = OrderedDict()
+_PENDING_UPDATES: set[int] = set()
 
 
 def _credentials() -> tuple[str, str, str]:
@@ -46,8 +62,13 @@ def _check_secret(provided: str | None, expected: str) -> None:
         raise HTTPException(status_code=403, detail="Invalid webhook secret.")
 
 
+def _command_name(text: str) -> str:
+    first = text.strip().split(maxsplit=1)
+    return first[0].split("@", 1)[0].lower() if first else ""
+
+
 def _command_reply(text: str) -> str | None:
-    command = text.strip().split(maxsplit=1)[0].split("@", 1)[0].lower()
+    command = _command_name(text)
     replies = {
         "/start": (
             "Assalomu alaykum! Men FINZANJIR AI yordamchisiman.\n\n"
@@ -59,7 +80,8 @@ def _command_reply(text: str) -> str | None:
         "/help": (
             "Savolingizni yozing — FINZANJIR AI mavjud bilimlar asosida javob beradi.\n"
             "/about — loyiha haqida\n/project — imkoniyatlar va cheklovlar\n"
-            "/signals — xavf signallari tamoyili\n/status — xizmat holati"
+            "/signals — xavf signallari tamoyili\n/status — xizmat holati\n"
+            "/reset — suhbat xotirasini tozalash\n/privacy — ma’lumotlar haqida"
         ),
         "/about": (
             "FINZANJIR — moliyaviy xavfsizlik va xatarlarni tahlil qilishga "
@@ -78,27 +100,127 @@ def _command_reply(text: str) -> str | None:
             "qonuniy tartibda ko‘rib chiqilishi kerak."
         ),
         "/status": (
-            "Telegram bilan aloqa qatlami sozlangan bo‘lsa, bot ishlaydi. "
-            "FINZANJIR AI va uning bilim manbalari mavjud konfiguratsiyaga bog‘liq. "
-            "Bu javob bank tizimlariga ulanish borligini anglatmaydi."
+            "Telegram webhook va javob yuborish qatlami ishlayotgan bo‘lsa, bot "
+            "xabarlarni qabul qila oladi. AI javoblari FINZANJIR API va mavjud "
+            "bilim manbalariga bog‘liq. Bu bank tizimlariga ulanish borligini "
+            "anglatmaydi."
+        ),
+        "/privacy": (
+            "Maxfiylik eslatmasi: bot yuborgan savolingizni FINZANJIR AI API "
+            "ga javob tayyorlash uchun uzatadi. Suhbat konteksti hozircha "
+            "server xotirasida vaqtincha saqlanadi va server qayta ishga tushsa "
+            "yo‘qoladi. Karta raqami, parol, SMS-kod yoki boshqa maxfiy "
+            "ma’lumotlarni yubormang."
         ),
     }
     return replies.get(command)
 
 
+def _chat_state(chat_id: int) -> dict[str, Any]:
+    now = time.monotonic()
+    state = _CHAT_STATE.get(chat_id)
+    if state is None or now - state["touched"] > _CHAT_TTL_SECONDS:
+        state = {"history": [], "requests": deque(), "touched": now}
+        _CHAT_STATE[chat_id] = state
+    state["touched"] = now
+    _CHAT_STATE.move_to_end(chat_id)
+    while len(_CHAT_STATE) > _MAX_TRACKED_CHATS:
+        _CHAT_STATE.popitem(last=False)
+    return state
+
+
+def _conversation_history(chat_id: int) -> list[dict[str, str]]:
+    return list(_chat_state(chat_id)["history"])
+
+
+def _remember_turn(chat_id: int, question: str, answer: str) -> None:
+    state = _chat_state(chat_id)
+    history = state["history"]
+    history.extend(
+        [
+            {"role": "user", "content": question[:_MAX_QUESTION_LENGTH]},
+            {"role": "assistant", "content": answer[:_MAX_QUESTION_LENGTH]},
+        ]
+    )
+    del history[:-_MAX_HISTORY_TURNS]
+
+
+def _clear_conversation(chat_id: int) -> None:
+    _chat_state(chat_id)["history"] = []
+
+
+def _rate_limited(chat_id: int) -> bool:
+    state = _chat_state(chat_id)
+    now = time.monotonic()
+    requests = state["requests"]
+    while requests and now - requests[0] >= _RATE_WINDOW_SECONDS:
+        requests.popleft()
+    if len(requests) >= _RATE_MAX_MESSAGES:
+        return True
+    requests.append(now)
+    return False
+
+
+def _reserve_update(update_id: Any) -> bool:
+    if not isinstance(update_id, int):
+        return True
+    now = time.monotonic()
+    while _SEEN_UPDATES:
+        first_id, first_seen = next(iter(_SEEN_UPDATES.items()))
+        if now - first_seen <= _UPDATE_TTL_SECONDS:
+            break
+        _SEEN_UPDATES.pop(first_id, None)
+    if update_id in _SEEN_UPDATES or update_id in _PENDING_UPDATES:
+        return False
+    _PENDING_UPDATES.add(update_id)
+    return True
+
+
+def _finish_update(update_id: Any, *, success: bool) -> None:
+    if not isinstance(update_id, int):
+        return
+    _PENDING_UPDATES.discard(update_id)
+    if success:
+        _SEEN_UPDATES[update_id] = time.monotonic()
+        _SEEN_UPDATES.move_to_end(update_id)
+        while len(_SEEN_UPDATES) > _MAX_TRACKED_UPDATES:
+            _SEEN_UPDATES.popitem(last=False)
+
+
+def _split_message(text: str) -> list[str]:
+    remaining = text.strip()
+    chunks: list[str] = []
+    while len(remaining) > _MAX_MESSAGE_LENGTH:
+        cut = remaining.rfind("\n", 0, _MAX_MESSAGE_LENGTH + 1)
+        if cut < _MAX_MESSAGE_LENGTH // 2:
+            cut = remaining.rfind(" ", 0, _MAX_MESSAGE_LENGTH + 1)
+        if cut < 1:
+            cut = _MAX_MESSAGE_LENGTH
+        chunks.append(remaining[:cut].strip())
+        remaining = remaining[cut:].strip()
+    if remaining:
+        chunks.append(remaining)
+    return chunks or [""]
+
+
 async def _send_message(client: httpx.AsyncClient, token: str, chat_id: int, text: str) -> None:
     url = f"{_TELEGRAM_API}/bot{token}/sendMessage"
-    response = await client.post(
-        url,
-        json={"chat_id": chat_id, "text": text[:_MAX_MESSAGE_LENGTH]},
-    )
-    response.raise_for_status()
-    payload = response.json()
-    if not payload.get("ok"):
-        raise httpx.HTTPError("Telegram sendMessage returned an unsuccessful response.")
+    for chunk in _split_message(text):
+        response = await client.post(
+            url,
+            json={"chat_id": chat_id, "text": chunk},
+        )
+        response.raise_for_status()
+        payload = response.json()
+        if not payload.get("ok"):
+            raise httpx.HTTPError("Telegram sendMessage returned an unsuccessful response.")
 
 
-async def _ask_finzanjir(client: httpx.AsyncClient, question: str) -> str:
+async def _ask_finzanjir(
+    client: httpx.AsyncClient,
+    question: str,
+    conversation_history: list[dict[str, str]],
+) -> str:
     base_url = (
         os.getenv("FINZANJIR_PUBLIC_URL")
         or os.getenv("RENDER_EXTERNAL_URL")
@@ -109,9 +231,9 @@ async def _ask_finzanjir(client: httpx.AsyncClient, question: str) -> str:
     response = await client.post(
         f"{base_url}/api/ai/answer",
         json={
-            "question": question[:1200],
+            "question": question[:_MAX_QUESTION_LENGTH],
             "runtime_refs": [],
-            "conversation_history": [],
+            "conversation_history": conversation_history[-_MAX_HISTORY_TURNS:],
             "model_policy": "auto",
         },
     )
@@ -139,34 +261,58 @@ async def telegram_webhook(
     except Exception as exc:
         raise HTTPException(status_code=400, detail="Invalid Telegram update.") from exc
 
-    message = update.get("message") if isinstance(update, dict) else None
-    if not isinstance(message, dict):
+    if not isinstance(update, dict):
         return JSONResponse({"ok": True, "ignored": True})
+    update_id = update.get("update_id")
+    if not _reserve_update(update_id):
+        return JSONResponse({"ok": True, "duplicate": True})
 
-    chat = message.get("chat") or {}
-    chat_id = chat.get("id")
-    text = message.get("text")
-    if not isinstance(chat_id, int) or not isinstance(text, str) or not text.strip():
-        return JSONResponse({"ok": True, "ignored": True})
-
-    reply = _command_reply(text)
+    success = False
     try:
-        timeout = httpx.Timeout(25.0, connect=8.0)
-        async with httpx.AsyncClient(timeout=timeout) as client:
-            if reply is None:
-                try:
-                    reply = await _ask_finzanjir(client, text)
-                except (httpx.HTTPError, RuntimeError, ValueError):
-                    reply = (
-                        "FINZANJIR AI xizmatiga hozir ulanib bo‘lmadi. "
-                        "Iltimos, birozdan keyin qayta urinib ko‘ring."
-                    )
-            await _send_message(client, token, chat_id, reply)
-    except httpx.HTTPError as exc:
-        # Do not return credentials, request URLs, or provider payloads to Telegram.
-        raise HTTPException(status_code=502, detail="Telegram message delivery failed.") from exc
+        message = update.get("message")
+        if not isinstance(message, dict):
+            success = True
+            return JSONResponse({"ok": True, "ignored": True})
 
-    return JSONResponse({"ok": True})
+        chat = message.get("chat") or {}
+        chat_id = chat.get("id")
+        text = message.get("text")
+        if not isinstance(chat_id, int) or not isinstance(text, str) or not text.strip():
+            success = True
+            return JSONResponse({"ok": True, "ignored": True})
+
+        question = text.strip()[:_MAX_QUESTION_LENGTH]
+        command = _command_name(question)
+        if command == "/reset":
+            _clear_conversation(chat_id)
+            reply = "Suhbat xotirasi tozalandi. Yangi savolingizni yuborishingiz mumkin."
+        else:
+            reply = _command_reply(question)
+
+        try:
+            timeout = httpx.Timeout(25.0, connect=8.0)
+            async with httpx.AsyncClient(timeout=timeout) as client:
+                if reply is None and _rate_limited(chat_id):
+                    reply = "Xabarlar juda tez yuborildi. Iltimos, bir daqiqa kutib, qayta urinib ko‘ring."
+                elif reply is None:
+                    history = _conversation_history(chat_id)
+                    try:
+                        reply = await _ask_finzanjir(client, question, history)
+                    except (httpx.HTTPError, RuntimeError, ValueError):
+                        reply = (
+                            "FINZANJIR AI xizmatiga hozir ulanib bo‘lmadi. "
+                            "Iltimos, birozdan keyin qayta urinib ko‘ring."
+                        )
+                    else:
+                        _remember_turn(chat_id, question, reply)
+                await _send_message(client, token, chat_id, reply)
+        except httpx.HTTPError as exc:
+            raise HTTPException(status_code=502, detail="Telegram message delivery failed.") from exc
+
+        success = True
+        return JSONResponse({"ok": True})
+    finally:
+        _finish_update(update_id, success=success)
 
 
 @router.post("/register")
