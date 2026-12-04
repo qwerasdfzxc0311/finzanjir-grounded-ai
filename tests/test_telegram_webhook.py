@@ -10,11 +10,13 @@ client = TestClient(app)
 def _configure(monkeypatch):
     monkeypatch.setenv("TELEGRAM_BOT_TOKEN", "test-token-not-real")
     monkeypatch.setenv("TELEGRAM_WEBHOOK_SECRET", "test_webhook_secret_123")
+    monkeypatch.setenv("TELEGRAM_SETUP_SECRET", "test_setup_secret_456")
 
 
 def test_telegram_webhook_requires_configuration(monkeypatch):
     monkeypatch.delenv("TELEGRAM_BOT_TOKEN", raising=False)
     monkeypatch.delenv("TELEGRAM_WEBHOOK_SECRET", raising=False)
+    monkeypatch.delenv("TELEGRAM_SETUP_SECRET", raising=False)
 
     response = client.post("/api/telegram/webhook", json={})
 
@@ -53,7 +55,7 @@ def test_telegram_registration_fails_closed_without_public_https_url(monkeypatch
 
     response = client.post(
         "/api/telegram/register",
-        headers={"X-Finzanjir-Setup-Secret": "test_webhook_secret_123"},
+        headers={"X-Finzanjir-Setup-Secret": "test_setup_secret_456"},
     )
 
     assert response.status_code == 503
