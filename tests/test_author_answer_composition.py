@@ -223,6 +223,19 @@ def test_family_identity_questions_return_only_the_requested_name():
         assert result.answer.citations == (expected_record,), question
 
 
+def test_short_family_identity_question_routes_to_author_family_fact():
+    ai = _engine_with_author_profile()
+    result = ai.answer(
+        "Ikkinchi onasi kim?",
+        runtime_refs=(),
+        working_memory_scope="family-short-query-test",
+    )
+    assert result.answer.abstained is False
+    assert result.answer.generation_mode == "author_family_identity"
+    assert result.answer.answer == "Tolg'anay"
+    assert result.answer.citations == ("author_0014",)
+
+
 def test_family_biography_question_does_not_collapse_to_name_only():
     from finzanjir_ai.orchestration.intent import author_family_identity_entity
 
