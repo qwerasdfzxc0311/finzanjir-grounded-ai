@@ -100,3 +100,104 @@ test("Telegram memory API rejects malformed keys and oversized ciphertext", asyn
   }), env);
   assert.equal(oversized.status, 400);
 });
+
+
+function guardDb() {
+  const updates = new Map();
+  const limits = new Map();
+  return {
+    prepare(sql) {
+      return {
+        bind(...args) {
+          return {
+            async first() {
+              if (sql.includes("SELECT status, lease_until")) {
+                const row = updates.get(args[0]);
+                return row ? { status: row.status, lease_until: row.lease_until } : null;
+              }
+              if (sql.includes("SELECT request_count")) {
+                const row = limits.get(args[0]);
+                return row ? { request_count: row.request_count } : null;
+              }
+              return null;
+            },
+            async run() {
+              if (sql.includes("INSERT INTO telegram_update_guard")) {
+                const [id, chat, lease, expiry, now] = args;
+                const row = updates.get(id);
+                if (!row || (row.status !== "completed" && row.lease_until <= now)) {
+                  updates.set(id, { chat_key: chat, status: "processing", lease_until: lease, expires_at: expiry });
+                  return { meta: { changes: 1 } };
+                }
+                return { meta: { changes: 0 } };
+              }
+              if (sql.includes("INSERT INTO telegram_chat_rate_limits")) {
+                const [chat, now, expiry, thresholdA, thresholdB] = args;
+                const row = limits.get(chat);
+                if (!row) limits.set(chat, { window_started_at: now, request_count: 1, expires_at: expiry });
+                else if (row.window_started_at <= thresholdA) {
+                  limits.set(chat, { window_started_at: now, request_count: 1, expires_at: expiry });
+                } else {
+                  limits.set(chat, { ...row, request_count: row.request_count + 1, expires_at: expiry });
+                }
+                return { meta: { changes: 1 } };
+              }
+              if (sql.includes("UPDATE telegram_update_guard SET status = 'completed'")) {
+                const row = updates.get(args[0]);
+                if (row) { row.status = "completed"; row.lease_until = 0; }
+              } else if (sql.includes("UPDATE telegram_update_guard SET status = 'completed', lease_until")) {
+                const row = updates.get(args[1]);
+                if (row && row.chat_key === args[2]) { row.status = "completed"; row.lease_until = 0; row.expires_at = args[0]; }
+              } else if (sql.includes("DELETE FROM telegram_update_guard")) {
+                const row = updates.get(args[0]);
+                if (row && row.chat_key === args[1] && row.status === "processing") updates.delete(args[0]);
+              }
+              return { meta: { changes: 1 } };
+            },
+          };
+        },
+      };
+    },
+  };
+}
+
+test("Telegram durable guard requires the service token", async () => {
+  const env = { DB: guardDb(), TELEGRAM_STORE_TOKEN: "guard-test-token" };
+  const response = await worker.fetch(new Request(
+    `https://runtime.example/v1/telegram/guard/${"d".repeat(64)}`,
+    { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "reserve", update_id: 1 }) },
+  ), env);
+  assert.equal(response.status, 401);
+});
+
+test("Telegram durable guard deduplicates updates and applies a shared per-chat limit", async () => {
+  const env = { DB: guardDb(), TELEGRAM_STORE_TOKEN: "guard-test-token" };
+  const chat = "e".repeat(64);
+  const url = `https://runtime.example/v1/telegram/guard/${chat}`;
+  const headers = { authorization: "Bearer guard-test-token", "content-type": "application/json" };
+  const reserve = async (updateId) => worker.fetch(new Request(url, {
+    method: "POST", headers, body: JSON.stringify({ action: "reserve", update_id: updateId, count_rate: true }),
+  }), env);
+
+  for (let id = 1; id <= 8; id++) {
+    const response = await reserve(id);
+    assert.deepEqual(await response.json(), { acquired: true, limited: false });
+  }
+  const ninth = await reserve(9);
+  assert.deepEqual(await ninth.json(), { acquired: true, limited: true });
+
+  const duplicate = await reserve(9);
+  assert.deepEqual(await duplicate.json(), { acquired: false, duplicate: true });
+});
+
+test("Telegram durable guard reports an active reservation as pending", async () => {
+  const env = { DB: guardDb(), TELEGRAM_STORE_TOKEN: "guard-test-token" };
+  const chat = "f".repeat(64);
+  const url = `https://runtime.example/v1/telegram/guard/${chat}`;
+  const headers = { authorization: "Bearer guard-test-token", "content-type": "application/json" };
+  const request = () => worker.fetch(new Request(url, {
+    method: "POST", headers, body: JSON.stringify({ action: "reserve", update_id: 77 }),
+  }), env);
+  assert.deepEqual(await (await request()).json(), { acquired: true, limited: false });
+  assert.deepEqual(await (await request()).json(), { acquired: false, pending: true });
+});
