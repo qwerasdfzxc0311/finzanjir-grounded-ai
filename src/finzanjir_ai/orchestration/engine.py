@@ -210,7 +210,7 @@ class FINZANJIRAI:
         # Exact family-name questions are fact lookups, not biography requests.
         # Resolve the requested relationship to one author-confirmed entity and
         # return only its structured name; never let a longer biography outrank it.
-        family_entity_id = author_family_identity_entity(contextual_query)
+        family_entity_id = author_family_identity_entity(query)
         if query_intent == "author" and family_entity_id:
             family_record = next(
                 (record for record in self.index.records
