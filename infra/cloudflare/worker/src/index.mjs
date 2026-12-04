@@ -105,7 +105,7 @@ function safeTokenEqual(provided, expected) {
 }
 
 async function telegramGuardRoute(request, env, url) {
-  const match = url.pathname.match(/^\\/v1\\/telegram\\/guard\\/([a-f0-9]{64})$/);
+  const match = url.pathname.match(/^\/v1\/telegram\/guard\/([a-f0-9]{64})$/);
   if (!match) return null;
   if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   if (!env?.DB || !env?.TELEGRAM_STORE_TOKEN) return json({ error: "not_configured" }, 503);
