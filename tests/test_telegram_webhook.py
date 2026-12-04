@@ -283,3 +283,28 @@ def test_durable_telegram_guard_uses_hashed_chat_key_and_shared_store(monkeypatc
         FakeClient(), 123456789, 314, "reserve", count_rate=True
     ))
     assert result == {"acquired": True, "limited": False}
+
+
+def test_telegram_ai_request_uses_grounded_policy(monkeypatch):
+    import asyncio
+
+    monkeypatch.setenv("FINZANJIR_PUBLIC_URL", "https://finzanjir.example")
+
+    class FakeResponse:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {"answer": "Dalilga tayangan javob."}
+
+    class FakeClient:
+        async def post(self, url, json):
+            assert url == "https://finzanjir.example/api/ai/answer"
+            assert json["model_policy"] == "grounded"
+            assert json["question"] == "FINZANJIR qanday ishlaydi?"
+            return FakeResponse()
+
+    answer = asyncio.run(telegram._ask_finzanjir(
+        FakeClient(), "FINZANJIR qanday ishlaydi?", []
+    ))
+    assert answer == "Dalilga tayangan javob."

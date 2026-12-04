@@ -42,7 +42,7 @@ class AIAnswerRequest(BaseModel):
     runtime_refs: list[str] = Field(default_factory=list, max_length=64)
     working_memory_scope: str | None = Field(default=None, max_length=256)
     conversation_history: list[AIConversationTurn] = Field(default_factory=list, max_length=12)
-    model_policy: Literal["auto", "offline"] = "auto"
+    model_policy: Literal["auto", "offline", "grounded"] = "auto"
 
 
 class ExternalResearchRequest(BaseModel):
@@ -167,9 +167,13 @@ def knowledge_index() -> KnowledgeIndex:
 
 
 def ai_engine(model_policy: str = "auto") -> FINZANJIRAI:
-    # Separate cached engines ensure an offline request can never borrow an
-    # automatic engine that has configured hosted credentials.
-    return get_finzanjir_ai(knowledge_index(), model_policy=model_policy)
+    # "grounded" is the Telegram-safe policy: use the same deterministic,
+    # evidence-grounded local engine as offline mode, while the API still
+    # permits explicit public-web research requests.
+    engine_policy = "offline" if model_policy == "grounded" else model_policy
+    # Separate cached engines ensure a grounded/offline request can never
+    # borrow an automatic engine that has configured hosted credentials.
+    return get_finzanjir_ai(knowledge_index(), model_policy=engine_policy)
 
 
 @app.get("/api/cloud/connectors")
