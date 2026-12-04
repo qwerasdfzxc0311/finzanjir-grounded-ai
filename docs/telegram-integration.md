@@ -15,7 +15,7 @@ Do not add either secret to source files, `.env` files committed to Git, or scre
 
 ## Register the webhook
 
-After the branch has been reviewed and deployed to the existing API service, register the webhook by calling:
+After the branch has been reviewed and deployed to the existing API service, register the webhook by calling. The endpoint also asks Telegram to publish the supported command list (including `/privacy` and `/reset`) in the bot command menu:
 
 ```bash
 curl -X POST "https://finzanjir-grounded-ai-api.onrender.com/api/telegram/register" \
@@ -49,7 +49,7 @@ Other text messages are sent to the existing FINZANJIR AI answer API. The adapte
 - Incoming question text sent to the AI endpoint is limited to 1,200 characters.
 - The adapter does not intentionally log chat contents or credentials.
 
-When the optional Cloudflare D1 service is configured, update de-duplication and per-chat rate limits use shared durable state across API instances. Without that configuration, both protections remain process-local and reset on restart. The 60-second processing lease allows a failed webhook update to be retried; completed update IDs are retained for 24 hours. These controls still need load testing, operational monitoring, and a documented retention/deletion policy before broad public release.
+When the optional Cloudflare D1 service is configured, update de-duplication and per-chat rate limits use shared durable state across API instances. Without that configuration, both protections remain process-local and reset on restart. The four-minute processing lease gives normal AI responses and multi-part Telegram replies more time to finish before a failed webhook update can be retried; completed update IDs are retained for 24 hours. These controls still need load testing, operational monitoring, and a documented retention/deletion policy before broad public release.
 
 ## Safety and deployment
 
