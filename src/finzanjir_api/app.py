@@ -24,6 +24,7 @@ from finzanjir_ai.research.service import search_and_compose
 from finzanjir_ai.research.youtube import filter_youtube_video_results
 from finzanjir_ai.integrations.cloud_sources import cloud_connector_status
 from finzanjir_ai.integrations.google_cloud import router as google_cloud_router
+from finzanjir_api.telegram import router as telegram_router
 from finzanjir_ai.risk.shadow import evaluate_shadow_batch, evaluate_detector_shadow_batch
 from finzanjir_ai.risk.scenarios import build_synthetic_case_signal_events
 from finzanjir_ai.risk.detectors import synthetic_signal_detector
@@ -123,6 +124,7 @@ app = FastAPI(
 )
 
 app.include_router(google_cloud_router)
+app.include_router(telegram_router)
 
 
 app.add_middleware(
