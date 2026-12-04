@@ -60,6 +60,26 @@ def test_telegram_webhook_acknowledges_non_message_updates(monkeypatch):
     assert response.json() == {"ok": True, "ignored": True}
 
 
+def test_group_chat_messages_are_ignored_for_privacy(monkeypatch):
+    _configure(monkeypatch)
+
+    response = client.post(
+        "/api/telegram/webhook",
+        headers={"X-Telegram-Bot-Api-Secret-Token": "test_webhook_secret_123"},
+        json={
+            "update_id": 23,
+            "message": {
+                "chat": {"id": -1001234567890, "type": "supergroup"},
+                "text": "Maxfiy savol",
+            },
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {"ok": True, "ignored": True}
+    assert -1001234567890 not in telegram._CHAT_STATE
+
+
 def test_duplicate_telegram_update_is_ignored(monkeypatch):
     _configure(monkeypatch)
     headers = {"X-Telegram-Bot-Api-Secret-Token": "test_webhook_secret_123"}
