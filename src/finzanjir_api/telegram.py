@@ -142,7 +142,7 @@ def _remember_turn(chat_id: int, question: str, answer: str) -> None:
             {"role": "assistant", "content": answer[:_MAX_QUESTION_LENGTH]},
         ]
     )
-    del history[:-_MAX_HISTORY_TURNS]
+    del history[:-(_MAX_HISTORY_TURNS * 2)]
 
 
 def _clear_conversation(chat_id: int) -> None:
@@ -233,7 +233,7 @@ async def _ask_finzanjir(
         json={
             "question": question[:_MAX_QUESTION_LENGTH],
             "runtime_refs": [],
-            "conversation_history": conversation_history[-_MAX_HISTORY_TURNS:],
+            "conversation_history": conversation_history[-(_MAX_HISTORY_TURNS * 2):],
             "model_policy": "auto",
         },
     )
