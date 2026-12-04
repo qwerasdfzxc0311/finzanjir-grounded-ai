@@ -388,7 +388,7 @@ async def telegram_webhook(
                 try:
                     guard_result = (
                         await _durable_guard(
-                            client, chat_id, update_id, "reserve", count_rate=(reply is None)
+                            client, chat_id, update_id, "reserve", count_rate=(reply is None and command != "/reset")
                         )
                         if isinstance(update_id, int)
                         else None
