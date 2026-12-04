@@ -201,6 +201,10 @@ test("Telegram durable guard deduplicates updates and applies a shared per-chat 
   for (let id = 1; id <= 8; id++) {
     const response = await reserve(id);
     assert.deepEqual(await response.json(), { acquired: true, limited: false });
+    const completed = await worker.fetch(new Request(url, {
+      method: "POST", headers, body: JSON.stringify({ action: "complete", update_id: id }),
+    }), env);
+    assert.deepEqual(await completed.json(), { completed: true });
   }
   const ninth = await reserve(9);
   assert.deepEqual(await ninth.json(), { acquired: true, limited: true });
