@@ -26,7 +26,6 @@ _RATE_WINDOW_SECONDS = 60
 _RATE_MAX_MESSAGES = 8
 _UPDATE_TTL_SECONDS = 10 * 60
 _MAX_TRACKED_UPDATES = 5000
-_TELEGRAM_PROCESSING_LEASE_MS = 4 * 60 * 1000
 
 # Process-local safeguards only. These reset on restart and are not a durable
 # substitute for Redis/Postgres when the service scales beyond one instance.
