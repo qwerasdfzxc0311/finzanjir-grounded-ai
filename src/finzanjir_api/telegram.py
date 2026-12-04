@@ -200,6 +200,31 @@ async def _durable_memory(
         return []
     raise ValueError("Unsupported Telegram memory operation.")
 
+async def _durable_guard(
+    client: httpx.AsyncClient,
+    chat_id: int,
+    update_id: int,
+    action: str,
+    *,
+    count_rate: bool = False,
+) -> dict[str, Any] | None:
+    config = _memory_config()
+    if config is None:
+        return None
+    base_url, service_token, _cipher, hash_key = config
+    key = _memory_chat_key(chat_id, hash_key)
+    response = await client.post(
+        f"{base_url}/v1/telegram/guard/{key}",
+        headers={"Authorization": "Bearer " + service_token},
+        json={"action": action, "update_id": update_id, "count_rate": count_rate},
+    )
+    response.raise_for_status()
+    payload = response.json()
+    if not isinstance(payload, dict):
+        raise RuntimeError("Invalid Telegram guard response.")
+    return payload
+
+
 def _conversation_history(chat_id: int) -> list[dict[str, str]]:
     return list(_chat_state(chat_id)["history"])
 
@@ -355,40 +380,72 @@ async def telegram_webhook(
         question = text.strip()[:_MAX_QUESTION_LENGTH]
         command = _command_name(question)
         reply = _command_reply(question)
+        durable_guard_reserved = False
 
         try:
             timeout = httpx.Timeout(25.0, connect=8.0)
             async with httpx.AsyncClient(timeout=timeout) as client:
-                if command == "/reset":
-                    _clear_conversation(chat_id)
-                    try:
-                        await _durable_memory(client, chat_id, "DELETE")
-                    except (httpx.HTTPError, RuntimeError, ValueError):
-                        reply = "Xotirani tozalashning serverdagi qismi bajarilmadi. Iltimos, qayta urinib ko‘ring."
-                    else:
-                        reply = "Suhbat xotirasi tozalandi. Yangi savolingizni yuborishingiz mumkin."
-                elif reply is None and _rate_limited(chat_id):
-                    reply = "Xabarlar juda tez yuborildi. Iltimos, bir daqiqa kutib, qayta urinib ko‘ring."
-                elif reply is None:
-                    try:
-                        history = await _durable_memory(client, chat_id, "GET")
-                        reply = await _ask_finzanjir(client, question, history)
-                    except (httpx.HTTPError, RuntimeError, ValueError):
-                        reply = (
-                            "FINZANJIR AI xizmatiga hozir ulanib bo‘lmadi. "
-                            "Iltimos, birozdan keyin qayta urinib ko‘ring."
+                try:
+                    guard_result = (
+                        await _durable_guard(
+                            client, chat_id, update_id, "reserve", count_rate=(reply is None)
                         )
-                    else:
-                        updated_history = history + [
-                            {"role": "user", "content": question[:_MAX_QUESTION_LENGTH]},
-                            {"role": "assistant", "content": reply[:_MAX_QUESTION_LENGTH]},
-                        ]
-                        _remember_turn(chat_id, question, reply)
+                        if isinstance(update_id, int)
+                        else None
+                    )
+                    if guard_result and guard_result.get("duplicate"):
+                        success = True
+                        return JSONResponse({"ok": True, "duplicate": True})
+                    if guard_result and guard_result.get("pending"):
+                        raise HTTPException(
+                            status_code=503,
+                            detail="Telegram update is already being processed; retry later.",
+                        )
+                    durable_guard_reserved = bool(guard_result and guard_result.get("acquired"))
+                    rate_limited = (
+                        bool(guard_result.get("limited"))
+                        if guard_result is not None
+                        else (reply is None and _rate_limited(chat_id))
+                    )
+
+                    if command == "/reset":
+                        _clear_conversation(chat_id)
                         try:
-                            await _durable_memory(client, chat_id, "PUT", updated_history)
+                            await _durable_memory(client, chat_id, "DELETE")
                         except (httpx.HTTPError, RuntimeError, ValueError):
-                            reply = "Javob tayyorlandi, ammo suhbat xotirasini xavfsiz saqlashda muammo yuz berdi. Maxfiy ma’lumot yubormang."
-                await _send_message(client, token, chat_id, reply)
+                            reply = "Xotirani tozalashning serverdagi qismi bajarilmadi. Iltimos, qayta urinib ko‘ring."
+                        else:
+                            reply = "Suhbat xotirasi tozalandi. Yangi savolingizni yuborishingiz mumkin."
+                    elif reply is None and rate_limited:
+                        reply = "Xabarlar juda tez yuborildi. Iltimos, bir daqiqa kutib, qayta urinib ko‘ring."
+                    elif reply is None:
+                        try:
+                            history = await _durable_memory(client, chat_id, "GET")
+                            reply = await _ask_finzanjir(client, question, history)
+                        except (httpx.HTTPError, RuntimeError, ValueError):
+                            reply = (
+                                "FINZANJIR AI xizmatiga hozir ulanib bo‘lmadi. "
+                                "Iltimos, birozdan keyin qayta urinib ko‘ring."
+                            )
+                        else:
+                            updated_history = history + [
+                                {"role": "user", "content": question[:_MAX_QUESTION_LENGTH]},
+                                {"role": "assistant", "content": reply[:_MAX_QUESTION_LENGTH]},
+                            ]
+                            _remember_turn(chat_id, question, reply)
+                            try:
+                                await _durable_memory(client, chat_id, "PUT", updated_history)
+                            except (httpx.HTTPError, RuntimeError, ValueError):
+                                reply = "Javob tayyorlandi, ammo suhbat xotirasini xavfsiz saqlashda muammo yuz berdi. Maxfiy ma’lumot yubormang."
+                    await _send_message(client, token, chat_id, reply)
+                    if durable_guard_reserved:
+                        await _durable_guard(client, chat_id, update_id, "complete")
+                finally:
+                    if durable_guard_reserved and not success:
+                        try:
+                            await _durable_guard(client, chat_id, update_id, "release")
+                        except (httpx.HTTPError, RuntimeError, ValueError):
+                            pass
         except httpx.HTTPError as exc:
             raise HTTPException(status_code=502, detail="Telegram message delivery failed.") from exc
 
