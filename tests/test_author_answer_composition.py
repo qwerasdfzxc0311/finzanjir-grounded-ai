@@ -204,3 +204,28 @@ def test_author_motivation_accepts_common_ushun_spelling_and_returns_full_answer
     assert "jamiyatga foyda keltirish istagi" in result.answer.answer
     assert "Firibgarlikni qiyinlashtirish, qonuniy hayotni esa qiyinlashtirmaslik" in result.answer.answer
     assert "oilaviy davrada eshitilgan" not in result.answer.answer
+
+
+def test_family_identity_questions_return_only_the_requested_name():
+    ai = _engine_with_author_profile()
+    cases = (
+        ("Finzanjir muallifi onasi ismi kim?", "Raygul", "author_0010"),
+        ("Muallifning otasi ismi nima?", "Tangrbergen", "author_0011"),
+        ("Muallifning singlisi ismi kim?", "Aqdawlet", "author_0012"),
+        ("Muallifning akasi ismi nima?", "Azamat", "author_0013"),
+        ("Muallifning ikkinchi onasi kim?", "Tolg'anay", "author_0014"),
+    )
+    for question, expected_name, expected_record in cases:
+        result = ai.answer(question, runtime_refs=(), working_memory_scope="family-name-test")
+        assert result.answer.abstained is False, question
+        assert result.answer.generation_mode == "author_family_identity", question
+        assert result.answer.answer == expected_name, question
+        assert result.answer.citations == (expected_record,), question
+
+
+def test_family_biography_question_does_not_collapse_to_name_only():
+    from finzanjir_ai.orchestration.intent import author_family_identity_entity
+
+    assert author_family_identity_entity("Muallif onasi haqida aytib ber") is None
+    assert author_family_identity_entity("Muallifning onasi ismi kim?") == "person:mother_of_salamat_smaylov"
+    assert author_family_identity_entity("Muallifning ikkinchi onasi kim?") == "person:second_mother_of_salamat_smaylov"
