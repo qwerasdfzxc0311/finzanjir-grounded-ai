@@ -236,6 +236,24 @@ def test_short_family_identity_question_routes_to_author_family_fact():
     assert result.answer.citations == ("author_0014",)
 
 
+def test_short_sibling_identity_questions_route_to_author_family_facts():
+    ai = _engine_with_author_profile()
+    cases = (
+        ("Akasi ismi kim?", "Azamat", "author_0013"),
+        ("Singlisi ismi kim?", "Aqdawlet", "author_0012"),
+    )
+    for question, expected_name, expected_record in cases:
+        result = ai.answer(
+            question,
+            runtime_refs=(),
+            working_memory_scope="family-short-query-test",
+        )
+        assert result.answer.abstained is False, question
+        assert result.answer.generation_mode == "author_family_identity", question
+        assert result.answer.answer == expected_name, question
+        assert result.answer.citations == (expected_record,), question
+
+
 def test_family_biography_question_does_not_collapse_to_name_only():
     from finzanjir_ai.orchestration.intent import author_family_identity_entity
 
