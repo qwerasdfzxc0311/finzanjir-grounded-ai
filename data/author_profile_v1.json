@@ -375,6 +375,230 @@
         "status": "author_confirmed",
         "scope": "author_human_motivation"
       }
+    },
+    {
+      "id": "author_0010",
+      "entity_id": "person:mother_of_salamat_smaylov",
+      "facet": "family_identity",
+      "concept_id": "author_mother_name_salamat_smaylov",
+      "canonical_concept_id": "author_mother_name_salamat_smaylov",
+      "statement": "FINZANJIR muallifi Salamat Smaylovning tug‘ishgan onasi ismi Raygul.",
+      "structured_facts": {
+        "person_name": "Raygul",
+        "relationship": "tug‘ishgan onasi",
+        "author": "Salamat Smaylov"
+      },
+      "aliases": [
+        "Muallifning onasi ismi nima",
+        "Muallif onasining ismi kim",
+        "FINZANJIR muallifi onasi kim",
+        "Salamat Smaylovning onasi ismi",
+        "onasi Raygulmi",
+        "Raygul kim",
+        "mother name of FINZANJIR author",
+        "What is the author's mother's name",
+        "как зовут мать автора FINZANJIR",
+        "автордың анасының аты кім",
+        "Mualliftiń anasınıń atı kim"
+      ],
+      "evidence": {
+        "status": "author_provided",
+        "verification": "direct_author_confirmation",
+        "scope": "family_identity"
+      },
+      "provenance": [
+        {
+          "source_type": "direct_author_confirmation_in_chat",
+          "source_id": "conversation_2026-12-04",
+          "authority": "project_author",
+          "version": "1.0"
+        }
+      ],
+      "reconciliation": {
+        "status": "author_confirmed",
+        "scope": "family_identity"
+      },
+      "privacy_class": "personal_family_identity",
+      "disclosure_policy": "answer_only_when_explicitly_requested_or_directly_relevant"
+    },
+    {
+      "id": "author_0011",
+      "entity_id": "person:father_of_salamat_smaylov",
+      "facet": "family_identity",
+      "concept_id": "author_father_name_salamat_smaylov",
+      "canonical_concept_id": "author_father_name_salamat_smaylov",
+      "statement": "FINZANJIR muallifi Salamat Smaylovning otasi ismi Tangrbergen.",
+      "structured_facts": {
+        "person_name": "Tangrbergen",
+        "relationship": "otasi",
+        "author": "Salamat Smaylov"
+      },
+      "aliases": [
+        "Muallifning otasi ismi nima",
+        "Muallif otasining ismi kim",
+        "FINZANJIR muallifi otasi kim",
+        "Salamat Smaylovning otasi ismi",
+        "otasi Tangrbergenmi",
+        "Tangrbergen kim",
+        "father name of FINZANJIR author",
+        "What is the author's father's name",
+        "как зовут отца автора FINZANJIR",
+        "автордың әкесінің аты кім",
+        "Mualliftiń ákesi atı kim"
+      ],
+      "evidence": {
+        "status": "author_provided",
+        "verification": "direct_author_confirmation",
+        "scope": "family_identity"
+      },
+      "provenance": [
+        {
+          "source_type": "direct_author_confirmation_in_chat",
+          "source_id": "conversation_2026-12-04",
+          "authority": "project_author",
+          "version": "1.0"
+        }
+      ],
+      "reconciliation": {
+        "status": "author_confirmed",
+        "scope": "family_identity"
+      },
+      "privacy_class": "personal_family_identity",
+      "disclosure_policy": "answer_only_when_explicitly_requested_or_directly_relevant"
+    },
+    {
+      "id": "author_0012",
+      "entity_id": "person:sister_of_salamat_smaylov",
+      "facet": "family_identity",
+      "concept_id": "author_sister_name_salamat_smaylov",
+      "canonical_concept_id": "author_sister_name_salamat_smaylov",
+      "statement": "FINZANJIR muallifi Salamat Smaylovning singlisi ismi Aqdawlet.",
+      "structured_facts": {
+        "person_name": "Aqdawlet",
+        "relationship": "singlisi",
+        "author": "Salamat Smaylov"
+      },
+      "aliases": [
+        "Muallifning singlisi ismi nima",
+        "Muallif singlisining ismi kim",
+        "FINZANJIR muallifi singlisi kim",
+        "Salamat Smaylovning singlisi ismi",
+        "singlisi Aqdawletmi",
+        "Aqdawlet kim",
+        "sister name of FINZANJIR author",
+        "What is the author's sister's name",
+        "как зовут сестру автора FINZANJIR",
+        "автордың қарындасының аты кім",
+        "Mualliftiń sińlisiniń atı kim"
+      ],
+      "evidence": {
+        "status": "author_provided",
+        "verification": "direct_author_confirmation",
+        "scope": "family_identity"
+      },
+      "provenance": [
+        {
+          "source_type": "direct_author_confirmation_in_chat",
+          "source_id": "conversation_2026-12-04",
+          "authority": "project_author",
+          "version": "1.0"
+        }
+      ],
+      "reconciliation": {
+        "status": "author_confirmed",
+        "scope": "family_identity"
+      },
+      "privacy_class": "personal_family_identity",
+      "disclosure_policy": "answer_only_when_explicitly_requested_or_directly_relevant"
+    },
+    {
+      "id": "author_0013",
+      "entity_id": "person:brother_of_salamat_smaylov",
+      "facet": "family_identity",
+      "concept_id": "author_brother_name_salamat_smaylov",
+      "canonical_concept_id": "author_brother_name_salamat_smaylov",
+      "statement": "FINZANJIR muallifi Salamat Smaylovning akasi ismi Azamat.",
+      "structured_facts": {
+        "person_name": "Azamat",
+        "relationship": "akasi",
+        "author": "Salamat Smaylov"
+      },
+      "aliases": [
+        "Muallifning akasi ismi nima",
+        "Muallif akasining ismi kim",
+        "FINZANJIR muallifi akasi kim",
+        "Salamat Smaylovning akasi ismi",
+        "akasi Azamatmi",
+        "Azamat kim",
+        "older brother name of FINZANJIR author",
+        "What is the author's older brother's name",
+        "как зовут старшего брата автора FINZANJIR",
+        "автордың ағасының аты кім",
+        "Mualliftiń aǵasınıń atı kim"
+      ],
+      "evidence": {
+        "status": "author_provided",
+        "verification": "direct_author_confirmation",
+        "scope": "family_identity"
+      },
+      "provenance": [
+        {
+          "source_type": "direct_author_confirmation_in_chat",
+          "source_id": "conversation_2026-12-04",
+          "authority": "project_author",
+          "version": "1.0"
+        }
+      ],
+      "reconciliation": {
+        "status": "author_confirmed",
+        "scope": "family_identity"
+      },
+      "privacy_class": "personal_family_identity",
+      "disclosure_policy": "answer_only_when_explicitly_requested_or_directly_relevant"
+    },
+    {
+      "id": "author_0014",
+      "entity_id": "person:second_mother_of_salamat_smaylov",
+      "facet": "family_identity",
+      "concept_id": "author_second_mother_name_salamat_smaylov",
+      "canonical_concept_id": "author_second_mother_name_salamat_smaylov",
+      "statement": "FINZANJIR muallifi Salamat Smaylovning ikkinchi onasi ismi Tolg'anay.",
+      "structured_facts": {
+        "person_name": "Tolg'anay",
+        "relationship": "ikkinchi onasi",
+        "author": "Salamat Smaylov"
+      },
+      "aliases": [
+        "Muallifning ikkinchi onasi ismi nima",
+        "Muallifning ikkinchi onasi kim",
+        "FINZANJIR muallifining ikkinchi onasi ismi",
+        "ikkinchi onasi Tolg'anaymi",
+        "Tolg'anay kim",
+        "second mother's name of FINZANJIR author",
+        "What is the author's second mother's name",
+        "как зовут вторую мать автора FINZANJIR",
+        "автордың екінші анасының аты кім",
+        "Mualliftiń ekinshi anasınıń atı kim"
+      ],
+      "evidence": {
+        "status": "author_provided",
+        "verification": "direct_author_confirmation",
+        "scope": "family_identity"
+      },
+      "provenance": [
+        {
+          "source_type": "direct_author_confirmation_in_chat",
+          "source_id": "conversation_2026-12-04",
+          "authority": "project_author",
+          "version": "1.0"
+        }
+      ],
+      "reconciliation": {
+        "status": "author_confirmed",
+        "scope": "family_identity"
+      },
+      "privacy_class": "personal_family_identity",
+      "disclosure_policy": "answer_only_when_explicitly_requested_or_directly_relevant"
     }
   ]
 }
