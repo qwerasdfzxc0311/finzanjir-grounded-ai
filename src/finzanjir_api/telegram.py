@@ -15,20 +15,30 @@ _TELEGRAM_API = "https://api.telegram.org"
 _MAX_MESSAGE_LENGTH = 3900
 
 
-def _credentials() -> tuple[str, str]:
+def _credentials() -> tuple[str, str, str]:
     token = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
-    secret = os.getenv("TELEGRAM_WEBHOOK_SECRET", "").strip()
-    if not token or not secret:
+    webhook_secret = os.getenv("TELEGRAM_WEBHOOK_SECRET", "").strip()
+    setup_secret = os.getenv("TELEGRAM_SETUP_SECRET", "").strip()
+    if not token or not webhook_secret or not setup_secret:
         raise HTTPException(
             status_code=503,
             detail="Telegram integration is not configured.",
         )
-    if len(secret) > 256 or not re.fullmatch(r"[A-Za-z0-9_-]+", secret):
+    for name, value in (
+        ("TELEGRAM_WEBHOOK_SECRET", webhook_secret),
+        ("TELEGRAM_SETUP_SECRET", setup_secret),
+    ):
+        if len(value) > 256 or not re.fullmatch(r"[A-Za-z0-9_-]+", value):
+            raise HTTPException(
+                status_code=503,
+                detail=f"{name} has an invalid format.",
+            )
+    if hmac.compare_digest(webhook_secret, setup_secret):
         raise HTTPException(
             status_code=503,
-            detail="Telegram webhook secret has an invalid format.",
+            detail="Webhook and setup secrets must be different.",
         )
-    return token, secret
+    return token, webhook_secret, setup_secret
 
 
 def _check_secret(provided: str | None, expected: str) -> None:
@@ -121,8 +131,8 @@ async def telegram_webhook(
     request: Request,
     x_telegram_bot_api_secret_token: str | None = Header(default=None),
 ) -> JSONResponse:
-    token, secret = _credentials()
-    _check_secret(x_telegram_bot_api_secret_token, secret)
+    token, webhook_secret, _ = _credentials()
+    _check_secret(x_telegram_bot_api_secret_token, webhook_secret)
 
     try:
         update = await request.json()
@@ -163,8 +173,8 @@ async def telegram_webhook(
 async def register_telegram_webhook(
     x_finzanjir_setup_secret: str | None = Header(default=None),
 ) -> JSONResponse:
-    token, secret = _credentials()
-    _check_secret(x_finzanjir_setup_secret, secret)
+    token, _, setup_secret = _credentials()
+    _check_secret(x_finzanjir_setup_secret, setup_secret)
 
     base_url = (
         os.getenv("FINZANJIR_PUBLIC_URL")
