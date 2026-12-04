@@ -403,7 +403,7 @@
       ],
       "evidence": {
         "status": "author_provided",
-        "verification": "direct_author_confirmation",
+        "verification": "author_confirmed",
         "scope": "family_identity"
       },
       "provenance": [
@@ -448,7 +448,7 @@
       ],
       "evidence": {
         "status": "author_provided",
-        "verification": "direct_author_confirmation",
+        "verification": "author_confirmed",
         "scope": "family_identity"
       },
       "provenance": [
@@ -493,7 +493,7 @@
       ],
       "evidence": {
         "status": "author_provided",
-        "verification": "direct_author_confirmation",
+        "verification": "author_confirmed",
         "scope": "family_identity"
       },
       "provenance": [
@@ -538,7 +538,7 @@
       ],
       "evidence": {
         "status": "author_provided",
-        "verification": "direct_author_confirmation",
+        "verification": "author_confirmed",
         "scope": "family_identity"
       },
       "provenance": [
@@ -582,7 +582,7 @@
       ],
       "evidence": {
         "status": "author_provided",
-        "verification": "direct_author_confirmation",
+        "verification": "author_confirmed",
         "scope": "family_identity"
       },
       "provenance": [
