@@ -21,6 +21,12 @@ function iso(ms) {
 export async function runSupervisorTick(env, nowMs = Date.now()) {
   if (!env?.DB) throw new Error("D1 binding is not configured");
   const now = iso(nowMs);
+  try {
+    await env.DB.prepare("DELETE FROM telegram_chat_memory WHERE expires_at <= ?").bind(now).run();
+  } catch (error) {
+    // Keep the supervisor available during staged rollout before migration 0002.
+    console.error("Telegram memory expiry cleanup unavailable", error?.message || "unknown error");
+  }
   const leaseOwner = crypto.randomUUID();
   const leaseUntil = iso(nowMs + LEASE_MS);
 
