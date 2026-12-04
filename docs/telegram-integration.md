@@ -7,7 +7,8 @@ This integration adds a Telegram webhook adapter to the existing FastAPI service
 Add these variables to the existing FINZANJIR API web service in Render:
 
 - `TELEGRAM_BOT_TOKEN`: the current token issued by @BotFather. Never commit it to GitHub or paste it into chat.
-- `TELEGRAM_WEBHOOK_SECRET`: a separate random string containing only letters, digits, underscores, or hyphens (1–256 characters). Do not reuse the bot token.
+- `TELEGRAM_WEBHOOK_SECRET`: a random string containing only letters, digits, underscores, or hyphens (1–256 characters). Telegram sends this in its webhook header.
+- `TELEGRAM_SETUP_SECRET`: a second, different random string with the same format. Used only to authorize the one-time webhook registration endpoint. Never reuse the webhook secret or bot token.
 - `FINZANJIR_PUBLIC_URL`: `https://finzanjir-grounded-ai-api.onrender.com` for the current API service. If omitted, the adapter can use Render's `RENDER_EXTERNAL_URL` value.
 
 Do not add either secret to source files, `.env` files committed to Git, or screenshots.
@@ -18,7 +19,7 @@ After the branch has been reviewed and deployed to the existing API service, reg
 
 ```bash
 curl -X POST "https://finzanjir-grounded-ai-api.onrender.com/api/telegram/register" \
-  -H "X-Finzanjir-Setup-Secret: $TELEGRAM_WEBHOOK_SECRET"
+  -H "X-Finzanjir-Setup-Secret: $TELEGRAM_SETUP_SECRET"
 ```
 
 Run this from a trusted terminal where `TELEGRAM_WEBHOOK_SECRET` is set locally, or use an API client that can send the header securely. Do not put the bot token in the URL or command. The server calls Telegram's `setWebhook` API using the token stored in Render.
@@ -42,6 +43,6 @@ Other text messages are sent to the existing FINZANJIR AI answer API. The curren
 
 - Work on branch `feat/telegram-bot-integration`; do not deploy or merge to `main` until CI and review pass.
 - Keep the existing API health check at `/api/health`.
-- The webhook uses a separate secret header and fails closed when configuration is missing.
+- The webhook and setup endpoint use different secret headers and fail closed when configuration is missing or the secrets are identical.
 - The bot describes FINZANJIR as a prototype and does not claim access to banks or customer accounts.
 - This is an initial integration. Before broad public release, add durable update de-duplication, abuse/rate controls, operational monitoring, and privacy/retention rules.
