@@ -19,10 +19,12 @@ def _clear_telegram_memory():
     telegram._CHAT_STATE.clear()
     telegram._SEEN_UPDATES.clear()
     telegram._PENDING_UPDATES.clear()
+    telegram._ACTIVE_MODES.clear()
     yield
     telegram._CHAT_STATE.clear()
     telegram._SEEN_UPDATES.clear()
     telegram._PENDING_UPDATES.clear()
+    telegram._ACTIVE_MODES.clear()
 
 
 def test_telegram_webhook_requires_configuration(monkeypatch):
@@ -167,7 +169,7 @@ def test_telegram_registration_uses_webhook_secret(monkeypatch):
                 assert json["url"] == "https://finzanjir.example/api/telegram/webhook"
             elif url.endswith("/setMyCommands"):
                 commands = {item["command"] for item in json["commands"]}
-                assert {"start", "help", "about", "project", "signals", "status", "privacy", "reset", "kanal"} <= commands
+                assert {"start", "menu", "finzanjir", "yordamchi", "help", "about", "project", "signals", "status", "privacy", "reset", "kanal"} <= commands
                 assert all(len(item["description"]) <= 256 for item in json["commands"])
             else:
                 raise AssertionError(f"Unexpected Telegram API endpoint: {url}")
