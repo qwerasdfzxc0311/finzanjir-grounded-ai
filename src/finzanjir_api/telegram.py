@@ -640,6 +640,7 @@ async def register_telegram_webhook(
                     {"command": "status", "description": "Tizim holati"},
                     {"command": "privacy", "description": "Maxfiylik haqida"},
                     {"command": "kanal", "description": "Yopiq fayl kanaliga bir martalik havola"},
+                    {"command": "tarix", "description": "Maxfiy kod bilan faoliyat tarixini ko‘rish"},
                     {"command": "reset", "description": "Suhbat xotirasini tozalash"},
                 ]
             },
