@@ -86,6 +86,42 @@ def _set_active_mode(chat_id: int, mode: str) -> None:
 def _mode_memory_key(chat_id: int, mode: str) -> str:
     return f"{chat_id}:{mode}"
 
+def _mode_preference_key(chat_id: int) -> str:
+    # Keep the selected section separate from both conversation histories.
+    return f"telegram-mode:{chat_id}"
+
+
+async def _load_active_mode(client: httpx.AsyncClient, chat_id: int) -> str:
+    if chat_id in _ACTIVE_MODES:
+        return _active_mode(chat_id)
+    try:
+        stored = await _durable_memory(client, _mode_preference_key(chat_id), "GET")
+        if stored and stored[-1].get("content") == "telegram-mode:universal":
+            _set_active_mode(chat_id, "universal")
+            return "universal"
+    except (httpx.HTTPError, RuntimeError, ValueError):
+        # A preference-store outage must not block normal bot use.
+        pass
+    _set_active_mode(chat_id, "finzanjir")
+    return "finzanjir"
+
+
+async def _save_active_mode(
+    client: httpx.AsyncClient, chat_id: int, mode: str
+) -> bool:
+    _set_active_mode(chat_id, mode)
+    key = _mode_preference_key(chat_id)
+    if _memory_config() is None:
+        _remember_turn(key, "mode", f"telegram-mode:{mode}")
+        return False
+    await _durable_memory(
+        client,
+        key,
+        "PUT",
+        [{"role": "assistant", "content": f"telegram-mode:{mode}"}],
+    )
+    return True
+
 
 def _legacy_memory_key(chat_id: int, mode: str) -> int | None:
     # Before two-section mode, FINZANJIR history was stored under the raw chat ID.
@@ -472,6 +508,7 @@ async def telegram_webhook(
         try:
             timeout = httpx.Timeout(25.0, connect=8.0)
             async with httpx.AsyncClient(timeout=timeout) as client:
+                selected_mode = await _load_active_mode(client, chat_id)
                 try:
                     guard_result = (
                         await _durable_guard(
@@ -496,14 +533,20 @@ async def telegram_webhook(
                     )
 
                     if question == _FINZANJIR_BUTTON or command == "/finzanjir":
-                        _set_active_mode(chat_id, "finzanjir")
+                        try:
+                            await _save_active_mode(client, chat_id, "finzanjir")
+                        except (httpx.HTTPError, RuntimeError, ValueError):
+                            _set_active_mode(chat_id, "finzanjir")
                         selected_mode = "finzanjir"
                         reply = (
                             "🛡 FINZANJIR bo‘limi tanlandi.\n\n"
                             "Loyiha, moliyaviy xavfsizlik, xavf signallari va FINZANJIR hujjatlari haqida savol bering."
                         )
                     elif question == _UNIVERSAL_BUTTON or command == "/yordamchi":
-                        _set_active_mode(chat_id, "universal")
+                        try:
+                            await _save_active_mode(client, chat_id, "universal")
+                        except (httpx.HTTPError, RuntimeError, ValueError):
+                            _set_active_mode(chat_id, "universal")
                         selected_mode = "universal"
                         reply = (
                             "✨ Universal yordamchi bo‘limi tanlandi.\n\n"
