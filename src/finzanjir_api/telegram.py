@@ -29,9 +29,13 @@ _MAX_TRACKED_UPDATES = 5000
 
 # Process-local safeguards only. These reset on restart and are not a durable
 # substitute for Redis/Postgres when the service scales beyond one instance.
-_CHAT_STATE: OrderedDict[int, dict[str, Any]] = OrderedDict()
+_CHAT_STATE: OrderedDict[int | str, dict[str, Any]] = OrderedDict()
 _SEEN_UPDATES: OrderedDict[int, float] = OrderedDict()
 _PENDING_UPDATES: set[int] = set()
+_ACTIVE_MODES: OrderedDict[int, str] = OrderedDict()
+_MAX_ACTIVE_MODES = 500
+_FINZANJIR_BUTTON = "🛡 FINZANJIR"
+_UNIVERSAL_BUTTON = "✨ Universal yordamchi"
 
 
 def _credentials() -> tuple[str, str, str]:
@@ -65,6 +69,76 @@ def _check_secret(provided: str | None, expected: str) -> None:
         raise HTTPException(status_code=403, detail="Invalid webhook secret.")
 
 
+def _active_mode(chat_id: int) -> str:
+    """Return the selected bot section; existing users stay in FINZANJIR by default."""
+    return _ACTIVE_MODES.get(chat_id, "finzanjir")
+
+
+def _set_active_mode(chat_id: int, mode: str) -> None:
+    if mode not in {"finzanjir", "universal"}:
+        raise ValueError("Unsupported Telegram bot mode.")
+    _ACTIVE_MODES[chat_id] = mode
+    _ACTIVE_MODES.move_to_end(chat_id)
+    while len(_ACTIVE_MODES) > _MAX_ACTIVE_MODES:
+        _ACTIVE_MODES.popitem(last=False)
+
+
+def _mode_memory_key(chat_id: int, mode: str) -> str:
+    return f"{chat_id}:{mode}"
+
+def _mode_preference_key(chat_id: int) -> str:
+    # Keep the selected section separate from both conversation histories.
+    return f"telegram-mode:{chat_id}"
+
+
+async def _load_active_mode(client: httpx.AsyncClient, chat_id: int) -> str:
+    if chat_id in _ACTIVE_MODES:
+        return _active_mode(chat_id)
+    try:
+        stored = await _durable_memory(client, _mode_preference_key(chat_id), "GET")
+        if stored and stored[-1].get("content") == "telegram-mode:universal":
+            _set_active_mode(chat_id, "universal")
+            return "universal"
+    except (httpx.HTTPError, RuntimeError, ValueError):
+        # A preference-store outage must not block normal bot use.
+        pass
+    _set_active_mode(chat_id, "finzanjir")
+    return "finzanjir"
+
+
+async def _save_active_mode(
+    client: httpx.AsyncClient, chat_id: int, mode: str
+) -> bool:
+    _set_active_mode(chat_id, mode)
+    key = _mode_preference_key(chat_id)
+    if _memory_config() is None:
+        _remember_turn(key, "mode", f"telegram-mode:{mode}")
+        return False
+    await _durable_memory(
+        client,
+        key,
+        "PUT",
+        [{"role": "assistant", "content": f"telegram-mode:{mode}"}],
+    )
+    return True
+
+
+def _legacy_memory_key(chat_id: int, mode: str) -> int | None:
+    # Before two-section mode, FINZANJIR history was stored under the raw chat ID.
+    return chat_id if mode == "finzanjir" else None
+
+
+def _main_menu_markup() -> dict[str, Any]:
+    return {
+        "keyboard": [
+            [{"text": _FINZANJIR_BUTTON}, {"text": _UNIVERSAL_BUTTON}],
+            [{"text": "ℹ️ Yordam"}],
+        ],
+        "resize_keyboard": True,
+        "is_persistent": True,
+    }
+
+
 def _command_name(text: str) -> str:
     first = text.strip().split(maxsplit=1)
     return first[0].split("@", 1)[0].lower() if first else ""
@@ -77,14 +151,19 @@ def _command_reply(text: str) -> str | None:
             "Assalomu alaykum! Men FINZANJIR AI yordamchisiman.\n\n"
             "Loyiha, moliyaviy xavfsizlik, xavf signallari va shubhali holatlarni "
             "tushunishga yordam beraman. Savolingizni oddiy matnda yuboring.\n\n"
+            "Quyidagi menyudan FINZANJIR yoki Universal yordamchi bo‘limini tanlang.\n\n"
             "Eslatma: FINZANJIR hozircha tajriba prototipi. U banklar yoki "
             "moliyaviy hisobvaraqlarga ulanmagan va bank qarorini qabul qilmaydi."
         ),
+        "/menu": "Kerakli bo‘limni tanlang: FINZANJIR yoki Universal yordamchi.",
         "/help": (
             "Savolingizni yozing — FINZANJIR AI mavjud bilimlar asosida javob beradi.\n"
             "/about — loyiha haqida\n/project — imkoniyatlar va cheklovlar\n"
             "/signals — xavf signallari tamoyili\n/status — xizmat holati\n"
-            "/reset — suhbat xotirasini tozalash\n/privacy — ma’lumotlar haqida\n/kanal <kod> — shaxsiy fayl kanaliga bir martalik kirish havolasi"
+            "/reset — joriy bo‘lim suhbat xotirasini tozalash\n/privacy — ma’lumotlar haqida\n"
+            "/menu — bo‘limlar menyusi\n/finzanjir — FINZANJIR bo‘limi\n"
+            "/yordamchi — Universal yordamchi bo‘limi\n"
+            "/kanal <kod> — shaxsiy fayl kanaliga bir martalik kirish havolasi"
         ),
         "/about": (
             "FINZANJIR — moliyaviy xavfsizlik va xatarlarni tahlil qilishga "
@@ -119,7 +198,7 @@ def _command_reply(text: str) -> str | None:
     return replies.get(command)
 
 
-def _chat_state(chat_id: int) -> dict[str, Any]:
+def _chat_state(chat_id: int | str) -> dict[str, Any]:
     now = time.monotonic()
     state = _CHAT_STATE.get(chat_id)
     if state is None or now - state["touched"] > _CHAT_TTL_SECONDS:
@@ -149,7 +228,7 @@ def _memory_config() -> tuple[str, str, Fernet, str] | None:
     return base_url, service_token, cipher, hash_key
 
 
-def _memory_chat_key(chat_id: int, hash_key: str) -> str:
+def _memory_chat_key(chat_id: int | str, hash_key: str) -> str:
     return hmac.new(hash_key.encode(), str(chat_id).encode(), hashlib.sha256).hexdigest()
 
 
@@ -168,7 +247,7 @@ def _validate_history(value: Any) -> list[dict[str, str]]:
 
 
 async def _durable_memory(
-    client: httpx.AsyncClient, chat_id: int, method: str, history: list[dict[str, str]] | None = None
+    client: httpx.AsyncClient, chat_id: int | str, method: str, history: list[dict[str, str]] | None = None
 ) -> list[dict[str, str]]:
     config = _memory_config()
     if config is None:
@@ -225,11 +304,11 @@ async def _durable_guard(
     return payload
 
 
-def _conversation_history(chat_id: int) -> list[dict[str, str]]:
+def _conversation_history(chat_id: int | str) -> list[dict[str, str]]:
     return list(_chat_state(chat_id)["history"])
 
 
-def _remember_turn(chat_id: int, question: str, answer: str) -> None:
+def _remember_turn(chat_id: int | str, question: str, answer: str) -> None:
     state = _chat_state(chat_id)
     history = state["history"]
     history.extend(
@@ -241,7 +320,7 @@ def _remember_turn(chat_id: int, question: str, answer: str) -> None:
     del history[:-(_MAX_HISTORY_TURNS * 2)]
 
 
-def _clear_conversation(chat_id: int) -> None:
+def _clear_conversation(chat_id: int | str) -> None:
     _chat_state(chat_id)["history"] = []
 
 
@@ -299,13 +378,20 @@ def _split_message(text: str) -> list[str]:
     return chunks or [""]
 
 
-async def _send_message(client: httpx.AsyncClient, token: str, chat_id: int, text: str) -> None:
+async def _send_message(
+    client: httpx.AsyncClient,
+    token: str,
+    chat_id: int,
+    text: str,
+    *,
+    reply_markup: dict[str, Any] | None = None,
+) -> None:
     url = f"{_TELEGRAM_API}/bot{token}/sendMessage"
-    for chunk in _split_message(text):
-        response = await client.post(
-            url,
-            json={"chat_id": chat_id, "text": chunk},
-        )
+    for index, chunk in enumerate(_split_message(text)):
+        payload: dict[str, Any] = {"chat_id": chat_id, "text": chunk}
+        if index == 0 and reply_markup is not None:
+            payload["reply_markup"] = reply_markup
+        response = await client.post(url, json=payload)
         response.raise_for_status()
         payload = response.json()
         if not payload.get("ok"):
@@ -345,6 +431,8 @@ async def _ask_finzanjir(
     client: httpx.AsyncClient,
     question: str,
     conversation_history: list[dict[str, str]],
+    *,
+    model_policy: str = "grounded",
 ) -> str:
     base_url = (
         os.getenv("FINZANJIR_PUBLIC_URL")
@@ -359,7 +447,7 @@ async def _ask_finzanjir(
             "question": question[:_MAX_QUESTION_LENGTH],
             "runtime_refs": [],
             "conversation_history": conversation_history[-(_MAX_HISTORY_TURNS * 2):],
-            "model_policy": "grounded",
+            "model_policy": model_policy,
         },
     )
     response.raise_for_status()
@@ -414,14 +502,17 @@ async def telegram_webhook(
         command = _command_name(question)
         reply = _command_reply(question)
         durable_guard_reserved = False
+        selected_mode = _active_mode(chat_id)
+        menu_requested = command in {"/start", "/menu"}
 
         try:
             timeout = httpx.Timeout(25.0, connect=8.0)
             async with httpx.AsyncClient(timeout=timeout) as client:
+                selected_mode = await _load_active_mode(client, chat_id)
                 try:
                     guard_result = (
                         await _durable_guard(
-                            client, chat_id, update_id, "reserve", count_rate=(reply is None and command != "/reset")
+                            client, chat_id, update_id, "reserve", count_rate=(reply is None and command not in {"/reset", "/finzanjir", "/yordamchi"} and question not in {_FINZANJIR_BUTTON, _UNIVERSAL_BUTTON, "ℹ️ Yordam"})
                         )
                         if isinstance(update_id, int)
                         else None
@@ -438,10 +529,34 @@ async def telegram_webhook(
                     rate_limited = (
                         bool(guard_result.get("limited"))
                         if guard_result is not None
-                        else (reply is None and _rate_limited(chat_id))
+                        else (reply is None and command not in {"/reset", "/finzanjir", "/yordamchi"} and question not in {_FINZANJIR_BUTTON, _UNIVERSAL_BUTTON, "ℹ️ Yordam"} and _rate_limited(chat_id))
                     )
 
-                    if command == "/kanal":
+                    if question == _FINZANJIR_BUTTON or command == "/finzanjir":
+                        try:
+                            await _save_active_mode(client, chat_id, "finzanjir")
+                        except (httpx.HTTPError, RuntimeError, ValueError):
+                            _set_active_mode(chat_id, "finzanjir")
+                        selected_mode = "finzanjir"
+                        reply = (
+                            "🛡 FINZANJIR bo‘limi tanlandi.\n\n"
+                            "Loyiha, moliyaviy xavfsizlik, xavf signallari va FINZANJIR hujjatlari haqida savol bering."
+                        )
+                    elif question == _UNIVERSAL_BUTTON or command == "/yordamchi":
+                        try:
+                            await _save_active_mode(client, chat_id, "universal")
+                        except (httpx.HTTPError, RuntimeError, ValueError):
+                            _set_active_mode(chat_id, "universal")
+                        selected_mode = "universal"
+                        reply = (
+                            "✨ Universal yordamchi bo‘limi tanlandi.\n\n"
+                            "Umumiy savollar, tarjima, matn yozish, tushuntirish va bilim izlash uchun savolingizni yuboring.\n"
+                            "Hozircha fayl tahlili, eslatmalar va boshqa tashqi xizmatlar keyingi bosqichlarda qo‘shiladi."
+                        )
+                    elif question == "ℹ️ Yordam":
+                        reply = _command_reply("/help")
+                        menu_requested = True
+                    elif command == "/kanal":
                         expected_code = os.getenv("TELEGRAM_FILE_ACCESS_CODE", "").strip()
                         command_parts = question.split(maxsplit=1)
                         provided_code = command_parts[1].strip() if len(command_parts) == 2 else ""
@@ -468,9 +583,14 @@ async def telegram_webhook(
                                     "taklif havolalarini boshqarish huquqini bering."
                                 )
                     elif command == "/reset":
-                        _clear_conversation(chat_id)
+                        mode_memory_key = _mode_memory_key(chat_id, selected_mode)
+                        _clear_conversation(mode_memory_key)
                         try:
-                            await _durable_memory(client, chat_id, "DELETE")
+                            await _durable_memory(client, mode_memory_key, "DELETE")
+                            legacy_key = _legacy_memory_key(chat_id, selected_mode)
+                            if legacy_key is not None:
+                                _clear_conversation(legacy_key)
+                                await _durable_memory(client, legacy_key, "DELETE")
                         except (httpx.HTTPError, RuntimeError, ValueError):
                             reply = "Xotirani tozalashning serverdagi qismi bajarilmadi. Iltimos, qayta urinib ko‘ring."
                         else:
@@ -479,11 +599,22 @@ async def telegram_webhook(
                         reply = "Xabarlar juda tez yuborildi. Iltimos, bir daqiqa kutib, qayta urinib ko‘ring."
                     elif reply is None:
                         try:
-                            history = await _durable_memory(client, chat_id, "GET")
-                            reply = await _ask_finzanjir(client, question, history)
+                            mode_memory_key = _mode_memory_key(chat_id, selected_mode)
+                            history = await _durable_memory(client, mode_memory_key, "GET")
+                            if not history:
+                                legacy_key = _legacy_memory_key(chat_id, selected_mode)
+                                if legacy_key is not None:
+                                    history = await _durable_memory(client, legacy_key, "GET")
+                            reply = await _ask_finzanjir(
+                                client,
+                                question,
+                                history,
+                                model_policy="auto" if selected_mode == "universal" else "grounded",
+                            )
                         except (httpx.HTTPError, RuntimeError, ValueError):
+                            service_name = "Universal yordamchi" if selected_mode == "universal" else "FINZANJIR AI"
                             reply = (
-                                "FINZANJIR AI xizmatiga hozir ulanib bo‘lmadi. "
+                                f"{service_name} xizmatiga hozir ulanib bo‘lmadi. "
                                 "Iltimos, birozdan keyin qayta urinib ko‘ring."
                             )
                         else:
@@ -491,12 +622,18 @@ async def telegram_webhook(
                                 {"role": "user", "content": question[:_MAX_QUESTION_LENGTH]},
                                 {"role": "assistant", "content": reply[:_MAX_QUESTION_LENGTH]},
                             ]
-                            _remember_turn(chat_id, question, reply)
+                            _remember_turn(mode_memory_key, question, reply)
                             try:
-                                await _durable_memory(client, chat_id, "PUT", updated_history)
+                                await _durable_memory(client, mode_memory_key, "PUT", updated_history)
                             except (httpx.HTTPError, RuntimeError, ValueError):
                                 reply = "Javob tayyorlandi, ammo suhbat xotirasini xavfsiz saqlashda muammo yuz berdi. Maxfiy ma’lumot yubormang."
-                    await _send_message(client, token, chat_id, reply)
+                    await _send_message(
+                        client,
+                        token,
+                        chat_id,
+                        reply,
+                        reply_markup=_main_menu_markup() if menu_requested else None,
+                    )
                     if durable_guard_reserved:
                         await _durable_guard(client, chat_id, update_id, "complete")
                 finally:
@@ -554,6 +691,9 @@ async def register_telegram_webhook(
             json={
                 "commands": [
                     {"command": "start", "description": "Botni ishga tushirish"},
+                    {"command": "menu", "description": "Bo‘limlar menyusi"},
+                    {"command": "finzanjir", "description": "FINZANJIR bo‘limi"},
+                    {"command": "yordamchi", "description": "Universal yordamchi"},
                     {"command": "help", "description": "Yordam va qo‘llanma"},
                     {"command": "about", "description": "FINZANJIR haqida"},
                     {"command": "project", "description": "Loyiha imkoniyatlari"},
