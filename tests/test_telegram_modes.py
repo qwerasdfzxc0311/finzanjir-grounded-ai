@@ -1,3 +1,5 @@
+import asyncio
+
 import finzanjir_api.telegram as telegram
 
 
@@ -48,3 +50,33 @@ def test_active_mode_rejects_unknown_values():
 def test_finzanjir_mode_can_fall_back_to_legacy_history_key():
     assert telegram._legacy_memory_key(404, "finzanjir") == 404
     assert telegram._legacy_memory_key(404, "universal") is None
+
+
+
+def test_selected_mode_is_restored_from_encrypted_memory(monkeypatch):
+    telegram._ACTIVE_MODES.clear()
+    stored = {}
+
+    async def fake_memory(_client, key, method, history=None):
+        if method == "GET":
+            return stored.get(key, [])
+        if method == "PUT":
+            stored[key] = history or []
+            return stored[key]
+        raise AssertionError("Unexpected memory operation")
+
+    monkeypatch.setattr(telegram, "_memory_config", lambda: ("https://memory.example", "token", object(), "h" * 32))
+    monkeypatch.setattr(telegram, "_durable_memory", fake_memory)
+
+    async def scenario():
+        await telegram._save_active_mode(object(), 505, "universal")
+        telegram._ACTIVE_MODES.clear()
+        return await telegram._load_active_mode(object(), 505)
+
+    assert asyncio.run(scenario()) == "universal"
+    assert stored[telegram._mode_preference_key(505)][0]["content"] == "telegram-mode:universal"
+
+
+def test_mode_preference_key_is_separate_from_chat_histories():
+    assert telegram._mode_preference_key(606) != telegram._mode_memory_key(606, "finzanjir")
+    assert telegram._mode_preference_key(606) != telegram._mode_memory_key(606, "universal")
