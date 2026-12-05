@@ -84,7 +84,7 @@ def _command_reply(text: str) -> str | None:
             "Savolingizni yozing — FINZANJIR AI mavjud bilimlar asosida javob beradi.\n"
             "/about — loyiha haqida\n/project — imkoniyatlar va cheklovlar\n"
             "/signals — xavf signallari tamoyili\n/status — xizmat holati\n"
-            "/reset — suhbat xotirasini tozalash\n/privacy — ma’lumotlar haqida\n/kanal — shaxsiy fayl kanaliga bir martalik kirish havolasi"
+            "/reset — suhbat xotirasini tozalash\n/privacy — ma’lumotlar haqida\n/kanal <kod> — shaxsiy fayl kanaliga bir martalik kirish havolasi"
         ),
         "/about": (
             "FINZANJIR — moliyaviy xavfsizlik va xatarlarni tahlil qilishga "
@@ -442,20 +442,31 @@ async def telegram_webhook(
                     )
 
                     if command == "/kanal":
-                        try:
-                            invite_link = await _create_private_channel_invite(client, token)
+                        expected_code = os.getenv("TELEGRAM_FILE_ACCESS_CODE", "").strip()
+                        command_parts = question.split(maxsplit=1)
+                        provided_code = command_parts[1].strip() if len(command_parts) == 2 else ""
+                        if len(expected_code) < 16:
                             reply = (
-                                "Yopiq fayl kanalingizga kirish havolasi:\n"
-                                f"{invite_link}\n\n"
-                                "Havola 10 daqiqadan keyin tugaydi va faqat bitta akkaunt uchun ishlaydi. "
-                                "Uni boshqa telefoningizda oching. Havolani boshqalarga yubormang."
+                                "Fayl ombori hali xavfsiz sozlanmagan. Render’da "
+                                "TELEGRAM_FILE_ACCESS_CODE uchun kamida 16 belgili maxfiy kod o‘rnating."
                             )
-                        except (httpx.HTTPError, RuntimeError, ValueError):
-                            reply = (
-                                "Kanal havolasini yaratib bo‘lmadi. Render sozlamalarida TELEGRAM_FILE_CHANNEL_ID "
-                                "qiymatini tekshiring va botni yopiq kanalga administrator qilib, "
-                                "taklif havolalarini boshqarish huquqini bering."
-                            )
+                        elif not provided_code or not hmac.compare_digest(provided_code, expected_code):
+                            reply = "Kirish kodi noto‘g‘ri. Havola olish uchun /kanal <maxfiy_kod> yuboring."
+                        else:
+                            try:
+                                invite_link = await _create_private_channel_invite(client, token)
+                                reply = (
+                                    "Yopiq fayl kanalingizga kirish havolasi:\\n"
+                                    f"{invite_link}\\n\\n"
+                                    "Havola 10 daqiqadan keyin tugaydi va faqat bitta akkaunt uchun ishlaydi. "
+                                    "Uni boshqa telefoningizda oching. Havolani boshqalarga yubormang."
+                                )
+                            except (httpx.HTTPError, RuntimeError, ValueError):
+                                reply = (
+                                    "Kanal havolasini yaratib bo‘lmadi. Render sozlamalarida TELEGRAM_FILE_CHANNEL_ID "
+                                    "qiymatini tekshiring va botni yopiq kanalga administrator qilib, "
+                                    "taklif havolalarini boshqarish huquqini bering."
+                                )
                     elif command == "/reset":
                         _clear_conversation(chat_id)
                         try:
