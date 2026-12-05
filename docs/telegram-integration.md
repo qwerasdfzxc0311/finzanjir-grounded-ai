@@ -12,7 +12,7 @@ Add these variables to the existing FINZANJIR API web service in Render:
 - `FINZANJIR_PUBLIC_URL`: `https://finzanjir-grounded-ai-api.onrender.com` for the current API service. If omitted, the adapter can use Render's `RENDER_EXTERNAL_URL` value.
 - `TELEGRAM_FILE_CHANNEL_ID`: numeric chat ID of the private channel used as the file vault (normally a negative ID beginning with `-100`).
 - `TELEGRAM_FILE_ACCESS_CODE`: a separate random access phrase of at least 16 characters. It is not a Telegram user ID and can be used from any Telegram account/device. Never reuse an account password.
-- `TELEGRAM_HISTORY_ACCESS_CODE`: a different random phrase of at least 16 characters, used only for the protected `tarix <code>` command. Never reuse the file-channel code.
+- `TELEGRAM_HISTORY_ACCESS_CODE`: a different random phrase of at least 10 characters, used only for the protected `tarix <code>` command. Never reuse the file-channel code.
 
 Do not add either secret to source files, `.env` files committed to Git, or screenshots. After rotating a bot token, update `TELEGRAM_BOT_TOKEN` in Render and register the webhook again.
 
@@ -81,8 +81,8 @@ The default remains process-local memory. Durable storage is **opt-in** and is n
    `wrangler secret put TELEGRAM_STORE_TOKEN`
    Use a newly generated random value; do not put it in Git or chat.
 3. In the Render API service, set:
-   - `FINZANJIR_AUDIT_URL`: the deployed HTTPS base URL of the `finzanjir-runtime` Worker.
-   - `FINZANJIR_AUDIT_SERVICE_TOKEN`: the same random service credential configured as the Worker secret.
+   - `FINZANJIR_MEMORY_URL`: the deployed HTTPS base URL of the `finzanjir-runtime` Worker.
+   - `FINZANJIR_MEMORY_SERVICE_TOKEN`: the same random service credential configured as the Worker secret.
    - `TELEGRAM_MEMORY_ENCRYPTION_KEY`: a Fernet key generated on a trusted device with Python `Fernet.generate_key()`.
    - `TELEGRAM_MEMORY_HASH_KEY`: a separate random secret of at least 32 characters.
 4. Restart/redeploy the API service after configuration.
@@ -96,6 +96,6 @@ If the durable-memory settings are absent, the bot uses bounded process-local me
 
 The audit journal stores Telegram account ID, username, display name, a short action label (not message contents), outcome and timestamp. It retains records for 30 days and returns at most the latest 20 events. The bot never stores the supplied access code or invite URL in the journal.
 
-This requires the new Cloudflare D1 migration `0005_telegram_audit.sql`, a deployed Worker with the `/v1/telegram/audit` endpoint, and the existing durable-memory service URL/token configured in Render. Set `TELEGRAM_HISTORY_ACCESS_CODE` in Render to a separate random value of at least 16 characters. After applying the migration and deploying the Worker/API, register the webhook again so Telegram's command menu includes `/tarix`.
+This requires Cloudflare D1 migrations `0002`–`0005`, a deployed Worker with the `/v1/telegram/audit` endpoint, and separate Render settings `FINZANJIR_AUDIT_URL` (the Worker HTTPS base URL) and `FINZANJIR_AUDIT_SERVICE_TOKEN` (matching the Worker secret `TELEGRAM_STORE_TOKEN`). These audit settings are independent of optional encrypted conversation memory. Set `TELEGRAM_HISTORY_ACCESS_CODE` in Render to a separate value of at least 10 characters. After applying the migration and deploying the Worker/API, register the webhook again so Telegram's command menu includes `/tarix`.
 
-The history code is a shared bearer secret: anyone who knows it can view the journal from any Telegram account. Keep it separate from the channel code, restrict sharing, and rotate it if exposed. Failed/wrong history-code attempts are not yet protected by a durable lockout, and channel join/leave events are not yet included; the current journal records bot message activity only.
+The history code is a shared bearer secret: anyone who knows it can view the journal from any Telegram account. Keep it separate from the channel code, restrict sharing, and rotate it if exposed. Failed/wrong history-code attempts are subject to the bot's per-chat rate limit but do not yet have a separate durable lockout, and channel join/leave events are not yet included; the current journal records bot message activity only.
