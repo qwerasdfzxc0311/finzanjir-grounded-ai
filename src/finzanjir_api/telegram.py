@@ -486,7 +486,9 @@ async def telegram_webhook(
                         parts = question.split(maxsplit=1)
                         provided_code = parts[1].strip() if len(parts) == 2 else ""
                         expected_code = os.getenv("TELEGRAM_HISTORY_ACCESS_CODE", "").strip()
-                        if len(expected_code) < 16:
+                        if rate_limited:
+                            reply = "Urinishlar soni oshib ketdi. Bir daqiqadan keyin qayta urinib ko‘ring."
+                        elif len(expected_code) < 16:
                             reply = "Tarix bo‘limi hali sozlanmagan. Alohida 16 belgidan uzun maxfiy kod o‘rnatilishi kerak."
                         elif not provided_code or not hmac.compare_digest(provided_code, expected_code):
                             reply = "Tarixni ko‘rish uchun maxfiy kodni kiriting: tarix <maxfiy_kod>"
@@ -571,7 +573,12 @@ async def telegram_webhook(
                                 "username": username[:64],
                                 "display_name": display_name,
                                 "action": _audit_action(question),
-                                "outcome": "accepted" if command not in {"/kanal"} else ("processed" if "Havola" in reply else "rejected"),
+                                "outcome": (
+                                    "rejected" if (
+                                        (command == "/kanal" and "Havola" not in reply)
+                                        or (command in {"tarix", "/tarix"} and "FINZANJIR — oxirgi 20 ta harakat:" not in reply and "Hozircha faoliyat tarixi mavjud emas." not in reply)
+                                    ) else "accepted"
+                                ),
                             })
                         except (httpx.HTTPError, RuntimeError, ValueError):
                             pass
