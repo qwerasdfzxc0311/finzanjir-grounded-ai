@@ -167,7 +167,7 @@ def test_telegram_registration_uses_webhook_secret(monkeypatch):
                 assert json["url"] == "https://finzanjir.example/api/telegram/webhook"
             elif url.endswith("/setMyCommands"):
                 commands = {item["command"] for item in json["commands"]}
-                assert {"start", "help", "about", "project", "signals", "status", "privacy", "reset"} <= commands
+                assert {"start", "help", "about", "project", "signals", "status", "privacy", "reset", "kanal"} <= commands
                 assert all(len(item["description"]) <= 256 for item in json["commands"])
             else:
                 raise AssertionError(f"Unexpected Telegram API endpoint: {url}")
@@ -283,6 +283,140 @@ def test_durable_telegram_guard_uses_hashed_chat_key_and_shared_store(monkeypatc
         FakeClient(), 123456789, 314, "reserve", count_rate=True
     ))
     assert result == {"acquired": True, "limited": False}
+
+
+def test_private_channel_invite_is_single_use_and_expires(monkeypatch):
+    import asyncio
+    import time
+
+    monkeypatch.setenv("TELEGRAM_FILE_CHANNEL_ID", "-1001234567890")
+
+    class FakeResponse:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {"ok": True, "result": {"invite_link": "https://t.me/+singleUseExample"}}
+
+    class FakeClient:
+        async def post(self, url, json):
+            assert url.endswith("/createChatInviteLink")
+            assert json["chat_id"] == -1001234567890
+            assert json["member_limit"] == 1
+            assert int(time.time()) < json["expire_date"] <= int(time.time()) + 601
+            return FakeResponse()
+
+    link = asyncio.run(telegram._create_private_channel_invite(FakeClient(), "test-token"))
+    assert link == "https://t.me/+singleUseExample"
+
+
+def test_kanal_command_sends_one_time_invite_to_requesting_chat(monkeypatch):
+    _configure(monkeypatch)
+    monkeypatch.setenv("TELEGRAM_FILE_CHANNEL_ID", "-1001234567890")
+    monkeypatch.setenv("TELEGRAM_FILE_ACCESS_CODE", "test-file-access-code-123")
+    sent = []
+
+    class FakeResponse:
+        def __init__(self, payload):
+            self.payload = payload
+
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return self.payload
+
+    class FakeAsyncClient:
+        def __init__(self, timeout):
+            self.timeout = timeout
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, exc_type, exc, traceback):
+            return False
+
+        async def post(self, url, json):
+            if url.endswith("/createChatInviteLink"):
+                assert json["chat_id"] == -1001234567890
+                assert json["member_limit"] == 1
+                return FakeResponse({"ok": True, "result": {"invite_link": "https://t.me/+oneUse"}})
+            if url.endswith("/sendMessage"):
+                sent.append(json)
+                return FakeResponse({"ok": True, "result": {}})
+            raise AssertionError(f"Unexpected Telegram API endpoint: {url}")
+
+    monkeypatch.setattr(telegram.httpx, "AsyncClient", FakeAsyncClient)
+    response = client.post(
+        "/api/telegram/webhook",
+        headers={"X-Telegram-Bot-Api-Secret-Token": "test_webhook_secret_123"},
+        json={
+            "update_id": 701,
+            "message": {
+                "chat": {"id": 456, "type": "private"},
+                "text": "/kanal test-file-access-code-123",
+            },
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {"ok": True}
+    assert len(sent) == 1
+    assert sent[0]["chat_id"] == 456
+    assert "https://t.me/+oneUse" in sent[0]["text"]
+    assert "faqat bitta akkaunt" in sent[0]["text"]
+
+
+def test_kanal_command_rejects_wrong_access_code(monkeypatch):
+    _configure(monkeypatch)
+    monkeypatch.setenv("TELEGRAM_FILE_CHANNEL_ID", "-1001234567890")
+    monkeypatch.setenv("TELEGRAM_FILE_ACCESS_CODE", "correct-file-access-code-123")
+
+    class FakeResponse:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            raise AssertionError("Invite must not be created for a wrong code.")
+
+    class FakeAsyncClient:
+        def __init__(self, timeout):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, exc_type, exc, traceback):
+            return False
+
+        async def post(self, url, json):
+            if url.endswith("/sendMessage"):
+                return type("Response", (), {
+                    "raise_for_status": lambda self: None,
+                    "json": lambda self: {"ok": True, "result": {}},
+                })()
+            raise AssertionError("Wrong access code must not call createChatInviteLink.")
+
+    import asyncio
+    monkeypatch.setattr(telegram.httpx, "AsyncClient", FakeAsyncClient)
+    response = client.post(
+        "/api/telegram/webhook",
+        headers={"X-Telegram-Bot-Api-Secret-Token": "test_webhook_secret_123"},
+        json={
+            "update_id": 702,
+            "message": {"chat": {"id": 457, "type": "private"}, "text": "/kanal wrong-code"},
+        },
+    )
+
+    assert response.status_code == 200
+
+
+def test_private_channel_invite_fails_closed_without_channel_id(monkeypatch):
+    monkeypatch.delenv("TELEGRAM_FILE_CHANNEL_ID", raising=False)
+
+    with pytest.raises(RuntimeError):
+        import asyncio
+        asyncio.run(telegram._create_private_channel_invite(object(), "test-token"))
 
 
 def test_telegram_ai_request_uses_grounded_policy(monkeypatch):
