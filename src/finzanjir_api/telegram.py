@@ -456,8 +456,8 @@ async def telegram_webhook(
                             try:
                                 invite_link = await _create_private_channel_invite(client, token)
                                 reply = (
-                                    "Yopiq fayl kanalingizga kirish havolasi:\\n"
-                                    f"{invite_link}\\n\\n"
+                                    "Yopiq fayl kanalingizga kirish havolasi:\n"
+                                    f"{invite_link}\n\n"
                                     "Havola 10 daqiqadan keyin tugaydi va faqat bitta akkaunt uchun ishlaydi. "
                                     "Uni boshqa telefoningizda oching. Havolani boshqalarga yubormang."
                                 )
