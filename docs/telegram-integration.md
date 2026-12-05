@@ -10,6 +10,8 @@ Add these variables to the existing FINZANJIR API web service in Render:
 - `TELEGRAM_WEBHOOK_SECRET`: a random string containing only letters, digits, underscores, or hyphens (1–256 characters). Telegram sends this in its webhook header.
 - `TELEGRAM_SETUP_SECRET`: a second, different random string with the same format. Used only to authorize the one-time webhook registration endpoint. Never reuse the webhook secret or bot token.
 - `FINZANJIR_PUBLIC_URL`: `https://finzanjir-grounded-ai-api.onrender.com` for the current API service. If omitted, the adapter can use Render's `RENDER_EXTERNAL_URL` value.
+- `TELEGRAM_FILE_CHANNEL_ID`: numeric chat ID of the private channel used as the file vault (normally a negative ID beginning with `-100`).
+- `TELEGRAM_FILE_ACCESS_CODE`: a separate random access phrase of at least 16 characters. It is not a Telegram user ID and can be used from any Telegram account/device. Never reuse an account password.
 
 Do not add either secret to source files, `.env` files committed to Git, or screenshots. After rotating a bot token, update `TELEGRAM_BOT_TOKEN` in Render and register the webhook again.
 
@@ -38,9 +40,17 @@ Telegram must send the `X-Telegram-Bot-Api-Secret-Token` header. The adapter ver
 - `/status`
 - `/reset` — clear the temporary conversation context for the current chat.
 - `/privacy` — explain what is sent to the AI API and the current temporary storage behavior.
+- `/kanal <maxfiy_kod>` — create a single-use invite link to the configured private file channel. The link expires after 10 minutes and admits one account only.
 
 Other text messages are sent to the existing FINZANJIR AI answer API. The adapter now passes up to 12 recent user/assistant exchanges to the answer endpoint, allowing short follow-up questions to use recent context. The history is process-local, limited to 500 chats, expires after 24 hours of inactivity, and is cleared by `/reset`. It is not durable: it is lost when the process restarts or the service is redeployed.
 
+## Private file-channel access
+
+The /kanal <maxfiy_kod> command creates a Telegram invite link with a 10-minute expiry and a one-member limit. It does not bind access to a Telegram user ID, so the owner can use the code from another phone or Telegram account. The bot must be an administrator of the private channel and have permission to manage invite links.
+
+Configure both TELEGRAM_FILE_CHANNEL_ID and TELEGRAM_FILE_ACCESS_CODE in the Render API service before using the command. The access code must contain at least 16 characters. Anyone who knows the access code can request an invite link, so keep it private and do not reuse a personal account password. The generated invite link is a bearer credential: whoever uses it first can join. After joining and downloading files, remove the temporary account from the channel if it should no longer have access. The command does not automatically remove members.
+
+This feature only creates channel access links; it does not index, search, or send channel files through the bot. Telegram channel storage and download limits still apply.
 ## Initial abuse and reliability safeguards
 
 - Per-chat text-question limit: 8 requests per 60 seconds.
