@@ -303,7 +303,9 @@ async function telegramAuditRoute(request, env, url) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    const auditResponse = await telegramAuditRoute(request, env, url);\n    if (auditResponse) return auditResponse;\n    const guardResponse = await telegramGuardRoute(request, env, url);
+    const auditResponse = await telegramAuditRoute(request, env, url);
+    if (auditResponse) return auditResponse;
+    const guardResponse = await telegramGuardRoute(request, env, url);
     if (guardResponse) return guardResponse;
     const memoryResponse = await telegramMemoryRoute(request, env, url);
     if (memoryResponse) return memoryResponse;
