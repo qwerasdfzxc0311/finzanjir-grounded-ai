@@ -84,7 +84,7 @@ def _command_reply(text: str) -> str | None:
             "Savolingizni yozing — FINZANJIR AI mavjud bilimlar asosida javob beradi.\n"
             "/about — loyiha haqida\n/project — imkoniyatlar va cheklovlar\n"
             "/signals — xavf signallari tamoyili\n/status — xizmat holati\n"
-            "/reset — suhbat xotirasini tozalash\n/privacy — ma’lumotlar haqida\\n/kanal — shaxsiy fayl kanaliga bir martalik kirish havolasi"
+            "/reset — suhbat xotirasini tozalash\n/privacy — ma’lumotlar haqida\n/kanal — shaxsiy fayl kanaliga bir martalik kirish havolasi"
         ),
         "/about": (
             "FINZANJIR — moliyaviy xavfsizlik va xatarlarni tahlil qilishga "
