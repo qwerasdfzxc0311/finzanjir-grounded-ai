@@ -310,6 +310,62 @@ def test_private_channel_invite_is_single_use_and_expires(monkeypatch):
     assert link == "https://t.me/+singleUseExample"
 
 
+def test_kanal_command_sends_one_time_invite_to_requesting_chat(monkeypatch):
+    _configure(monkeypatch)
+    monkeypatch.setenv("TELEGRAM_FILE_CHANNEL_ID", "-1001234567890")
+    sent = []
+
+    class FakeResponse:
+        def __init__(self, payload):
+            self.payload = payload
+
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return self.payload
+
+    class FakeAsyncClient:
+        def __init__(self, timeout):
+            self.timeout = timeout
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, exc_type, exc, traceback):
+            return False
+
+        async def post(self, url, json):
+            if url.endswith("/createChatInviteLink"):
+                assert json["chat_id"] == -1001234567890
+                assert json["member_limit"] == 1
+                return FakeResponse({"ok": True, "result": {"invite_link": "https://t.me/+oneUse"}})
+            if url.endswith("/sendMessage"):
+                sent.append(json)
+                return FakeResponse({"ok": True, "result": {}})
+            raise AssertionError(f"Unexpected Telegram API endpoint: {url}")
+
+    monkeypatch.setattr(telegram.httpx, "AsyncClient", FakeAsyncClient)
+    response = client.post(
+        "/api/telegram/webhook",
+        headers={"X-Telegram-Bot-Api-Secret-Token": "test_webhook_secret_123"},
+        json={
+            "update_id": 701,
+            "message": {
+                "chat": {"id": 456, "type": "private"},
+                "text": "/kanal",
+            },
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {"ok": True}
+    assert len(sent) == 1
+    assert sent[0]["chat_id"] == 456
+    assert "https://t.me/+oneUse" in sent[0]["text"]
+    assert "faqat bitta akkaunt" in sent[0]["text"]
+
+
 def test_private_channel_invite_fails_closed_without_channel_id(monkeypatch):
     monkeypatch.delenv("TELEGRAM_FILE_CHANNEL_ID", raising=False)
 
