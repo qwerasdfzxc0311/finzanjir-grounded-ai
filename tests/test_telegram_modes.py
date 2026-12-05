@@ -43,3 +43,8 @@ def test_active_mode_rejects_unknown_values():
         assert "Unsupported" in str(exc)
     else:
         raise AssertionError("Unknown mode must be rejected.")
+
+
+def test_finzanjir_mode_can_fall_back_to_legacy_history_key():
+    assert telegram._legacy_memory_key(404, "finzanjir") == 404
+    assert telegram._legacy_memory_key(404, "universal") is None
