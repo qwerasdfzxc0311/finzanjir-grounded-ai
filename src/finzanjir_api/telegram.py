@@ -29,7 +29,7 @@ _MAX_TRACKED_UPDATES = 5000
 
 # Process-local safeguards only. These reset on restart and are not a durable
 # substitute for Redis/Postgres when the service scales beyond one instance.
-_CHAT_STATE: OrderedDict[int, dict[str, Any]] = OrderedDict()
+_CHAT_STATE: OrderedDict[int | str, dict[str, Any]] = OrderedDict()
 _SEEN_UPDATES: OrderedDict[int, float] = OrderedDict()
 _PENDING_UPDATES: set[int] = set()
 _ACTIVE_MODES: OrderedDict[int, str] = OrderedDict()
@@ -206,7 +206,7 @@ def _validate_history(value: Any) -> list[dict[str, str]]:
 
 
 async def _durable_memory(
-    client: httpx.AsyncClient, chat_id: int, method: str, history: list[dict[str, str]] | None = None
+    client: httpx.AsyncClient, chat_id: int | str, method: str, history: list[dict[str, str]] | None = None
 ) -> list[dict[str, str]]:
     config = _memory_config()
     if config is None:
@@ -470,7 +470,7 @@ async def telegram_webhook(
                 try:
                     guard_result = (
                         await _durable_guard(
-                            client, chat_id, update_id, "reserve", count_rate=(reply is None and command != "/reset")
+                            client, chat_id, update_id, "reserve", count_rate=(reply is None and command not in {"/reset", "/finzanjir", "/yordamchi"} and question not in {_FINZANJIR_BUTTON, _UNIVERSAL_BUTTON, "ℹ️ Yordam"})
                         )
                         if isinstance(update_id, int)
                         else None
@@ -487,7 +487,7 @@ async def telegram_webhook(
                     rate_limited = (
                         bool(guard_result.get("limited"))
                         if guard_result is not None
-                        else (reply is None and _rate_limited(chat_id))
+                        else (reply is None and command not in {"/reset", "/finzanjir", "/yordamchi"} and question not in {_FINZANJIR_BUTTON, _UNIVERSAL_BUTTON, "ℹ️ Yordam"} and _rate_limited(chat_id))
                     )
 
                     if question == _FINZANJIR_BUTTON or command == "/finzanjir":
@@ -556,8 +556,9 @@ async def telegram_webhook(
                                 model_policy="auto" if selected_mode == "universal" else "grounded",
                             )
                         except (httpx.HTTPError, RuntimeError, ValueError):
+                            service_name = "Universal yordamchi" if selected_mode == "universal" else "FINZANJIR AI"
                             reply = (
-                                "FINZANJIR AI xizmatiga hozir ulanib bo‘lmadi. "
+                                f"{service_name} xizmatiga hozir ulanib bo‘lmadi. "
                                 "Iltimos, birozdan keyin qayta urinib ko‘ring."
                             )
                         else:
