@@ -133,8 +133,8 @@ def _chat_state(chat_id: int) -> dict[str, Any]:
 
 
 def _memory_config() -> tuple[str, str, Fernet, str] | None:
-    base_url = os.getenv("FINZANJIR_MEMORY_URL", "").strip().rstrip("/")
-    service_token = os.getenv("FINZANJIR_MEMORY_SERVICE_TOKEN", "").strip()
+    base_url = os.getenv("FINZANJIR_AUDIT_URL", "").strip().rstrip("/")
+    service_token = os.getenv("FINZANJIR_AUDIT_SERVICE_TOKEN", "").strip()
     encryption_key = os.getenv("TELEGRAM_MEMORY_ENCRYPTION_KEY", "").strip()
     hash_key = os.getenv("TELEGRAM_MEMORY_HASH_KEY", "").strip()
     configured = (base_url, service_token, encryption_key, hash_key)
