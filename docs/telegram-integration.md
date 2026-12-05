@@ -11,7 +11,7 @@ Add these variables to the existing FINZANJIR API web service in Render:
 - `TELEGRAM_SETUP_SECRET`: a second, different random string with the same format. Used only to authorize the one-time webhook registration endpoint. Never reuse the webhook secret or bot token.
 - `FINZANJIR_PUBLIC_URL`: `https://finzanjir-grounded-ai-api.onrender.com` for the current API service. If omitted, the adapter can use Render's `RENDER_EXTERNAL_URL` value.
 - `TELEGRAM_FILE_CHANNEL_ID`: numeric chat ID of the private channel used as the file vault (normally a negative ID beginning with `-100`).
-- `TELEGRAM_FILE_ACCESS_CODE`: a separate random access phrase of at least 16 characters. It is not a Telegram user ID and can be used from any Telegram account/device. Never reuse an account password.
+- `TELEGRAM_FILE_ACCESS_CODE`: a separate random access phrase of at least 16 characters. It is not a Telegram user ID and can be used from any Telegram account/device. Never reuse an account password.\n- `TELEGRAM_HISTORY_ACCESS_CODE`: a different random phrase of at least 16 characters, used only for the protected `tarix <code>` command. Never reuse the file-channel code.
 
 Do not add either secret to source files, `.env` files committed to Git, or screenshots. After rotating a bot token, update `TELEGRAM_BOT_TOKEN` in Render and register the webhook again.
 
@@ -40,7 +40,7 @@ Telegram must send the `X-Telegram-Bot-Api-Secret-Token` header. The adapter ver
 - `/status`
 - `/reset` — clear the temporary conversation context for the current chat.
 - `/privacy` — explain what is sent to the AI API and the current temporary storage behavior.
-- `/kanal <maxfiy_kod>` — create a single-use invite link to the configured private file channel. The link expires after 10 minutes and admits one account only.
+- `/kanal <maxfiy_kod>` — create a single-use invite link to the configured private file channel. The link expires after 10 minutes and admits one account only.\n- `/tarix <maxfiy_kod>` or `tarix <maxfiy_kod>` — show the latest 20 audit events after checking the separate history code. Sending `tarix` without a code only displays instructions.
 
 Other text messages are sent to the existing FINZANJIR AI answer API. The adapter now passes up to 12 recent user/assistant exchanges to the answer endpoint, allowing short follow-up questions to use recent context. The history is process-local, limited to 500 chats, expires after 24 hours of inactivity, and is cleared by `/reset`. It is not durable: it is lost when the process restarts or the service is redeployed.
 
@@ -88,3 +88,12 @@ The default remains process-local memory. Durable storage is **opt-in** and is n
 The API encrypts the conversation JSON with Fernet before sending it to the Worker. D1 stores only ciphertext, a keyed HMAC chat identifier, and timestamps; the Telegram chat ID and plaintext conversation are not sent to D1. The Worker accepts only an authenticated service token, enforces a 64 KiB ciphertext limit, and expires records after 24 hours. `/reset` deletes the durable record. The encryption and HMAC keys must be kept separately from the database and never committed.
 
 If the durable-memory settings are absent, the bot uses bounded process-local memory. If only some durable settings are present, the adapter fails closed rather than silently switching storage modes. This feature is not enabled by this code change alone: D1 migration, Worker deployment and Render secrets are separate operator steps. Backups, key rotation/recovery, retention verification, load testing and operational monitoring remain future work. The optional D1 configuration also enables shared update de-duplication and per-chat rate limiting through migrations `0003_telegram_guard_state.sql` and `0004_telegram_chat_serialization.sql`. The Worker also serializes processing per chat so two distinct updates cannot concurrently overwrite the same conversation history. These controls are not active until all pending D1 migrations and Worker/Render secrets are configured.
+
+
+## Protected Telegram activity history
+
+The audit journal stores Telegram account ID, username, display name, a short action label (not message contents), outcome and timestamp. It retains records for 30 days and returns at most the latest 20 events. The bot never stores the supplied access code or invite URL in the journal.
+
+This requires the new Cloudflare D1 migration `0005_telegram_audit.sql`, a deployed Worker with the `/v1/telegram/audit` endpoint, and the existing durable-memory service URL/token configured in Render. Set `TELEGRAM_HISTORY_ACCESS_CODE` in Render to a separate random value of at least 16 characters. After applying the migration and deploying the Worker/API, register the webhook again so Telegram's command menu includes `/tarix`.
+
+The history code is a shared bearer secret: anyone who knows it can view the journal from any Telegram account. Keep it separate from the channel code, restrict sharing, and rotate it if exposed. Failed/wrong history-code attempts are not yet protected by a durable lockout, and channel join/leave events are not yet included; the current journal records bot message activity only.
