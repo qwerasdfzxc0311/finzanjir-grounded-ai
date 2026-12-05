@@ -87,6 +87,11 @@ def _mode_memory_key(chat_id: int, mode: str) -> str:
     return f"{chat_id}:{mode}"
 
 
+def _legacy_memory_key(chat_id: int, mode: str) -> int | None:
+    # Before two-section mode, FINZANJIR history was stored under the raw chat ID.
+    return chat_id if mode == "finzanjir" else None
+
+
 def _main_menu_markup() -> dict[str, Any]:
     return {
         "keyboard": [
@@ -539,6 +544,10 @@ async def telegram_webhook(
                         _clear_conversation(mode_memory_key)
                         try:
                             await _durable_memory(client, mode_memory_key, "DELETE")
+                            legacy_key = _legacy_memory_key(chat_id, selected_mode)
+                            if legacy_key is not None:
+                                _clear_conversation(legacy_key)
+                                await _durable_memory(client, legacy_key, "DELETE")
                         except (httpx.HTTPError, RuntimeError, ValueError):
                             reply = "Xotirani tozalashning serverdagi qismi bajarilmadi. Iltimos, qayta urinib ko‘ring."
                         else:
@@ -549,6 +558,10 @@ async def telegram_webhook(
                         try:
                             mode_memory_key = _mode_memory_key(chat_id, selected_mode)
                             history = await _durable_memory(client, mode_memory_key, "GET")
+                            if not history:
+                                legacy_key = _legacy_memory_key(chat_id, selected_mode)
+                                if legacy_key is not None:
+                                    history = await _durable_memory(client, legacy_key, "GET")
                             reply = await _ask_finzanjir(
                                 client,
                                 question,
