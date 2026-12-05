@@ -81,8 +81,8 @@ The default remains process-local memory. Durable storage is **opt-in** and is n
    `wrangler secret put TELEGRAM_STORE_TOKEN`
    Use a newly generated random value; do not put it in Git or chat.
 3. In the Render API service, set:
-   - `FINZANJIR_MEMORY_URL`: the deployed HTTPS base URL of the `finzanjir-runtime` Worker.
-   - `FINZANJIR_MEMORY_SERVICE_TOKEN`: the same random service credential configured as the Worker secret.
+   - `FINZANJIR_AUDIT_URL`: the deployed HTTPS base URL of the `finzanjir-runtime` Worker.
+   - `FINZANJIR_AUDIT_SERVICE_TOKEN`: the same random service credential configured as the Worker secret.
    - `TELEGRAM_MEMORY_ENCRYPTION_KEY`: a Fernet key generated on a trusted device with Python `Fernet.generate_key()`.
    - `TELEGRAM_MEMORY_HASH_KEY`: a separate random secret of at least 32 characters.
 4. Restart/redeploy the API service after configuration.
