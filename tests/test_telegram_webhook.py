@@ -167,7 +167,7 @@ def test_telegram_registration_uses_webhook_secret(monkeypatch):
                 assert json["url"] == "https://finzanjir.example/api/telegram/webhook"
             elif url.endswith("/setMyCommands"):
                 commands = {item["command"] for item in json["commands"]}
-                assert {"start", "help", "about", "project", "signals", "status", "privacy", "reset"} <= commands
+                assert {"start", "help", "about", "project", "signals", "status", "privacy", "reset", "kanal"} <= commands
                 assert all(len(item["description"]) <= 256 for item in json["commands"])
             else:
                 raise AssertionError(f"Unexpected Telegram API endpoint: {url}")
@@ -283,6 +283,39 @@ def test_durable_telegram_guard_uses_hashed_chat_key_and_shared_store(monkeypatc
         FakeClient(), 123456789, 314, "reserve", count_rate=True
     ))
     assert result == {"acquired": True, "limited": False}
+
+
+def test_private_channel_invite_is_single_use_and_expires(monkeypatch):
+    import asyncio
+    import time
+
+    monkeypatch.setenv("TELEGRAM_FILE_CHANNEL_ID", "-1001234567890")
+
+    class FakeResponse:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {"ok": True, "result": {"invite_link": "https://t.me/+singleUseExample"}}
+
+    class FakeClient:
+        async def post(self, url, json):
+            assert url.endswith("/createChatInviteLink")
+            assert json["chat_id"] == -1001234567890
+            assert json["member_limit"] == 1
+            assert int(time.time()) < json["expire_date"] <= int(time.time()) + 601
+            return FakeResponse()
+
+    link = asyncio.run(telegram._create_private_channel_invite(FakeClient(), "test-token"))
+    assert link == "https://t.me/+singleUseExample"
+
+
+def test_private_channel_invite_fails_closed_without_channel_id(monkeypatch):
+    monkeypatch.delenv("TELEGRAM_FILE_CHANNEL_ID", raising=False)
+
+    with pytest.raises(RuntimeError):
+        import asyncio
+        asyncio.run(telegram._create_private_channel_invite(object(), "test-token"))
 
 
 def test_telegram_ai_request_uses_grounded_policy(monkeypatch):
