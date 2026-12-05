@@ -313,6 +313,7 @@ def test_private_channel_invite_is_single_use_and_expires(monkeypatch):
 def test_kanal_command_sends_one_time_invite_to_requesting_chat(monkeypatch):
     _configure(monkeypatch)
     monkeypatch.setenv("TELEGRAM_FILE_CHANNEL_ID", "-1001234567890")
+    monkeypatch.setenv("TELEGRAM_FILE_ACCESS_CODE", "test-file-access-code-123")
     sent = []
 
     class FakeResponse:
@@ -353,7 +354,7 @@ def test_kanal_command_sends_one_time_invite_to_requesting_chat(monkeypatch):
             "update_id": 701,
             "message": {
                 "chat": {"id": 456, "type": "private"},
-                "text": "/kanal",
+                "text": "/kanal test-file-access-code-123",
             },
         },
     )
@@ -364,6 +365,50 @@ def test_kanal_command_sends_one_time_invite_to_requesting_chat(monkeypatch):
     assert sent[0]["chat_id"] == 456
     assert "https://t.me/+oneUse" in sent[0]["text"]
     assert "faqat bitta akkaunt" in sent[0]["text"]
+
+
+def test_kanal_command_rejects_wrong_access_code(monkeypatch):
+    _configure(monkeypatch)
+    monkeypatch.setenv("TELEGRAM_FILE_CHANNEL_ID", "-1001234567890")
+    monkeypatch.setenv("TELEGRAM_FILE_ACCESS_CODE", "correct-file-access-code-123")
+
+    class FakeResponse:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            raise AssertionError("Invite must not be created for a wrong code.")
+
+    class FakeAsyncClient:
+        def __init__(self, timeout):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, exc_type, exc, traceback):
+            return False
+
+        async def post(self, url, json):
+            if url.endswith("/sendMessage"):
+                return type("Response", (), {
+                    "raise_for_status": lambda self: None,
+                    "json": lambda self: {"ok": True, "result": {}},
+                })()
+            raise AssertionError("Wrong access code must not call createChatInviteLink.")
+
+    import asyncio
+    monkeypatch.setattr(telegram.httpx, "AsyncClient", FakeAsyncClient)
+    response = client.post(
+        "/api/telegram/webhook",
+        headers={"X-Telegram-Bot-Api-Secret-Token": "test_webhook_secret_123"},
+        json={
+            "update_id": 702,
+            "message": {"chat": {"id": 457, "type": "private"}, "text": "/kanal wrong-code"},
+        },
+    )
+
+    assert response.status_code == 200
 
 
 def test_private_channel_invite_fails_closed_without_channel_id(monkeypatch):
