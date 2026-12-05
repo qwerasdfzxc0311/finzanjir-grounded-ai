@@ -27,6 +27,7 @@ export async function runSupervisorTick(env, nowMs = Date.now()) {
       env.DB.prepare("DELETE FROM telegram_update_guard WHERE expires_at <= ?").bind(nowMs),
       env.DB.prepare("DELETE FROM telegram_chat_rate_limits WHERE expires_at <= ?").bind(nowMs),
       env.DB.prepare("DELETE FROM telegram_chat_processing_locks WHERE expires_at <= ?").bind(nowMs),
+      env.DB.prepare("DELETE FROM telegram_audit_events WHERE expires_at <= ?").bind(nowMs),
     ]);
   } catch (error) {
     // Keep the supervisor available during staged rollout before Telegram migrations are applied.
