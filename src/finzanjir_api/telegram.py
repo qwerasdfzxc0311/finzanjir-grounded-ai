@@ -341,6 +341,43 @@ async def _create_private_channel_invite(client: httpx.AsyncClient, token: str) 
     return invite_link
 
 
+
+async def _telegram_audit_request(
+    client: httpx.AsyncClient, method: str, event: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    base_url = (
+        os.getenv("FINZANJIR_MEMORY_URL", "").strip().rstrip("/")
+    )
+    service_token = os.getenv("FINZANJIR_MEMORY_SERVICE_TOKEN", "").strip()
+    if not base_url or not service_token:
+        raise RuntimeError("Durable Telegram audit storage is not configured.")
+    headers = {"Authorization": "Bearer " + service_token}
+    if method == "POST":
+        response = await client.post(
+            base_url + "/v1/telegram/audit", headers=headers, json={"event": event or {}}
+        )
+    elif method == "GET":
+        response = await client.get(base_url + "/v1/telegram/audit", headers=headers)
+    else:
+        raise ValueError("Unsupported audit operation.")
+    response.raise_for_status()
+    payload = response.json()
+    if not isinstance(payload, dict):
+        raise RuntimeError("Invalid Telegram audit response.")
+    return payload
+
+
+def _display_name(user: dict[str, Any]) -> str:
+    parts = [user.get("first_name"), user.get("last_name")]
+    return " ".join(part.strip() for part in parts if isinstance(part, str) and part.strip())[:160]
+
+
+def _audit_action(text: str) -> str:
+    command = _command_name(text)
+    return command.lstrip("/")[:48] if command.startswith("/") else (
+        "tarix" if command == "tarix" else "message"
+    )
+
 async def _ask_finzanjir(
     client: httpx.AsyncClient,
     question: str,
@@ -413,6 +450,10 @@ async def telegram_webhook(
         question = text.strip()[:_MAX_QUESTION_LENGTH]
         command = _command_name(question)
         reply = _command_reply(question)
+        actor = message.get("from") if isinstance(message.get("from"), dict) else {}
+        actor_id = actor.get("id")
+        display_name = _display_name(actor)
+        username = actor.get("username") if isinstance(actor.get("username"), str) else ""
         durable_guard_reserved = False
 
         try:
@@ -441,7 +482,34 @@ async def telegram_webhook(
                         else (reply is None and _rate_limited(chat_id))
                     )
 
-                    if command == "/kanal":
+                    if command in {"tarix", "/tarix"}:
+                        parts = question.split(maxsplit=1)
+                        provided_code = parts[1].strip() if len(parts) == 2 else ""
+                        expected_code = os.getenv("TELEGRAM_HISTORY_ACCESS_CODE", "").strip()
+                        if len(expected_code) < 16:
+                            reply = "Tarix bo‘limi hali sozlanmagan. Alohida 16 belgidan uzun maxfiy kod o‘rnatilishi kerak."
+                        elif not provided_code or not hmac.compare_digest(provided_code, expected_code):
+                            reply = "Tarixni ko‘rish uchun maxfiy kodni kiriting: tarix <maxfiy_kod>"
+                        else:
+                            try:
+                                audit = await _telegram_audit_request(client, "GET")
+                                events = audit.get("events", [])
+                                if not events:
+                                    reply = "Hozircha faoliyat tarixi mavjud emas."
+                                else:
+                                    lines = ["FINZANJIR — oxirgi 20 ta harakat:"]
+                                    for item in events[:20]:
+                                        stamp = time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime(item.get("created_at", 0) / 1000))
+                                        name = item.get("display_name") or "Noma’lum"
+                                        uname = (" @" + item["username"]) if item.get("username") else ""
+                                        lines.append(
+                                            f"\n{stamp}\n{name}{uname} | ID: {item.get('user_id')}\n"
+                                            f"Amal: {item.get('action')} | Natija: {item.get('outcome')}"
+                                        )
+                                    reply = "\n".join(lines)
+                            except (httpx.HTTPError, RuntimeError, ValueError):
+                                reply = "Faoliyat jurnaliga ulanib bo‘lmadi. Saqlash xizmati sozlamalarini tekshirish kerak."
+                    elif command == "/kanal":
                         expected_code = os.getenv("TELEGRAM_FILE_ACCESS_CODE", "").strip()
                         command_parts = question.split(maxsplit=1)
                         provided_code = command_parts[1].strip() if len(command_parts) == 2 else ""
@@ -496,6 +564,17 @@ async def telegram_webhook(
                                 await _durable_memory(client, chat_id, "PUT", updated_history)
                             except (httpx.HTTPError, RuntimeError, ValueError):
                                 reply = "Javob tayyorlandi, ammo suhbat xotirasini xavfsiz saqlashda muammo yuz berdi. Maxfiy ma’lumot yubormang."
+                    if isinstance(actor_id, int):
+                        try:
+                            await _telegram_audit_request(client, "POST", {
+                                "user_id": actor_id,
+                                "username": username[:64],
+                                "display_name": display_name,
+                                "action": _audit_action(question),
+                                "outcome": "accepted" if command not in {"/kanal"} else ("processed" if "Havola" in reply else "rejected"),
+                            })
+                        except (httpx.HTTPError, RuntimeError, ValueError):
+                            pass
                     await _send_message(client, token, chat_id, reply)
                     if durable_guard_reserved:
                         await _durable_guard(client, chat_id, update_id, "complete")
