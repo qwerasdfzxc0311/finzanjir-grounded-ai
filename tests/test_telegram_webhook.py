@@ -442,3 +442,31 @@ def test_telegram_ai_request_uses_grounded_policy(monkeypatch):
         FakeClient(), "FINZANJIR qanday ishlaydi?", []
     ))
     assert answer == "Dalilga tayangan javob."
+
+
+def test_telegram_audit_uses_separate_configuration_without_enabling_memory(monkeypatch):
+    import asyncio
+
+    monkeypatch.delenv("FINZANJIR_MEMORY_URL", raising=False)
+    monkeypatch.delenv("FINZANJIR_MEMORY_SERVICE_TOKEN", raising=False)
+    monkeypatch.delenv("TELEGRAM_MEMORY_ENCRYPTION_KEY", raising=False)
+    monkeypatch.delenv("TELEGRAM_MEMORY_HASH_KEY", raising=False)
+    monkeypatch.setenv("FINZANJIR_AUDIT_URL", "https://audit.example")
+    monkeypatch.setenv("FINZANJIR_AUDIT_SERVICE_TOKEN", "audit-test-token")
+
+    class FakeResponse:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {"events": []}
+
+    class FakeClient:
+        async def get(self, url, headers):
+            assert url == "https://audit.example/v1/telegram/audit"
+            assert headers["Authorization"] == "Bearer audit-test-token"
+            return FakeResponse()
+
+    assert telegram._memory_config() is None
+    result = asyncio.run(telegram._telegram_audit_request(FakeClient(), "GET"))
+    assert result == {"events": []}

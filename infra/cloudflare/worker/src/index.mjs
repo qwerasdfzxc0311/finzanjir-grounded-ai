@@ -27,6 +27,7 @@ export async function runSupervisorTick(env, nowMs = Date.now()) {
       env.DB.prepare("DELETE FROM telegram_update_guard WHERE expires_at <= ?").bind(nowMs),
       env.DB.prepare("DELETE FROM telegram_chat_rate_limits WHERE expires_at <= ?").bind(nowMs),
       env.DB.prepare("DELETE FROM telegram_chat_processing_locks WHERE expires_at <= ?").bind(nowMs),
+      env.DB.prepare("DELETE FROM telegram_audit_events WHERE expires_at <= ?").bind(nowMs),
     ]);
   } catch (error) {
     // Keep the supervisor available during staged rollout before Telegram migrations are applied.
@@ -263,9 +264,48 @@ async function telegramMemoryRoute(request, env, url) {
   return json({ error: "method_not_allowed" }, 405);
 }
 
+
+async function telegramAuditRoute(request, env, url) {
+  if (url.pathname !== "/v1/telegram/audit") return null;
+  if (!env?.DB || !env?.TELEGRAM_STORE_TOKEN) return json({ error: "not_configured" }, 503);
+  const authorization = request.headers.get("authorization") || "";
+  const provided = authorization.startsWith("Bearer ") ? authorization.slice(7) : "";
+  if (!safeTokenEqual(provided, env.TELEGRAM_STORE_TOKEN)) return json({ error: "unauthorized" }, 401);
+  const now = Date.now();
+  if (request.method === "POST") {
+    let body;
+    try { body = await request.json(); } catch { return json({ error: "invalid_json" }, 400); }
+    const e = body?.event;
+    if (!e || typeof e !== "object" ||
+        !Number.isSafeInteger(e.user_id) ||
+        typeof e.action !== "string" || e.action.length > 48 ||
+        typeof e.outcome !== "string" || e.outcome.length > 48 ||
+        typeof e.display_name !== "string" || e.display_name.length > 160 ||
+        typeof e.username !== "string" || e.username.length > 64) {
+      return json({ error: "invalid_event" }, 400);
+    }
+    await env.DB.prepare(`
+      INSERT INTO telegram_audit_events(user_id, username, display_name, action, outcome, created_at, expires_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `).bind(e.user_id, e.username, e.display_name, e.action, e.outcome, now, now + 30 * 24 * 60 * 60 * 1000).run();
+    return json({ saved: true });
+  }
+  if (request.method === "GET") {
+    const rows = await env.DB.prepare(`
+      SELECT user_id, username, display_name, action, outcome, created_at
+      FROM telegram_audit_events WHERE expires_at > ?
+      ORDER BY id DESC LIMIT 20
+    `).bind(now).all();
+    return json({ events: rows?.results || [] });
+  }
+  return json({ error: "method_not_allowed" }, 405);
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const auditResponse = await telegramAuditRoute(request, env, url);
+    if (auditResponse) return auditResponse;
     const guardResponse = await telegramGuardRoute(request, env, url);
     if (guardResponse) return guardResponse;
     const memoryResponse = await telegramMemoryRoute(request, env, url);
