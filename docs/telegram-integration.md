@@ -39,7 +39,7 @@ The bot exposes two separate sections from the Telegram reply keyboard:
 
 Users can choose either keyboard button, or use /finzanjir and /yordamchi. /menu displays the section selector. Existing users default to FINZANJIR, preserving the previous bot behavior. Each section has a separate conversation-history key, so switching sections does not mix the two histories. /reset clears the current section's history only.
 
-The selected section is currently held in bounded process memory (up to 500 chats), so it returns to FINZANJIR after an API restart or deployment. The conversation histories are separately namespaced for the optional encrypted memory backend. The two sections share the same Telegram webhook and delivery layer, but the FINZANJIR mode continues to request the grounded policy while the Universal mode requests the automatic policy.
+The selected section is cached in bounded process memory (up to 500 chats). When the optional encrypted memory backend is configured, the selected section is also stored under a separate encrypted preference key and restored after an API restart or deployment. Without the durable-memory configuration, the selection returns to FINZANJIR after restart. The conversation histories are separately namespaced, and `/reset` clears only the current section's conversation history, not the selected-section preference. The two sections share the same Telegram webhook and delivery layer, but the FINZANJIR mode continues to request the grounded policy while the Universal mode requests the automatic policy.
 ## Supported bot commands
 
 - `/start` — show the two-section menu
