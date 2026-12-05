@@ -488,8 +488,8 @@ async def telegram_webhook(
                         expected_code = os.getenv("TELEGRAM_HISTORY_ACCESS_CODE", "").strip()
                         if rate_limited:
                             reply = "Urinishlar soni oshib ketdi. Bir daqiqadan keyin qayta urinib ko‘ring."
-                        elif len(expected_code) < 16:
-                            reply = "Tarix bo‘limi hali sozlanmagan. Alohida 16 belgidan uzun maxfiy kod o‘rnatilishi kerak."
+                        elif len(expected_code) < 10:
+                            reply = "Tarix bo‘limi hali sozlanmagan. Alohida kamida 10 belgili maxfiy kod o‘rnatilishi kerak."
                         elif not provided_code or not hmac.compare_digest(provided_code, expected_code):
                             reply = "Tarixni ko‘rish uchun maxfiy kodni kiriting: tarix <maxfiy_kod>"
                         else:
