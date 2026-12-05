@@ -11,7 +11,8 @@ Add these variables to the existing FINZANJIR API web service in Render:
 - `TELEGRAM_SETUP_SECRET`: a second, different random string with the same format. Used only to authorize the one-time webhook registration endpoint. Never reuse the webhook secret or bot token.
 - `FINZANJIR_PUBLIC_URL`: `https://finzanjir-grounded-ai-api.onrender.com` for the current API service. If omitted, the adapter can use Render's `RENDER_EXTERNAL_URL` value.
 - `TELEGRAM_FILE_CHANNEL_ID`: numeric chat ID of the private channel used as the file vault (normally a negative ID beginning with `-100`).
-- `TELEGRAM_FILE_ACCESS_CODE`: a separate random access phrase of at least 16 characters. It is not a Telegram user ID and can be used from any Telegram account/device. Never reuse an account password.\n- `TELEGRAM_HISTORY_ACCESS_CODE`: a different random phrase of at least 16 characters, used only for the protected `tarix <code>` command. Never reuse the file-channel code.
+- `TELEGRAM_FILE_ACCESS_CODE`: a separate random access phrase of at least 16 characters. It is not a Telegram user ID and can be used from any Telegram account/device. Never reuse an account password.
+- `TELEGRAM_HISTORY_ACCESS_CODE`: a different random phrase of at least 16 characters, used only for the protected `tarix <code>` command. Never reuse the file-channel code.
 
 Do not add either secret to source files, `.env` files committed to Git, or screenshots. After rotating a bot token, update `TELEGRAM_BOT_TOKEN` in Render and register the webhook again.
 
@@ -40,7 +41,8 @@ Telegram must send the `X-Telegram-Bot-Api-Secret-Token` header. The adapter ver
 - `/status`
 - `/reset` — clear the temporary conversation context for the current chat.
 - `/privacy` — explain what is sent to the AI API and the current temporary storage behavior.
-- `/kanal <maxfiy_kod>` — create a single-use invite link to the configured private file channel. The link expires after 10 minutes and admits one account only.\n- `/tarix <maxfiy_kod>` or `tarix <maxfiy_kod>` — show the latest 20 audit events after checking the separate history code. Sending `tarix` without a code only displays instructions.
+- `/kanal <maxfiy_kod>` — create a single-use invite link to the configured private file channel. The link expires after 10 minutes and admits one account only.
+- `/tarix <maxfiy_kod>` or `tarix <maxfiy_kod>` — show the latest 20 audit events after checking the separate history code. Sending `tarix` without a code only displays instructions.
 
 Other text messages are sent to the existing FINZANJIR AI answer API. The adapter now passes up to 12 recent user/assistant exchanges to the answer endpoint, allowing short follow-up questions to use recent context. The history is process-local, limited to 500 chats, expires after 24 hours of inactivity, and is cleared by `/reset`. It is not durable: it is lost when the process restarts or the service is redeployed.
 
