@@ -50,6 +50,23 @@ def test_answer_generator_uses_model_for_natural_long_form_grounded_answer():
     assert "faqat berilgan tasdiqlangan loyiha dalillari" in provider.last_prompt["system"].casefold()
 
 
+def test_model_answer_without_an_allowlisted_source_cannot_claim_grounding():
+    for cited_ids in ([], ["invented-record"], None):
+        provider = FakeProvider({
+            "answer": "FINZANJIR barcha firibgarlikni kafolatli to‘xtatadi.",
+            "used_record_ids": cited_ids,
+            "evidence_gaps": [],
+        })
+        result = GroundedAnswerGenerator(provider).generate(
+            "Bu tizim pulimni qanday himoya qiladi?", _context()
+        )
+
+        assert result.generation_mode != "model"
+        assert result.provider_status == "invalid_grounding"
+        assert set(result.citations).issubset({"ck-protect", "ck-human"})
+        assert "kafolatli to‘xtatadi" not in result.answer
+
+
 def test_answer_generator_fallback_keeps_source_statements_readable():
     result = GroundedAnswerGenerator().generate("FINZANJIR nima qiladi?", _context())
     assert result.abstained is False

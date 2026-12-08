@@ -1,4 +1,4 @@
-const API_BASE_URL = "https://finzanjir-grounded-ai-api.onrender.com";
+const API_BASE_URL = window.location.origin;
 
 function apiUrl(path) {
   return new URL(path, API_BASE_URL).toString();
@@ -825,6 +825,7 @@ function providerStatusLabel(status) {
     not_configured: "AI kaliti serverda sozlanmagan",
     provider_failed: "AI provayderidan javob olinmadi",
     blocked_sensitive: "Maxfiylik sabab so‘rov modelga yuborilmadi",
+    invalid_grounding: "Model javobi manbalar bilan bog‘lanmadi · mahalliy zaxira ishlatildi",
     not_attempted: "Modelga murojaat qilinmadi",
     offline_mode: "Tashqi model o‘chirilgan · mahalliy imkoniyatlar ishlaydi",
   };

@@ -949,7 +949,7 @@ class GroundedAnswerGenerator:
                 )
                 answer = (
                     intro + "\n\n"
-                    + "\\n\\n".join(
+                    + "\n\n".join(
                         f"{index}. {item.statement.strip()}"
                         for index, item in enumerate(short_facts, start=1)
                     )
@@ -1147,7 +1147,14 @@ class GroundedAnswerGenerator:
             str(value) for value in used if str(value) in allowed
         )) if isinstance(used, list) else ()
         if not citations:
-            citations = tuple(item.record_id for item in items)
+            # Never make an unsupported model answer look grounded by attaching
+            # every retrieved record. Reject it so the deterministic fallback
+            # can answer from evidence or abstain.
+            try:
+                self.provider.last_status = "invalid_grounding"
+            except (AttributeError, TypeError):
+                pass
+            return None
         return answer.strip()[:12000], citations
 
 

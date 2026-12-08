@@ -11,7 +11,7 @@ This is a staged engineering design, not a claim that the system is already Chat
 - The current canonical v0.6 corpus contains 8,804 records and is loaded by the existing knowledge loader.
 - The original source statements, record IDs, evidence status and provenance remain unchanged.
 - Model-generated query rewrites are search hints only. They cannot add facts or write to the canonical corpus.
-- Model-generated answers are constrained to the retrieved, grounded records and return record IDs that are allowlisted against the retrieved context.
+- Model-generated answers are constrained to the retrieved, grounded records and return record IDs that are allowlisted against the retrieved context. If the model omits valid record IDs, the response is rejected and the deterministic grounded fallback is used; it may abstain if it cannot answer safely.
 - If evidence is absent or unverified, the assistant must abstain or explain the evidence gap.
 - External web results must never silently become FINZANJIR project facts.
 
@@ -30,11 +30,11 @@ Required only on the API service (never the frontend):
 
 - `GEMINI_API_KEY`
 - `OPENROUTER_API_KEY`
-- `TAVILY_API_KEY` (only needed for the separate external research endpoint)
+- `TAVILY_API_KEY` (needed only for public-web research)
 
 Optional:
 
-- `FINZANJIR_LLM_PROVIDER=auto|gemini|openrouter` (default: `auto`; Gemini first, OpenRouter fallback)
+- `FINZANJIR_LLM_PROVIDER=auto|gemini|openrouter|offline` (default: `auto`; Gemini first, OpenRouter fallback)
 - `GEMINI_MODEL=gemini-3.8-flash`
 - `OPENROUTER_MODEL=google/gemini-3.8-flash`
 
@@ -85,7 +85,7 @@ Do not pad answers. A longer answer is only better when it adds relevant, suppor
 
 ### D. Tavily and external research isolation
 
-Tavily is a web-search source, not a language model and not a project knowledge authority. This change exposes it through a separate `POST /api/research/search` endpoint for general/current research. It returns source URLs and snippets labelled as external web research; it does not alter the FINZANJIR AI answer endpoint. Common personal/payment identifiers are rejected before a Tavily request. Do not merge Tavily snippets into the canonical FINZANJIR corpus automatically. A human-reviewed ingestion step is required before any external source can become project knowledge.
+Tavily is a web-search source, not a language model and not a project knowledge authority. Public research is available through `POST /api/research/search` and `POST /api/research/youtube`. In Auto mode, general-knowledge requests and explicit web-search requests to `POST /api/ai/answer` may also use the same research service. Such results are returned as external research with source URLs and diagnostics, separate from project `knowledge_refs`; they never become canonical FINZANJIR facts automatically. Common personal/payment identifiers are rejected before a Tavily request. A human-reviewed ingestion step is required before an external source can become project knowledge.
 
 ## Evaluation plan
 
@@ -126,7 +126,7 @@ A small synthetic test set is not proof of real-world accuracy. Human review rem
 - Do not use real customer data in tests.
 - Cross-bank exchange remains disabled.
 - The model cannot change risk scores, open cases, block accounts or make bank decisions.
-- The AI answer endpoint is informational and grounded in the project corpus only.
+- FINZANJIR project answers are informational and grounded in the project corpus. Auto-mode general-knowledge or explicit web-search requests may return separately labelled public research; those results are not canonical project knowledge.
 - This change does not fine-tune a new foundation model. It uses existing models with retrieval, controlled prompts and evidence validation.
 
 

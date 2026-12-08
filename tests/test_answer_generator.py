@@ -384,6 +384,8 @@ def test_comparison_question_answers_supported_finzanjir_part_and_withholds_unkn
     assert "yetarli, tekshirilgan qiyosiy ma'lumot yo'q" in result.answer
     assert "ustun-kamligini taxmin qilib aytmayman" in result.answer
     assert result.citations == ("ck-finzanjir-purpose",)
+    assert "\\n\\n" not in result.answer
+    assert "\n\n" in result.answer
 
 
 def test_task_specific_guidance_sets_separate_evidence_boundaries():

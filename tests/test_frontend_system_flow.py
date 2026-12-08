@@ -25,7 +25,8 @@ def test_frontend_manifest_explains_each_window_role():
 
 def test_frontend_bootstraps_from_real_runtime_demo_endpoint():
     script = Path("frontend/app.js").read_text(encoding="utf-8")
-    assert 'const API_BASE_URL = "https://finzanjir-grounded-ai-api.onrender.com";' in script
+    assert "const API_BASE_URL = window.location.origin;" in script
+    assert "finzanjir-grounded-ai-api.onrender.com" not in script
     assert "function apiUrl(path)" in script
     assert 'fetch(apiUrl("/api/prototype/demo"))' in script
     assert "prototypeResult" in script
@@ -76,6 +77,7 @@ def test_work_windows_are_interactive_and_show_shared_latest_runtime_output():
     script = Path("frontend/app.js").read_text(encoding="utf-8")
     styles = Path("frontend/styles.css").read_text(encoding="utf-8")
 
+    assert r"\n<script" not in html
     assert 'id="windowWorkspace"' in html
     assert 'id="activeWindowTitle"' in html
     assert 'id="activeWindowData"' in html
