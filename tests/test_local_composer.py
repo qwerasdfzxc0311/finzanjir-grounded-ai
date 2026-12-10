@@ -86,3 +86,22 @@ def test_composer_deduplicates_identical_source_statements():
     )
     assert result.answer.count(statement) == 1
     assert len(result.citations) == 1
+
+def test_composer_matches_uzbek_plural_query_to_singular_evidence():
+    item = Evidence(
+        "signal-advanced-1",
+        "Ilg'or signal bir nechta mustaqil xavf belgisi birgalikda baholanganda shakllanadi.",
+        ("ilg'or signal", "xavf belgisi"),
+        0.95,
+    )
+    result = compose_local_grounded_answer(
+        "Aynan qaysi signallar ilg'or signal?",
+        [item],
+        language="uz",
+    )
+
+    assert result.abstained is False
+    assert result.generation_mode == "local_composed_grounded"
+    assert result.citations == ("signal-advanced-1",)
+    assert item.statement in result.answer
+
