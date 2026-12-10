@@ -660,3 +660,20 @@ def test_api_offline_policy_abstains_honestly_for_unsupported_general_topic(monk
     assert body["generation_mode"] == "general_knowledge_provider_failed"
     assert body["knowledge_refs"] == []
     assert body["provenance"] == []
+
+def test_grounded_policy_always_uses_local_offline_engine(monkeypatch):
+    import finzanjir_api.app as api_module
+
+    captured = {}
+
+    def fake_get_finzanjir_ai(index, *, model_policy):
+        captured["model_policy"] = model_policy
+        return object()
+
+    monkeypatch.setattr(api_module, "knowledge_index", lambda: object())
+    monkeypatch.setattr(api_module, "get_finzanjir_ai", fake_get_finzanjir_ai)
+
+    api_module.ai_engine("grounded")
+
+    assert captured["model_policy"] == "offline"
+
