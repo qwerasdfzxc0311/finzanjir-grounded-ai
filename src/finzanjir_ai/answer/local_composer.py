@@ -7,8 +7,7 @@ from finzanjir_ai.retrieval.text import meaningful_tokens
 
 _UZBEK_SUFFIXES = (
     "larining", "larning", "lariga", "larini", "lardan", "larda",
-    "larning", "ning", "dagi", "dagi", "lariga", "larini",
-    "lar", "dan", "gan", "ning", "ni", "ga", "da", "ta",
+    "lar", "ning", "dagi", "dan", "ni", "ga", "da",
 )
 
 
