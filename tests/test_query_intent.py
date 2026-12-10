@@ -172,3 +172,9 @@ def test_finzanjir_possessive_bank_authority_query_is_recognized():
     from finzanjir_ai.orchestration.intent import is_bank_authority_query
 
     assert is_bank_authority_query("FINZANJIRning bank kartasini bloklash vakolati bormi?")
+
+def test_short_uzbek_signal_question_is_not_misclassified_as_english():
+    from finzanjir_ai.orchestration.intent import detect_query_language
+
+    assert detect_query_language("Aynan qaysi signallar ilg'or signal?") == "uz"
+
