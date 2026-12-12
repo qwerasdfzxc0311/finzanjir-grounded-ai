@@ -1,0 +1,860 @@
+{
+  "profile_type": "external_reference_knowledge",
+  "version": "1.0",
+  "created_at": "2026-12-12",
+  "policy": {
+    "purpose": "FINZANJIR savollariga javob berishda tashqi rasmiy va sanoat manbalariga asoslangan qo‘shimcha ma’lumotlar",
+    "canonical_corpus_modified": false,
+    "author_approval_implied": false,
+    "external_research_is_project_policy": false,
+    "verification": "Each record is source-checked and remains labelled as an external reference; not an author-confirmed FINZANJIR design decision.",
+    "review_required_for_policy_adoption": true
+  },
+  "sources": [
+    {
+      "source_id": "cbu_warning_2025_03_17",
+      "publisher": "O‘zbekiston Respublikasi Markaziy banki",
+      "title": "Diqqat feyk, firibgarlardan ogoh bo‘ling!",
+      "url": "https://cbu.uz/uz/press_center/news/2237479/",
+      "published": "2025-03-17",
+      "source_type": "official_regulator_guidance"
+    },
+    {
+      "source_id": "cbu_faq_4173",
+      "publisher": "O‘zbekiston Respublikasi Markaziy banki",
+      "title": "Ko‘p beriladigan savollar",
+      "url": "https://cbu.uz/uz/press_center/question_answer/4173/",
+      "published": null,
+      "source_type": "official_regulator_faq"
+    },
+    {
+      "source_id": "pci_ssc_faq_1603",
+      "publisher": "PCI Security Standards Council",
+      "title": "Are authentication values from a 3DS transaction considered sensitive authentication data for PCI DSS purposes?",
+      "url": "https://www.pcisecuritystandards.org/faqs/1603/",
+      "published": "2026-09",
+      "source_type": "industry_security_standard_guidance"
+    },
+    {
+      "source_id": "owasp_api_top10_2023",
+      "publisher": "OWASP",
+      "title": "OWASP Top 10 API Security Risks – 2023",
+      "url": "https://api-security.owasp.org/editions/2023/en/0x11-t10/",
+      "published": "2023",
+      "source_type": "industry_security_guidance"
+    },
+    {
+      "source_id": "fatf_cyber_fraud_2023",
+      "publisher": "FATF, INTERPOL and Egmont Group",
+      "title": "Illicit Financial Flows from Cyber-Enabled Fraud",
+      "url": "https://www.fatf-gafi.org/content/dam/fatf-gafi/reports/Illicit-financial-flows-cyber-enabled-fraud.pdf",
+      "published": "2023-11",
+      "source_type": "international_typology_report"
+    },
+    {
+      "source_id": "fatf_scam_compounds_2026",
+      "publisher": "FATF",
+      "title": "Combating End-to-End Illicit Financial Flows Linked to Scam Compounds",
+      "url": "https://www.fatf-gafi.org/en/publications/Methodsandtrends/combating-illicit-financial-flows-linked-to-scam-compounds.html",
+      "published": "2026",
+      "source_type": "international_typology_report"
+    }
+  ],
+  "records": [
+    {
+      "id": "extref_cbu_fake_profiles",
+      "concept_id": "finzanjir_ext_social_engineering",
+      "canonical_concept_id": "finzanjir_ext_social_engineering",
+      "domain": "finzanjir_architecture",
+      "subdomain": "citizen_safety",
+      "title": "Soxta rasmiy profil, OTP va zararli ilova",
+      "statement": "Markaziy bank ogohlantirishiga ko‘ra, firibgarlar bank yoki Markaziy bankka o‘xshash soxta profillar orqali fuqarodan shaxsiy ma’lumot, karta ma’lumoti va bir martalik tasdiqlash kodini olishga yoki zararli APK o‘rnatishga urinishi mumkin. Shubhali profil bilan muloqotni davom ettirmaslik, havolani ochmaslik, APKni o‘rnatmaslik va profilni bloklash tavsiya etiladi. FINZANJIR bunday holatni xavf signali sifatida qayd etishi mumkin, ammo faqat profil yoki xabar mavjudligiga qarab shaxsni aybdor deb belgilamasligi kerak.",
+      "language": "uz",
+      "aliases": [
+        "soxta bank profili",
+        "markaziy bank nomidan yozish",
+        "otp so‘rash",
+        "sms kod",
+        "bir martalik kod",
+        "zararli apk",
+        "apk yuborish",
+        "telegram firibgarligi",
+        "phishing",
+        "fishing"
+      ],
+      "facet": "citizen_safety",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [
+        "Bu tavsiya muayyan bankning shikoyatni ko‘rib chiqish muddatini belgilamaydi."
+      ],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "Tashqi rasmiy yoki standart manbasidan olingan umumiy tavsiya; FINZANJIR muallifining alohida tasdiqlangan talabi yoki O‘zbekiston qonunining to‘liq sharhi emas.",
+        "sources": [
+          {
+            "source_id": "cbu_warning_2025_03_17",
+            "publisher": "O‘zbekiston Respublikasi Markaziy banki",
+            "title": "Diqqat feyk, firibgarlardan ogoh bo‘ling!",
+            "url": "https://cbu.uz/uz/press_center/news/2237479/",
+            "published": "2025-03-17",
+            "source_type": "official_regulator_guidance"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "external_research",
+          "verification": "source_checked",
+          "source_ids": [
+            "cbu_warning_2025_03_17"
+          ],
+          "source_urls": [
+            "https://cbu.uz/uz/press_center/news/2237479/"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      }
+    },
+    {
+      "id": "extref_cbu_bank_email",
+      "concept_id": "finzanjir_ext_bank_impersonation",
+      "canonical_concept_id": "finzanjir_ext_bank_impersonation",
+      "domain": "finzanjir_architecture",
+      "subdomain": "citizen_safety",
+      "title": "Bank xodimi nomidan maxfiy ma’lumot so‘rash",
+      "statement": "Markaziy bank FAQ sahifasida bank xodimi sifatida tanishtirgan noma’lum shaxs karta rekvizitlarini so‘rab xat yuborsa, xatdagi havolani bosmaslik va shubhali xatni bankning rasmiy elektron manziliga yuborish tavsiya qilingan. Sahifada banklar mijozdan karta raqami va SMS orqali kelgan kodni elektron pochta orqali so‘ramasligi qayd etilgan. FINZANJIR foydalanuvchiga bank bilan faqat bankning rasmiy ilovasi, sayti yoki mustaqil tekshirilgan aloqa kanali orqali bog‘lanishni eslatishi kerak.",
+      "language": "uz",
+      "aliases": [
+        "bank xodimi deb qo‘ng‘iroq qilish",
+        "bankdan email",
+        "karta raqamini so‘rash",
+        "sms kodni so‘rash",
+        "bank nomidan yozish",
+        "soxta bank xodimi"
+      ],
+      "facet": "citizen_safety",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "Tashqi rasmiy yoki standart manbasidan olingan umumiy tavsiya; FINZANJIR muallifining alohida tasdiqlangan talabi yoki O‘zbekiston qonunining to‘liq sharhi emas.",
+        "sources": [
+          {
+            "source_id": "cbu_faq_4173",
+            "publisher": "O‘zbekiston Respublikasi Markaziy banki",
+            "title": "Ko‘p beriladigan savollar",
+            "url": "https://cbu.uz/uz/press_center/question_answer/4173/",
+            "published": null,
+            "source_type": "official_regulator_faq"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "external_research",
+          "verification": "source_checked",
+          "source_ids": [
+            "cbu_faq_4173"
+          ],
+          "source_urls": [
+            "https://cbu.uz/uz/press_center/question_answer/4173/"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      }
+    },
+    {
+      "id": "extref_cbu_unauthorized_txn",
+      "concept_id": "finzanjir_ext_unauthorized_transaction",
+      "canonical_concept_id": "finzanjir_ext_unauthorized_transaction",
+      "domain": "finzanjir_architecture",
+      "subdomain": "incident_response",
+      "title": "Fuqaro tanimagan tranzaksiyani ko‘rsa",
+      "statement": "Markaziy bank FAQ sahifasida fuqaro hisobvarag‘i ko‘chirmasida o‘zi amalga oshirmagan tranzaksiyani ko‘rsa, emitent bankni xabardor qilish va kartani bloklash kerakligi ko‘rsatilgan; bank mobil ilovasida bloklash imkoniyati bo‘lishi mumkin. FINZANJIR foydalanuvchiga bank bilan zudlik bilan bog‘lanish, tranzaksiya vaqti, summa va ko‘rinadigan identifikatorlarni saqlash hamda bankning rasmiy nizolash tartibini so‘rashni eslatishi mumkin. Pul qaytarilishi kafolatlanmaydi; yakuniy tekshiruv va qaror bank hamda vakolatli jarayonlarga tegishli.",
+      "language": "uz",
+      "aliases": [
+        "men qilmagan tranzaksiya",
+        "notanish pul yechish",
+        "ruxsatsiz tranzaksiya",
+        "hisobdan pul ketdi",
+        "kartamdan pul yechildi",
+        "transaction dispute",
+        "unauthorized payment"
+      ],
+      "facet": "incident_response",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [
+        "Bankning ichki nizolash shakli, muddati va natijasi ushbu manbada to‘liq belgilanmagan."
+      ],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "Tashqi rasmiy yoki standart manbasidan olingan umumiy tavsiya; FINZANJIR muallifining alohida tasdiqlangan talabi yoki O‘zbekiston qonunining to‘liq sharhi emas.",
+        "sources": [
+          {
+            "source_id": "cbu_faq_4173",
+            "publisher": "O‘zbekiston Respublikasi Markaziy banki",
+            "title": "Ko‘p beriladigan savollar",
+            "url": "https://cbu.uz/uz/press_center/question_answer/4173/",
+            "published": null,
+            "source_type": "official_regulator_faq"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "external_research",
+          "verification": "source_checked",
+          "source_ids": [
+            "cbu_faq_4173"
+          ],
+          "source_urls": [
+            "https://cbu.uz/uz/press_center/question_answer/4173/"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      }
+    },
+    {
+      "id": "extref_cbu_atm_retained",
+      "concept_id": "finzanjir_ext_atm_incident",
+      "canonical_concept_id": "finzanjir_ext_atm_incident",
+      "domain": "finzanjir_architecture",
+      "subdomain": "incident_response",
+      "title": "Bankomat kartani qaytarmasa",
+      "statement": "Markaziy bank FAQ sahifasida bankomat kartani qaytarmasa, zudlik bilan bankomat tegishli bo‘lgan bankka murojaat qilib kartani bloklashni so‘rash tavsiya etilgan. FINZANJIR bunday murojaatni hodisa vaqtiga bog‘langan fuqaro xabari sifatida qayd etishi va bank tasdig‘ini kutish kerakligini ko‘rsatishi mumkin. FINZANJIRning o‘zi kartani bloklay olmaydi.",
+      "language": "uz",
+      "aliases": [
+        "bankomat kartani yutib yubordi",
+        "karta bankomatda qoldi",
+        "atm kartani qaytarmadi",
+        "bankomat ichida karta",
+        "lost retained card"
+      ],
+      "facet": "incident_response",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "Tashqi rasmiy yoki standart manbasidan olingan umumiy tavsiya; FINZANJIR muallifining alohida tasdiqlangan talabi yoki O‘zbekiston qonunining to‘liq sharhi emas.",
+        "sources": [
+          {
+            "source_id": "cbu_faq_4173",
+            "publisher": "O‘zbekiston Respublikasi Markaziy banki",
+            "title": "Ko‘p beriladigan savollar",
+            "url": "https://cbu.uz/uz/press_center/question_answer/4173/",
+            "published": null,
+            "source_type": "official_regulator_faq"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "external_research",
+          "verification": "source_checked",
+          "source_ids": [
+            "cbu_faq_4173"
+          ],
+          "source_urls": [
+            "https://cbu.uz/uz/press_center/question_answer/4173/"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      }
+    },
+    {
+      "id": "extref_cbu_cvv_privacy",
+      "concept_id": "finzanjir_ext_card_secret_handling",
+      "canonical_concept_id": "finzanjir_ext_card_secret_handling",
+      "domain": "finzanjir_architecture",
+      "subdomain": "privacy",
+      "title": "CVV/CVC va tasdiqlash kodlarini oshkor qilmaslik",
+      "statement": "Markaziy bank FAQ sahifasi CVV/CVC kodini maxfiy raqam sifatida tavsiflaydi va uni ochiq manbalarda ko‘rsatmaslikni aytadi. Markaziy bankning firibgarlik haqidagi ogohlantirishi OTP va shaxsiy ma’lumotlarni firibgarlarga bermaslik zarurligini qayd etadi. FINZANJIR chat, log, test va dalil fayllarida CVV, PIN, OTP yoki to‘liq autentifikatsiya sirlarini so‘ramasligi va saqlamasligi kerak.",
+      "language": "uz",
+      "aliases": [
+        "cvv",
+        "cvc",
+        "otp",
+        "pin",
+        "karta maxfiy kodi",
+        "maxfiy karta ma’lumoti",
+        "tasdiqlash kodi"
+      ],
+      "facet": "privacy",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "Tashqi rasmiy yoki standart manbasidan olingan umumiy tavsiya; FINZANJIR muallifining alohida tasdiqlangan talabi yoki O‘zbekiston qonunining to‘liq sharhi emas.",
+        "sources": [
+          {
+            "source_id": "cbu_faq_4173",
+            "publisher": "O‘zbekiston Respublikasi Markaziy banki",
+            "title": "Ko‘p beriladigan savollar",
+            "url": "https://cbu.uz/uz/press_center/question_answer/4173/",
+            "published": null,
+            "source_type": "official_regulator_faq"
+          },
+          {
+            "source_id": "cbu_warning_2025_03_17",
+            "publisher": "O‘zbekiston Respublikasi Markaziy banki",
+            "title": "Diqqat feyk, firibgarlardan ogoh bo‘ling!",
+            "url": "https://cbu.uz/uz/press_center/news/2237479/",
+            "published": "2025-03-17",
+            "source_type": "official_regulator_guidance"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "external_research",
+          "verification": "source_checked",
+          "source_ids": [
+            "cbu_faq_4173",
+            "cbu_warning_2025_03_17"
+          ],
+          "source_urls": [
+            "https://cbu.uz/uz/press_center/question_answer/4173/",
+            "https://cbu.uz/uz/press_center/news/2237479/"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      }
+    },
+    {
+      "id": "extref_fatf_mule_caution",
+      "concept_id": "finzanjir_ext_money_mule",
+      "canonical_concept_id": "finzanjir_ext_money_mule",
+      "domain": "finzanjir_architecture",
+      "subdomain": "fraud_typology",
+      "title": "Pul tashuvchi hisoblar va aybsizlik prezumpsiyasi",
+      "statement": "FATF, INTERPOL va Egmont Group hisobotida money mule sifatida ishlatilgan shaxslar jinoyatga bila turib qo‘shilishi yoki aldov orqali bilmasdan jalb qilinishi mumkinligi qayd etilgan. Shuning uchun bir shaxsning hisobiga shubhali pul kelishi yoki undan pul o‘tishi uning firibgar ekanini isbotlamaydi. FINZANJIR bunday holatni tekshirilishi kerak bo‘lgan aloqa va tranzaksiya signali sifatida ko‘rsatishi, jabrlanuvchi yoki aldangan vositachi ehtimolini ham saqlashi kerak.",
+      "language": "uz",
+      "aliases": [
+        "money mule",
+        "pul tashuvchi",
+        "tranzit hisob",
+        "drop account",
+        "pulni olib berish",
+        "kartamdan pul o‘tkazib ber",
+        "hisobidan pul o‘tkazish"
+      ],
+      "facet": "fraud_typology",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "Tashqi rasmiy yoki standart manbasidan olingan umumiy tavsiya; FINZANJIR muallifining alohida tasdiqlangan talabi yoki O‘zbekiston qonunining to‘liq sharhi emas.",
+        "sources": [
+          {
+            "source_id": "fatf_cyber_fraud_2023",
+            "publisher": "FATF, INTERPOL and Egmont Group",
+            "title": "Illicit Financial Flows from Cyber-Enabled Fraud",
+            "url": "https://www.fatf-gafi.org/content/dam/fatf-gafi/reports/Illicit-financial-flows-cyber-enabled-fraud.pdf",
+            "published": "2023-11",
+            "source_type": "international_typology_report"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "external_research",
+          "verification": "source_checked",
+          "source_ids": [
+            "fatf_cyber_fraud_2023"
+          ],
+          "source_urls": [
+            "https://www.fatf-gafi.org/content/dam/fatf-gafi/reports/Illicit-financial-flows-cyber-enabled-fraud.pdf"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      }
+    },
+    {
+      "id": "extref_fatf_flow_patterns",
+      "concept_id": "finzanjir_ext_fund_flow_patterns",
+      "canonical_concept_id": "finzanjir_ext_fund_flow_patterns",
+      "domain": "finzanjir_architecture",
+      "subdomain": "fraud_typology",
+      "title": "Firibgarlikdan keyingi pul harakati alomatlari",
+      "statement": "FATF hisobotlarida kichik sinov o‘tkazmalari, jabrlanuvchilardan takroriy kirimlar, pulning tezda boshqa hisob yoki hamyonlarga yo‘naltirilishi, bo‘lib-bo‘lib o‘tkazish va noodatiy naqdlashtirish pul yuvish zanjirini tekshirishga yordam beradigan tipologik alomatlar sifatida keltiriladi. Bu alomatlar alohida yoki birgalikda qo‘shimcha tekshiruvga sabab bo‘lishi mumkin, ammo o‘z-o‘zicha firibgarlik isboti emas. FINZANJIR ularni vaqt, manba, qabul qiluvchi va ma’lumot sifati bilan bog‘lab ko‘rsatishi kerak.",
+      "language": "uz",
+      "aliases": [
+        "tezda boshqa kartaga o‘tkazish",
+        "pulni bo‘lib yuborish",
+        "kichik sinov to‘lovi",
+        "test transfer",
+        "tez naqdlashtirish",
+        "pul oqimi",
+        "rapid pass through",
+        "mule account"
+      ],
+      "facet": "fraud_typology",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "Tashqi rasmiy yoki standart manbasidan olingan umumiy tavsiya; FINZANJIR muallifining alohida tasdiqlangan talabi yoki O‘zbekiston qonunining to‘liq sharhi emas.",
+        "sources": [
+          {
+            "source_id": "fatf_cyber_fraud_2023",
+            "publisher": "FATF, INTERPOL and Egmont Group",
+            "title": "Illicit Financial Flows from Cyber-Enabled Fraud",
+            "url": "https://www.fatf-gafi.org/content/dam/fatf-gafi/reports/Illicit-financial-flows-cyber-enabled-fraud.pdf",
+            "published": "2023-11",
+            "source_type": "international_typology_report"
+          },
+          {
+            "source_id": "fatf_scam_compounds_2026",
+            "publisher": "FATF",
+            "title": "Combating End-to-End Illicit Financial Flows Linked to Scam Compounds",
+            "url": "https://www.fatf-gafi.org/en/publications/Methodsandtrends/combating-illicit-financial-flows-linked-to-scam-compounds.html",
+            "published": "2026",
+            "source_type": "international_typology_report"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "external_research",
+          "verification": "source_checked",
+          "source_ids": [
+            "fatf_cyber_fraud_2023",
+            "fatf_scam_compounds_2026"
+          ],
+          "source_urls": [
+            "https://www.fatf-gafi.org/content/dam/fatf-gafi/reports/Illicit-financial-flows-cyber-enabled-fraud.pdf",
+            "https://www.fatf-gafi.org/en/publications/Methodsandtrends/combating-illicit-financial-flows-linked-to-scam-compounds.html"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      }
+    },
+    {
+      "id": "extref_fatf_receiver_view",
+      "concept_id": "finzanjir_ext_receiver_side_signals",
+      "canonical_concept_id": "finzanjir_ext_receiver_side_signals",
+      "domain": "finzanjir_architecture",
+      "subdomain": "cross_institution",
+      "title": "Qabul qiluvchi bank ko‘radigan tarmoq signallari",
+      "statement": "FATFning 2026-yilgi scam-compound hisobotida jo‘natuvchi bank jabrlanuvchi tomonidan tasdiqlangan odatiy ko‘rinishdagi to‘lovni ko‘rishi, qabul qiluvchi tashkilot esa turli jabrlanuvchilardan takroriy kirimlar va hisoblar yoki hamyonlar orasidagi aloqalarni ko‘rishi mumkinligi tushuntiriladi. Bu FINZANJIR uchun jo‘natuvchi va qabul qiluvchi tomon signallari turlicha bo‘lishi mumkinligini anglatadi. Bunday ma’lumot almashinuvi faqat qonuniy asos, aniq ruxsat va ma’lumotni himoya qilish nazorati mavjud bo‘lganda ko‘rib chiqilishi kerak.",
+      "language": "uz",
+      "aliases": [
+        "qabul qiluvchi bank",
+        "beneficiary bank",
+        "jo‘natuvchi bank",
+        "victim payments",
+        "takroriy kirimlar",
+        "banklararo signal",
+        "cross bank"
+      ],
+      "facet": "cross_institution",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "Tashqi rasmiy yoki standart manbasidan olingan umumiy tavsiya; FINZANJIR muallifining alohida tasdiqlangan talabi yoki O‘zbekiston qonunining to‘liq sharhi emas.",
+        "sources": [
+          {
+            "source_id": "fatf_scam_compounds_2026",
+            "publisher": "FATF",
+            "title": "Combating End-to-End Illicit Financial Flows Linked to Scam Compounds",
+            "url": "https://www.fatf-gafi.org/en/publications/Methodsandtrends/combating-illicit-financial-flows-linked-to-scam-compounds.html",
+            "published": "2026",
+            "source_type": "international_typology_report"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "external_research",
+          "verification": "source_checked",
+          "source_ids": [
+            "fatf_scam_compounds_2026"
+          ],
+          "source_urls": [
+            "https://www.fatf-gafi.org/en/publications/Methodsandtrends/combating-illicit-financial-flows-linked-to-scam-compounds.html"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      }
+    },
+    {
+      "id": "extref_pci_sad_storage",
+      "concept_id": "finzanjir_ext_sensitive_auth_data",
+      "canonical_concept_id": "finzanjir_ext_sensitive_auth_data",
+      "domain": "finzanjir_architecture",
+      "subdomain": "data_protection",
+      "title": "PCI DSS: maxfiy autentifikatsiya ma’lumotlarini saqlash",
+      "statement": "PCI Security Standards Council ma’lumotiga ko‘ra, to‘liq magnit yo‘l ma’lumoti, karta tekshiruv kodi (CVV/CVC) va PIN yoki PIN-blok Sensitive Authentication Data hisoblanadi; avtorizatsiya tugagandan keyin bunday ma’lumotni, hatto shifrlangan holda ham, saqlash taqiqlanadi. Bu PCI DSS talabi tegishli muhit va tashkilot doirasida qo‘llanadi; FINZANJIRning bundan ham ehtiyotkor loyiha siyosati esa CVV, PIN va OTPni umuman yig‘maslik yoki saqlamaslikdir.",
+      "language": "uz",
+      "aliases": [
+        "PCI DSS",
+        "sensitive authentication data",
+        "SAD",
+        "cvv saqlash",
+        "pin saqlash",
+        "magnit yo‘l",
+        "track data",
+        "payment card data"
+      ],
+      "facet": "data_protection",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [
+        "PCI DSS barcha tashkilotlarga avtomatik ravishda bir xil huquqiy majburiyat yuklaydi degan xulosa chiqarilmaydi; qo‘llanish doirasi alohida baholanadi."
+      ],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "Tashqi rasmiy yoki standart manbasidan olingan umumiy tavsiya; FINZANJIR muallifining alohida tasdiqlangan talabi yoki O‘zbekiston qonunining to‘liq sharhi emas.",
+        "sources": [
+          {
+            "source_id": "pci_ssc_faq_1603",
+            "publisher": "PCI Security Standards Council",
+            "title": "Are authentication values from a 3DS transaction considered sensitive authentication data for PCI DSS purposes?",
+            "url": "https://www.pcisecuritystandards.org/faqs/1603/",
+            "published": "2026-09",
+            "source_type": "industry_security_standard_guidance"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "external_research",
+          "verification": "source_checked",
+          "source_ids": [
+            "pci_ssc_faq_1603"
+          ],
+          "source_urls": [
+            "https://www.pcisecuritystandards.org/faqs/1603/"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      }
+    },
+    {
+      "id": "extref_owasp_object_auth",
+      "concept_id": "finzanjir_ext_api_object_authorization",
+      "canonical_concept_id": "finzanjir_ext_api_object_authorization",
+      "domain": "finzanjir_architecture",
+      "subdomain": "api_security",
+      "title": "API: obyekt darajasidagi ruxsat tekshiruvi",
+      "statement": "OWASP API Security Top 10 2023 API1 sifatida Broken Object Level Authorization xavfini ko‘rsatadi. API foydalanuvchi yuborgan account_id, card_id, case_id yoki boshqa obyekt identifikatoridan foydalanib ma’lumotga murojaat qilganda, server har bir so‘rovda aynan shu foydalanuvchi ushbu obyektni ko‘rish yoki o‘zgartirishga haqli ekanini tekshirishi kerak. IDni bilishning o‘zi ruxsat bermaydi. FINZANJIRda fuqaro, bank operatori, ekspert va administrator rollari bo‘yicha obyekt darajasidagi tekshiruv talab qilinadi.",
+      "language": "uz",
+      "aliases": [
+        "BOLA",
+        "broken object level authorization",
+        "IDOR",
+        "case id ruxsati",
+        "card id",
+        "account id",
+        "obyekt darajasida avtorizatsiya"
+      ],
+      "facet": "api_security",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "Tashqi rasmiy yoki standart manbasidan olingan umumiy tavsiya; FINZANJIR muallifining alohida tasdiqlangan talabi yoki O‘zbekiston qonunining to‘liq sharhi emas.",
+        "sources": [
+          {
+            "source_id": "owasp_api_top10_2023",
+            "publisher": "OWASP",
+            "title": "OWASP Top 10 API Security Risks – 2023",
+            "url": "https://api-security.owasp.org/editions/2023/en/0x11-t10/",
+            "published": "2023",
+            "source_type": "industry_security_guidance"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "external_research",
+          "verification": "source_checked",
+          "source_ids": [
+            "owasp_api_top10_2023"
+          ],
+          "source_urls": [
+            "https://api-security.owasp.org/editions/2023/en/0x11-t10/"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      }
+    },
+    {
+      "id": "extref_owasp_property_auth",
+      "concept_id": "finzanjir_ext_api_property_auth",
+      "canonical_concept_id": "finzanjir_ext_api_property_auth",
+      "domain": "finzanjir_architecture",
+      "subdomain": "api_security",
+      "title": "API: maydon va funksiya darajasidagi ruxsat",
+      "statement": "OWASP API Security Top 10 2023 noto‘g‘ri autentifikatsiya, obyekt xususiyatlari darajasida ruxsat nazorati va funksiya darajasidagi ruxsat buzilishlarini alohida xavf sifatida ko‘rsatadi. FINZANJIR API javobida foydalanuvchiga kerak bo‘lmagan shaxsiy yoki bank ma’lumotlari qaytmasligi, mijoz yuborgan maydonlar serverdagi vakolatli qiymatlarni o‘zboshimchalik bilan o‘zgartira olmasligi va oddiy operator administrator funksiyasini chaqira olmasligi kerak.",
+      "language": "uz",
+      "aliases": [
+        "broken authentication",
+        "property level authorization",
+        "mass assignment",
+        "function level authorization",
+        "ortiqcha ma’lumot oshkor bo‘lishi",
+        "rolga asoslangan ruxsat",
+        "RBAC"
+      ],
+      "facet": "api_security",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "Tashqi rasmiy yoki standart manbasidan olingan umumiy tavsiya; FINZANJIR muallifining alohida tasdiqlangan talabi yoki O‘zbekiston qonunining to‘liq sharhi emas.",
+        "sources": [
+          {
+            "source_id": "owasp_api_top10_2023",
+            "publisher": "OWASP",
+            "title": "OWASP Top 10 API Security Risks – 2023",
+            "url": "https://api-security.owasp.org/editions/2023/en/0x11-t10/",
+            "published": "2023",
+            "source_type": "industry_security_guidance"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "external_research",
+          "verification": "source_checked",
+          "source_ids": [
+            "owasp_api_top10_2023"
+          ],
+          "source_urls": [
+            "https://api-security.owasp.org/editions/2023/en/0x11-t10/"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      }
+    },
+    {
+      "id": "extref_owasp_rate_limits",
+      "concept_id": "finzanjir_ext_api_abuse_limits",
+      "canonical_concept_id": "finzanjir_ext_api_abuse_limits",
+      "domain": "finzanjir_architecture",
+      "subdomain": "api_security",
+      "title": "API: resurs va biznes jarayonlarini suiiste’mol qilishdan himoya",
+      "statement": "OWASP API Security Top 10 2023 cheklanmagan resurs sarfi va maxsus biznes jarayonlariga cheklanmagan kirishni xavf sifatida ko‘rsatadi. FINZANJIR APIlarida so‘rov tezligi, hisoblash xarajati, fayl hajmi, qidiruv natijalari va qayta urinishlar chegaralanishi; login, OTP tekshirish yoki Case yaratish kabi sezgir jarayonlarda suiiste’molga qarshi server tomonidagi limit va monitoring bo‘lishi kerak. Limitlar qonuniy foydalanuvchilarni asossiz bloklamasligi uchun sinovdan o‘tkaziladi.",
+      "language": "uz",
+      "aliases": [
+        "rate limiting",
+        "unrestricted resource consumption",
+        "api so‘rov limiti",
+        "otp brute force",
+        "qayta urinishlar",
+        "api abuse",
+        "business flow abuse"
+      ],
+      "facet": "api_security",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "Tashqi rasmiy yoki standart manbasidan olingan umumiy tavsiya; FINZANJIR muallifining alohida tasdiqlangan talabi yoki O‘zbekiston qonunining to‘liq sharhi emas.",
+        "sources": [
+          {
+            "source_id": "owasp_api_top10_2023",
+            "publisher": "OWASP",
+            "title": "OWASP Top 10 API Security Risks – 2023",
+            "url": "https://api-security.owasp.org/editions/2023/en/0x11-t10/",
+            "published": "2023",
+            "source_type": "industry_security_guidance"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "external_research",
+          "verification": "source_checked",
+          "source_ids": [
+            "owasp_api_top10_2023"
+          ],
+          "source_urls": [
+            "https://api-security.owasp.org/editions/2023/en/0x11-t10/"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      }
+    },
+    {
+      "id": "extref_owasp_ssrf_inventory",
+      "concept_id": "finzanjir_ext_api_inventory_ssrf",
+      "canonical_concept_id": "finzanjir_ext_api_inventory_ssrf",
+      "domain": "finzanjir_architecture",
+      "subdomain": "api_security",
+      "title": "API inventari, SSRF va tashqi API xavfi",
+      "statement": "OWASP API Security Top 10 2023 API inventarini noto‘g‘ri boshqarish, Server-Side Request Forgery (SSRF) va xavfli tashqi API iste’molini alohida xavflar sifatida keltiradi. FINZANJIR tashqi bank yoki servis manzillarini erkin foydalanuvchi kiritgan URL orqali chaqirmasligi; ruxsat etilgan manzillar ro‘yxati, TLS tekshiruvi, timeout, javob hajmi chegarasi va tashqi servis javobini ishonchsiz ma’lumot sifatida tekshirishdan foydalanishi kerak. Ishlatilayotgan API endpointlar va versiyalar inventari yuritilishi lozim.",
+      "language": "uz",
+      "aliases": [
+        "SSRF",
+        "server side request forgery",
+        "API inventari",
+        "tashqi API",
+        "unsafe API consumption",
+        "url allowlist",
+        "bank API xavfsizligi"
+      ],
+      "facet": "api_security",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "Tashqi rasmiy yoki standart manbasidan olingan umumiy tavsiya; FINZANJIR muallifining alohida tasdiqlangan talabi yoki O‘zbekiston qonunining to‘liq sharhi emas.",
+        "sources": [
+          {
+            "source_id": "owasp_api_top10_2023",
+            "publisher": "OWASP",
+            "title": "OWASP Top 10 API Security Risks – 2023",
+            "url": "https://api-security.owasp.org/editions/2023/en/0x11-t10/",
+            "published": "2023",
+            "source_type": "industry_security_guidance"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "external_research",
+          "verification": "source_checked",
+          "source_ids": [
+            "owasp_api_top10_2023"
+          ],
+          "source_urls": [
+            "https://api-security.owasp.org/editions/2023/en/0x11-t10/"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      }
+    }
+  ]
+}
