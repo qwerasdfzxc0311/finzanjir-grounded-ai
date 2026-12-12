@@ -124,4 +124,17 @@ The Git repository's file size or a 500 MB storage figure is not the same as run
 
 ## 7. Current state
 
-This branch contains the audit and this revised design plan only. It does not claim that the independent answer engine, new concept index, runtime changes, Render deployment or improved answer quality have already been implemented.
+### Implemented on the feature branch
+
+- Added `src/finzanjir_ai/knowledge/relations.py`: validated, deterministic index over the existing canonical `knowledge_graph.nodes` and `knowledge_graph.edges`.
+- Connected the relation index to `KnowledgeIndex` when loading a canonical document.
+- Added `related_concept_ids`, `related_node_labels` and `related_record_ids_for_concept` lookups.
+- Traversal is directed and one-hop only; callers may filter by an explicit relation type. No transitive inference or new factual claims are generated.
+- Added `tests/test_knowledge_relations.py` for graph traversal, labels, dangling-edge rejection, corpus-index integration and backward compatibility.
+- Canonical source records and their statements, IDs, evidence and provenance were not modified.
+
+### Remaining work
+
+The graph is now available to runtime components through the knowledge index, but automatic graph-aware retrieval/ranking and evidence-linked multi-part answer planning are not yet implemented. Those require separate relevance rules and regression tests so that a graph relationship cannot be mistaken for direct evidence. The full GitHub Actions test workflow is currently running for the feature-branch commit; no pass result is claimed until it completes.
+
+This remains a draft feature branch. No production deployment, Render configuration change, or canonical knowledge migration has been performed.
