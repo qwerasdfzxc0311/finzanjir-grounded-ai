@@ -28,8 +28,9 @@ def evaluate_signal_set(
 
     Each event requires signal_id, evidence_id, source, observed_at,
     evidence_quality and recency_factor. Reused evidence IDs are grouped and
-    only the strongest eligible contribution is counted. Corroboration must
-    come from a different evidence ID.
+    only the strongest eligible contribution is counted per source event.
+    Corroboration follows an explicit signal-specific policy, subject reference
+    and event-time window; caller-supplied corroborating IDs are not authoritative.
     """
     if not isinstance(signal_events, list):
         raise ValueError("signal_events must be a list")
@@ -118,10 +119,6 @@ def evaluate_signal_set(
         normalized.append(item)
         evidence_groups[item["event_key"]].append(item)
 
-    signal_ids_by_event = {
-        event_key: {item["signal_id"] for item in items}
-        for event_key, items in evidence_groups.items()
-    }
     contributions: list[dict[str, Any]] = []
     deduplicated: list[str] = []
     deduplicated_event_keys: list[str] = []
