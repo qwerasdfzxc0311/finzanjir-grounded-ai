@@ -178,3 +178,15 @@ def test_short_uzbek_signal_question_is_not_misclassified_as_english():
 
     assert detect_query_language("Aynan qaysi signallar ilg'or signal?") == "uz"
 
+
+
+
+def test_risk_engine_score_question_is_classified_as_not_proof_of_guilt():
+    from finzanjir_ai.orchestration.intent import is_signal_guilt_query
+
+    assert is_signal_guilt_query(
+        "Risk Engine 87 ball chiqarsa, bu mijoz firibgar deganimi?"
+    )
+    assert not is_signal_guilt_query(
+        "Risk Engine 87 ball qanday hisoblanadi?"
+    )
