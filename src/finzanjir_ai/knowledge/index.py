@@ -146,5 +146,6 @@ def build_index_from_document(document: Mapping[str, Any]) -> KnowledgeIndex:
     records = document.get("records")
     if not isinstance(records, list):
         raise ValueError("Canonical knowledge records must be a list")
-    relation_index = build_knowledge_relation_index(document.get("knowledge_graph"))
+    graph = document.get("knowledge_graph")
+    relation_index = build_knowledge_relation_index(graph) if graph is not None else None
     return build_knowledge_index(records, relation_index=relation_index)
