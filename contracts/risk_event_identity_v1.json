@@ -1,0 +1,96 @@
+{
+  "schema_version": "1.0",
+  "contract_id": "risk-event-identity-and-corroboration-v1",
+  "status": "synthetic_architecture_contract_proposed_not_production_approved",
+  "data_mode": "synthetic_only",
+  "scope": "bank_internal_only",
+  "identity": {
+    "scenario_id": "test_case_group_only_not_event_identity",
+    "event_key": "opaque_stable_source_event_group_id",
+    "evidence_id": "opaque_evidence_record_id",
+    "correlation_ref": "opaque_pseudonymous_subject_or_flow_reference",
+    "required_for_scoreable_observation": [
+      "event_key",
+      "evidence_id",
+      "source",
+      "observed_at",
+      "correlation_ref"
+    ],
+    "prohibited_identity_values": [
+      "full_card_number",
+      "account_number",
+      "phone_number",
+      "raw_ip",
+      "gps",
+      "cvv",
+      "cvc",
+      "otp",
+      "pin",
+      "password",
+      "clipboard_content"
+    ]
+  },
+  "deduplication": {
+    "canonical_event_key": "event_key",
+    "invariant": "one source event group contributes at most once to priority score",
+    "evidence_id_invariant": "one evidence_id cannot be reassigned to another event_key",
+    "independent_support": "count distinct event_key values; do not manufacture event independence from signal_id or scenario_id",
+    "deterministic_tie_break": [
+      "highest_eligible_contribution",
+      "signal_id",
+      "evidence_id",
+      "source",
+      "observed_at",
+      "rule_version",
+      "detector_version"
+    ]
+  },
+  "corroboration": {
+    "SIG-036": {
+      "status": "source_derived_synthetic_test_policy",
+      "allowed_signal_ids": [
+        "SIG-002"
+      ],
+      "same_correlation_ref_required": true,
+      "distinct_event_key_required": true,
+      "event_order": "SIG-002 event must be at or after SIG-036 event",
+      "max_gap_seconds": 300,
+      "note": "Derived from SMALL-001 mapping and the small-signal example's five-minute follow-up context. Synthetic test policy only; not calibrated or production-approved."
+    },
+    "SIG-037": {
+      "status": "policy_pending",
+      "score_effect": "suppress_contribution",
+      "unresolved": [
+        "approved corroborating signal IDs",
+        "same-beneficiary correlation scope",
+        "time window",
+        "lawful availability of beneficiary account-age metadata"
+      ],
+      "note": "Account age alone is not suspicious. Do not accept arbitrary corroborating IDs."
+    },
+    "SIG-039": {
+      "status": "policy_pending",
+      "score_effect": "suppress_contribution",
+      "unresolved": [
+        "approved corroborating signal IDs",
+        "same pseudonymous network-token scope",
+        "time window",
+        "distinct-account evidence",
+        "benign household/work NAT suppression"
+      ],
+      "note": "Shared IP alone is not suspicious and must not imply common identity or control."
+    }
+  },
+  "context_only": {
+    "SIG-038": "zero_score",
+    "SIG-040": "zero_score_never_capture_clipboard_content"
+  },
+  "execution_gates": {
+    "current_mode": "synthetic_only",
+    "shadow_mode_default": true,
+    "production_enabled": false,
+    "cross_bank_enabled": false,
+    "real_customer_data_accepted": false,
+    "bank_action_enabled": false
+  }
+}
