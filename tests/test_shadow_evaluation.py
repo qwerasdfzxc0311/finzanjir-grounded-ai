@@ -114,6 +114,16 @@ def _detector_high_features():
 
 
 def _detector_scenario(scenario_id, expected_label, target_signal_ids, features):
+    evidence_refs = {}
+    if features.get("mfa_strength_decreased") is True:
+        evidence_refs = {
+            signal_id: {
+                "event_key": f"{scenario_id}:{signal_id}:event",
+                "evidence_id": f"{scenario_id}:{signal_id}:evidence",
+                "correlation_ref": f"subject-{scenario_id}",
+            }
+            for signal_id in target_signal_ids
+        }
     return {
         "scenario_id": scenario_id,
         "expected_label": expected_label,
@@ -121,6 +131,7 @@ def _detector_scenario(scenario_id, expected_label, target_signal_ids, features)
         "observed_at": "2026-11-12T09:00:00Z",
         "target_signal_ids": target_signal_ids,
         "features": features,
+        "evidence_refs": evidence_refs,
         "evidence_quality": 1.0,
         "recency_factor": 1.0,
     }
