@@ -11,7 +11,7 @@ Baseline: main
 The current repository already contains:
 - canonical knowledge corpus v0.6 (project documentation reports 8,804 records);
 - separately governed author profile and project-principles records;
-- separate external-reference knowledge layer (`data/external_reference_knowledge_v1.json`) with 13 source-checked records from six official/standards bodies;
+- separate external-reference knowledge layer (`data/external_reference_knowledge_v1.json`) with 21 source-checked records from seven official/standards bodies;
 - multilingual intent detection, spelling normalization, morphology and script variants;
 - local query expansion, BM25-style lexical retrieval, Reciprocal Rank Fusion (RRF), reranking and evidence-status filtering;
 - Gemini/OpenRouter provider fallback in the current answer path;
@@ -137,12 +137,13 @@ The Git repository's file size or a 500 MB storage figure is not the same as run
 ### External reference knowledge added
 
 A separate, non-canonical file `data/external_reference_knowledge_v1.json` now contains 13 source-checked records. It covers:
-- Central Bank of Uzbekistan guidance on fake official profiles, OTP/social engineering, suspicious bank emails, unrecognized transactions, retained ATM cards and card-secret handling;
+- Central Bank of Uzbekistan guidance on fake official profiles, OTP/social engineering, suspicious bank emails, unrecognized transactions and retained ATM cards;
+- Central Bank of Uzbekistan's current 3759 regulation, including its scope/effective dates, biometric and OTP requirements, device/session controls, transaction antifraud expectations, fraud-reporting channel, evidence/log retention, online-credit fraud process and mobile-app security controls;
 - FATF/INTERPOL/Egmont typologies for money-mule recruitment, small test transfers, rapid onward movement, unusual cash-out and sender/receiver institution visibility;
 - PCI Security Standards Council guidance on sensitive authentication data after authorization;
 - OWASP API Security Top 10 controls covering object-level authorization, authentication/property/function authorization, resource and business-flow limits, API inventory, SSRF and unsafe external API consumption.
 
-The records are loaded into the existing runtime knowledge index by `SystemFlow.demo_knowledge_index()`. They carry `external_source_verified` and `external_reference` metadata, source URLs, publisher/date fields and provenance. They are not marked author-confirmed and do not change the canonical v0.6 record count. Their statements explicitly distinguish external guidance from FINZANJIR's own confirmed design decisions. Money-mule and transaction patterns are indicators for review, never proof of guilt.
+The records are loaded into the existing runtime knowledge index by `SystemFlow.demo_knowledge_index()`. They carry `external_source_verified` and `external_reference` metadata, source URLs, publisher/date fields and provenance. They are not marked author-confirmed and do not change the canonical v0.6 record count. Their statements explicitly distinguish external guidance from FINZANJIR's own confirmed design decisions. The current LexUZ view of regulation 3759 reflects amendment 3759-1 effective 2026-11-16; its direct scope is the covered credit/payment organizations and payment-system operators, so FINZANJIR's own legal applicability must be assessed separately. Money-mule and transaction patterns are indicators for review, never proof of guilt.
 
 ### Remaining work
 
