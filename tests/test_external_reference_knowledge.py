@@ -24,7 +24,7 @@ def _assert_retrieved(query: str, expected_id: str):
     assert record is not None
     assert _is_project_knowledge_record(record)
     assert record.evidence["verification"] == "external_source_verified"
-    assert record.provenance[0]["source_type"] == "external_research"
+    assert record.provenance[0]["source_type"] in {"external_research", "official_regulation", "official_law"}
     return record
 
 
@@ -220,3 +220,17 @@ def test_external_graph_overlay_rejects_unknown_architecture_layers():
 
     with pytest.raises(ValueError, match="unknown FINZANJIR layer"):
         extend_knowledge_graph_with_external_references(graph, records)
+
+
+def test_uzbek_personal_data_localization_categories_are_retrievable():
+    _assert_retrieved(
+        "O‘RQ-1125 biometrik genetik telekommunikatsiya ma’lumotlari O‘zbekistonda saqlash",
+        "extref_uz_1125_data_residency",
+    )
+
+
+def test_uzbek_personal_data_cross_border_transfer_conditions_are_retrievable():
+    _assert_retrieved(
+        "O‘RQ-1125 shaxsiy ma’lumotlarni xorijiy serverda saqlash davlat reyestri standart shartnoma",
+        "extref_uz_1125_cross_border_registry",
+    )
