@@ -72,6 +72,8 @@ def detect_query_language(query: str) -> str:
         "bank kartasini", "bank kartani", "kartasini o'zi", "kartani o'zi",
         "o'zi bloklay", "o'zi bloklay oladimi", "bloklay oladimi",
         "bloklash mumkinmi", "bloklaydimi", "qila oladimi",
+        "risk engine", "chiqarsa", "bu mijoz", "firibgar deganimi",
+        "aybdorligini isbot", "mijoz firibgar",
     )
     if (
         re.search(r"[ўҳ]", value)
@@ -262,6 +264,24 @@ def is_bank_authority_query(query: str) -> bool:
     return has_project and bool(tokens & card_terms) and bool(tokens & action_terms)
 
 
+def is_risk_score_guilt_query(query: str) -> bool:
+    """Recognize score questions that ask whether a person is therefore guilty."""
+    normalized = normalize_query_for_intent(query)
+    tokens = set(normalized.split())
+    score_terms = tokens & {"risk", "engine", "score", "ball", "threshold"}
+    accusation_terms = {
+        "firibgar", "firibgarmi", "mijoz", "aybdor", "aybdorligini",
+        "guilt", "guilty", "fraudster", "винов", "мошенник",
+    }
+    asks_if_guilty = bool(tokens & accusation_terms) and any(
+        marker in normalized for marker in (
+            "deganimi", "degani", "hisoblanadimi", "isbot", "guilty",
+            "fraudster", "винов", "мошенник",
+        )
+    )
+    return len(score_terms) >= 2 and asks_if_guilty
+
+
 def is_signal_guilt_query(query: str) -> bool:
     """Recognize questions asking whether a risk signal proves a person's guilt."""
     normalized = normalize_query_for_intent(query)
@@ -271,8 +291,16 @@ def is_signal_guilt_query(query: str) -> bool:
         "aybdor", "aybdorligini", "aybdorlik", "isbot", "isbotlaydimi",
         "guilt", "prove", "proves", "винов", "доказ", "кінә", "айып",
     }
-    return bool(tokens & signal_terms) and bool(
-        tokens & guilt_terms or any(term in normalized for term in ("aybdorligini isbot", "prove guilt", "доказательство вины"))
+    risk_score_terms = tokens & {"risk", "engine", "score", "ball", "threshold"}
+    direct_guilt_question = bool(
+        tokens & guilt_terms
+        or any(term in normalized for term in (
+            "aybdorligini isbot", "prove guilt", "доказательство вины",
+            "firibgar deganimi", "mijoz firibgar", "guilty", "is the customer a fraudster",
+        ))
+    )
+    return is_risk_score_guilt_query(query) or (
+        bool(tokens & signal_terms) and direct_guilt_question
     )
 
 

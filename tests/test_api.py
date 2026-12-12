@@ -21,6 +21,24 @@ def test_health_endpoint_reports_runtime_api():
     assert response.json()["service"] == "finzanjir-grounded-ai"
 
 
+def test_ai_endpoint_accepts_full_12_turn_telegram_history():
+    history = [
+        {"role": "user" if index % 2 == 0 else "assistant", "content": f"Old conversation turn {index}"}
+        for index in range(24)
+    ]
+    response = client.post(
+        "/api/ai/answer",
+        json={
+            "question": "FINZANJIR nima?",
+            "runtime_refs": [],
+            "conversation_history": history,
+            "model_policy": "grounded",
+        },
+    )
+    assert response.status_code == 200
+    assert response.json()["answer"]
+
+
 def test_ai_endpoint_answers_from_grounded_knowledge():
     response = client.post(
         "/api/ai/answer",
@@ -677,3 +695,54 @@ def test_grounded_policy_always_uses_local_offline_engine(monkeypatch):
 
     assert captured["model_policy"] == "offline"
 
+
+
+def test_grounded_risk_score_question_returns_non_accusatory_local_answer():
+    response = client.post(
+        "/api/ai/answer",
+        json={
+            "question": "Risk Engine 87 ball chiqarsa, bu mijoz firibgar deganimi?",
+            "runtime_refs": [],
+            "model_policy": "grounded",
+        },
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["abstained"] is False
+    assert "aybdorligini isbotlamaydi" in body["answer"]
+    assert body["knowledge_refs"]
+
+
+def test_grounded_otp_cvv_privacy_question_never_returns_hosted_model_outage_text():
+    response = client.post(
+        "/api/ai/answer",
+        json={
+            "question": "FINZANJIR tizimi OTP, CVV va shaxsiy ma’lumotlarni qanday himoya qilishi kerak?",
+            "runtime_refs": [],
+            "model_policy": "grounded",
+        },
+    )
+    assert response.status_code == 200
+    answer_text = response.json()["answer"].casefold()
+    assert answer_text
+    assert "ai xizmatiga hozir ulanib bo‘lmadi" not in answer_text
+    assert "relevant project evidence was found" not in answer_text
+
+
+def test_grounded_missed_detection_question_returns_local_explanation_or_safe_evidence_gap():
+    response = client.post(
+        "/api/ai/answer",
+        json={
+            "question": (
+                "Agar firibgarlik signallari mavjud bo‘lsa-yu, Risk Engine xavfni aniqlamasa, "
+                "tizim buni qanday qayd etishi va keyinchalik qanday o‘rganishi kerak?"
+            ),
+            "runtime_refs": [],
+            "model_policy": "grounded",
+        },
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["answer"]
+    assert "ai xizmatiga hozir ulanib bo‘lmadi" not in body["answer"].casefold()
+    assert "relevant project evidence was found" not in body["answer"].casefold()

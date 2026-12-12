@@ -312,6 +312,33 @@ async def _send_message(client: httpx.AsyncClient, token: str, chat_id: int, tex
             raise httpx.HTTPError("Telegram sendMessage returned an unsuccessful response.")
 
 
+def _set_conversation_history(chat_id: int, history: list[dict[str, str]]) -> None:
+    """Keep the bounded in-process copy in sync with durable history for safe fallback."""
+    state = _chat_state(chat_id)
+    state["history"] = _validate_history(history)
+
+
+async def _load_history_or_local(
+    client: httpx.AsyncClient, chat_id: int
+) -> tuple[list[dict[str, str]], bool]:
+    """Return (history, durable_store_available); never block answering on memory outage."""
+    try:
+        return await _durable_memory(client, chat_id, "GET"), True
+    except (httpx.HTTPError, RuntimeError, ValueError):
+        return _conversation_history(chat_id), False
+
+
+async def _save_history_if_available(
+    client: httpx.AsyncClient, chat_id: int, history: list[dict[str, str]]
+) -> bool:
+    """Persist history when possible; caller already keeps the bounded local copy."""
+    try:
+        await _durable_memory(client, chat_id, "PUT", history)
+        return True
+    except (httpx.HTTPError, RuntimeError, ValueError):
+        return False
+
+
 async def _create_private_channel_invite(client: httpx.AsyncClient, token: str) -> str:
     raw_channel_id = os.getenv("TELEGRAM_FILE_CHANNEL_ID", "").strip()
     if not raw_channel_id:
@@ -479,7 +506,7 @@ async def telegram_webhook(
                         reply = "Xabarlar juda tez yuborildi. Iltimos, bir daqiqa kutib, qayta urinib ko‘ring."
                     elif reply is None:
                         try:
-                            history = await _durable_memory(client, chat_id, "GET")
+                            history, durable_memory_available = await _load_history_or_local(client, chat_id)
                             reply = await _ask_finzanjir(client, question, history)
                         except (httpx.HTTPError, RuntimeError, ValueError):
                             reply = (
@@ -491,11 +518,16 @@ async def telegram_webhook(
                                 {"role": "user", "content": question[:_MAX_QUESTION_LENGTH]},
                                 {"role": "assistant", "content": reply[:_MAX_QUESTION_LENGTH]},
                             ]
-                            _remember_turn(chat_id, question, reply)
-                            try:
-                                await _durable_memory(client, chat_id, "PUT", updated_history)
-                            except (httpx.HTTPError, RuntimeError, ValueError):
-                                reply = "Javob tayyorlandi, ammo suhbat xotirasini xavfsiz saqlashda muammo yuz berdi. Maxfiy ma’lumot yubormang."
+                            _set_conversation_history(chat_id, updated_history)
+                            if durable_memory_available:
+                                durable_memory_available = await _save_history_if_available(
+                                    client, chat_id, updated_history
+                                )
+                            if not durable_memory_available:
+                                reply += (
+                                    "\n\nEslatma: suhbat xotirasi xizmati vaqtincha mavjud emas. "
+                                    "Javob tayyorlandi, ammo oldingi suhbatning to‘liq tarixi saqlanmasligi mumkin."
+                                )
                     await _send_message(client, token, chat_id, reply)
                     if durable_guard_reserved:
                         await _durable_guard(client, chat_id, update_id, "complete")

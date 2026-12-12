@@ -41,7 +41,7 @@ class AIAnswerRequest(BaseModel):
     question: str = Field(min_length=1, max_length=4000)
     runtime_refs: list[str] = Field(default_factory=list, max_length=64)
     working_memory_scope: str | None = Field(default=None, max_length=256)
-    conversation_history: list[AIConversationTurn] = Field(default_factory=list, max_length=12)
+    conversation_history: list[AIConversationTurn] = Field(default_factory=list, max_length=24)
     model_policy: Literal["auto", "offline", "grounded"] = "auto"
 
 
