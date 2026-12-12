@@ -1,4 +1,4 @@
-# FINZANJIR Grounded AI — QA and Knowledge Strengthening Plan
+# FINZANJIR Grounded AI — Independent QA and Knowledge Core Plan
 Date: 2026-12-12
 Branch: ai/grounded-qa-strengthening-2026-12-12
 Status: audited baseline and implementation plan; runtime changes are not yet claimed.
@@ -9,25 +9,25 @@ Repository: qwerasdfzxc0311/finzanjir-grounded-ai
 Baseline: main
 
 The current repository already contains:
-- canonical knowledge corpus v0.6 (the project documentation reports 8,804 records);
+- canonical knowledge corpus v0.6 (project documentation reports 8,804 records);
 - separately governed author profile and project-principles records;
 - multilingual intent detection, spelling normalization, morphology and script variants;
 - local query expansion, BM25-style lexical retrieval, Reciprocal Rank Fusion (RRF), reranking and evidence-status filtering;
-- grounded answer generation with Gemini/OpenRouter provider fallback;
+- Gemini/OpenRouter provider fallback in the current answer path;
 - deterministic and extractive offline fallbacks;
 - bounded conversation context (up to 12 turns) with prior assistant text excluded from factual evidence;
 - question decomposition and multilingual benchmark fixtures/tests;
 - separate external research endpoint and source/provenance controls.
 
-Important verified limitation: `retrieval/hybrid.py` explicitly describes the current retriever as lexical BM25-style retrieval and sets `semantic_score=0.0`. The existing pipeline is therefore not yet a dense-vector semantic retrieval system. Query expansion and typo-tolerant matching improve recall, but they do not constitute semantic embeddings.
+Important verified limitation: `retrieval/hybrid.py` describes the current retriever as lexical BM25-style retrieval and sets `semantic_score=0.0`. Query expansion and typo-tolerant matching improve recall, but this is not dense-vector semantic retrieval.
 
-The answer policy is intentionally evidence-first. Deterministic answers are restricted to a small governed allowlist; other project questions should use grounded generation or abstain. This must be preserved.
+The answer policy is evidence-first. Preserve evidence filtering, citations and abstention. The target is to remove dependence on hosted generative-model providers from the core answer path, not to pretend a deterministic engine is a general-purpose pretrained LLM.
 
 ## 2. Preliminary Android DEX findings
 
-The supplied Android files are DEX bytecode plus AndroidManifest.xml, not a complete source project or complete APK asset set.
+The supplied Android files were DEX bytecode plus AndroidManifest.xml, not a complete source project or complete APK asset set.
 
-Preliminary symbols observed in the DEX analysis include:
+Preliminary symbols observed:
 - `LocalModelBridge`
 - `MemoryStore`
 - a Qwen3 0.6B LiteRT-LM model-loading reference
@@ -36,65 +36,80 @@ Preliminary symbols observed in the DEX analysis include:
 
 The manifest identifies package `com.finzanjir.app`, version `3.1-unified-policy-candidate`, an Android launcher activity, INTERNET and RECORD_AUDIO permissions, and ML Kit components.
 
-A model-loading reference inside DEX does not prove that the model weights are bundled, downloaded successfully, or usable offline. The complete APK/assets and model file are still needed to verify this. DEX bytecode must not be copied into the Python service as if it were a Python library.
+User direction confirmed on 2026-12-12: do NOT integrate Qwen, LiteRT-LM, Gemini, OpenRouter, or another pretrained external generative model as a required dependency. Study useful design patterns from such systems, but implement FINZANJIR's domain-specific answer engine using its own code, curated knowledge, deterministic algorithms and explicit evidence. The DEX is a reference for patterns only; it is not a runtime dependency.
 
-## 3. Integration boundary
+## 3. Target: FINZANJIR-owned cognitive/answer engine
 
-Use the Android implementation as a design and runtime reference, not as a binary dependency.
+1. **Canonical Knowledge Core** — preserve source records, source IDs, status, provenance and version history.
+2. **Concept and relation index** — build reviewed concept IDs, aliases, multilingual labels, domain facets, relation edges and contradiction groups from canonical records.
+3. **Language Understanding Engine** — normalize Uzbek and Karakalpak Latin/Cyrillic variants, spelling errors, inflections, colloquial forms and common transliterations without overwriting original user text.
+4. **Intent and question planner** — identify request type, entities, timeframe, answer format, references to prior turns and compound subquestions.
+5. **Multi-path retrieval** — exact identifier/name lookup, FTS4/SQLite full text, BM25-style lexical search, curated aliases, morphology, phrase matching, concept/relation traversal and query decomposition. No downloaded embedding model is required.
+6. **Evidence ranking and fusion** — combine retrieval channels with RRF or transparent weighted scoring; apply domain, source status, provenance, freshness, contradiction and confidence filters.
+7. **Structured reasoning** — use explicit rules, relation traversal, constraint checks, arithmetic/date logic and evidence-linked intermediate steps. Do not present this as unrestricted human-like reasoning or a pretrained LLM.
+8. **Answer composer** — construct clear natural-language answers from retrieved evidence using templates, sentence planning, comparison tables and multi-part response assembly. Every factual clause must map to supporting record IDs or be marked as inference/unknown.
+9. **Memory and correction engine** — keep canonical knowledge, candidate knowledge, conversation context, user corrections and audit logs in separate stores. A user correction is a candidate until reviewed; it must not silently become authoritative knowledge.
+10. **External research isolation** — if web research is used, store it as external evidence with source/date/status; it never silently becomes canonical project knowledge.
 
-Target architecture:
+## 4. Render deployment and resource assumptions
 
-1. **Shared canonical knowledge** — preserve the existing v0.6 corpus and source IDs; never silently rewrite canonical facts.
-2. **Derived concept dictionary** — build a versioned, reviewable index from canonical records, aliases, concept IDs, facets, languages and provenance.
-3. **Hybrid retrieval** — retain exact lexical retrieval for IDs, names and legal terms; add an optional multilingual semantic retriever only after it beats the baseline on held-out FINZANJIR tests.
-4. **Evidence fusion** — combine retrieval candidates with RRF; apply domain, evidence-status, freshness and contradiction filters before answer generation.
-5. **Answer planning** — identify language, intent, requested answer shape, entities and multi-part subquestions; answer supported parts and state exact evidence gaps.
-6. **Grounded composition** — cite only retrieved allowlisted record IDs; separate confirmed facts, author statements, proposals, prototype status, external research and unknowns.
-7. **Mobile local model adapter** — expose a provider-neutral adapter contract so an Android client can optionally use LiteRT-LM/Qwen3 locally. The model may explain only the evidence supplied to it; it cannot create project facts or make risk/bank decisions.
-8. **Memory separation** — keep canonical knowledge, candidate knowledge, current conversation, personal memory, archives and provenance as separate stores. FTS4 mobile memory is not a replacement for the canonical project corpus.
+Render's currently published Free web-service compute is 512 MB RAM, not a 500 MB model allowance and not 512 MB of persistent storage. The Free service filesystem is ephemeral, free services can spin down after inactivity and may restart, and Free web services cannot attach persistent disks. Persistent knowledge should therefore live in a managed database or another durable store, not an in-process cache or local SQLite file on the free instance.
 
-## 4. Implementation sequence
+Design for a 512 MB RAM service:
+- avoid loading any LLM or large embedding model;
+- keep the API process count low (start with one worker);
+- stream or page corpus reads rather than loading every document into RAM;
+- use SQLite/FTS or Postgres indexes for retrieval, with bounded result sets;
+- use small bounded caches and request-size limits;
+- run expensive corpus indexing and validation as offline/CI tasks, not at every web request;
+- measure actual peak resident memory and latency before claiming compatibility.
 
-### Phase A — Protect and measure the baseline
+The Git repository's file size or a 500 MB storage figure is not the same as runtime RAM. The exact linked Render service plan and its current memory metrics must be checked in the Render account before deployment changes.
+
+## 5. Implementation sequence
+
+### Phase A — protect and measure baseline
 - Keep changes on this feature branch; do not edit or force-push main.
 - Run the complete existing CI suite before changing runtime behavior.
-- Save a reproducible baseline for answer quality, retrieval Recall@5/10, citation precision, abstention, language match, latency and provider status.
-- Add regression prompts from actual user-style Uzbek/Karakalpak misspellings and follow-up questions, with expected source IDs.
+- Save reproducible baseline metrics: answer usefulness, Recall@5/10, citation precision, unsupported-claim rate, abstention quality, language match, latency, peak RAM and provider dependence.
+- Add reviewed regression prompts from real user-style Uzbek/Karakalpak spelling and follow-up patterns, with expected source IDs.
 
-### Phase B — Strengthen project knowledge
-- Audit canonical corpus coverage against the current FINZANJIR concept and 15-chapter source material.
+### Phase B — strengthen the internal knowledge
+- Audit canonical corpus coverage against the latest FINZANJIR concept and 15-chapter source material.
 - Identify missing, duplicate, contradictory, stale and weakly sourced records.
-- Generate a derived concept dictionary from existing records; each concept must preserve source record IDs, evidence status, provenance and review status.
-- Add missing material only from supplied or independently verified sources. Do not promote synthetic or model-generated statements to authoritative knowledge.
+- Generate a derived concept dictionary and relation index; each entry preserves source record IDs, evidence status, provenance and review state.
+- Add material only from supplied or independently verified sources. Never promote synthetic/model-generated statements to authoritative knowledge.
 - Preserve the existing canonical corpus unchanged until a reviewed migration is approved.
 
-### Phase C — Improve question understanding
-- Keep original user text unchanged and create a separate normalized matching view.
-- Improve Uzbek Latin/Cyrillic and Karakalpak Latin/Cyrillic variants, colloquial phrasing, inflections and common typing errors.
+### Phase C — improve understanding and retrieval
+- Preserve original user text and create a separate normalized matching view.
+- Improve Uzbek and Karakalpak language/script variants, colloquial phrasing, inflections and common typing errors.
 - Add intent and answer-shape tests for definitions, workflows, comparisons, status audits, explanations and multi-part questions.
-- Resolve follow-up references only from bounded user conversation context; assistant messages remain untrusted context, never evidence.
-- Prefer answering supported subparts over refusing an entire mixed question.
+- Resolve follow-up references only from bounded user conversation context; assistant messages are context, never factual evidence.
+- Add concept and relation traversal alongside lexical search; benchmark each channel independently and in combination.
+- Prefer answering supported subparts and explicitly identify evidence gaps.
 
-### Phase D — Evaluate semantic retrieval
-- Benchmark a multilingual embedding candidate such as BGE-M3 or multilingual E5 against the current lexical baseline.
-- Do not add a large model dependency or download weights by default.
-- Use a pluggable adapter and explicit model/version/checksum configuration.
-- Fuse dense and lexical results with RRF; rerank and evidence-filter after fusion.
-- Accept the semantic path only if it improves held-out recall and answer usefulness without increasing unsupported claims or citation errors.
+### Phase D — build independent answer composition
+- Remove hosted LLM providers from the required/default answer path only after deterministic and extractive answer quality is tested.
+- Build structured answer plans with claim-to-source mapping.
+- Add response templates for definitions, step-by-step processes, comparisons, diagnostics, timelines and unknown/unsupported questions.
+- Add contradiction handling, uncertainty labels and safe abstention.
+- Keep any existing optional external provider disabled by default and never required for core service operation.
 
-### Phase E — Mobile LiteRT-LM integration
-- Obtain the complete APK/source/assets and verify the actual LiteRT-LM runtime, model artifact, tokenizer, model license, download behavior and offline behavior.
-- Define a provider-neutral mobile interface for prompt, bounded evidence context, structured answer, citations and failure status.
-- Keep the model optional and replaceable; app remains usable if the model is absent or too large for the device.
-- Do not send bank/customer identifiers or real financial records to hosted models.
+### Phase E — Render-safe operation
+- Inspect the actual Render service plan, configured branch, deploy status, environment variable names and recent RAM/CPU metrics before changing deployment.
+- Test within 512 MB RAM if the selected service is Free; avoid assumptions based on repository size.
+- Keep durable data outside ephemeral service storage.
+- Add health checks, bounded timeouts, rate limits, structured logs and memory/latency diagnostics.
+- If the workload cannot meet limits, report the measured bottleneck and propose a minimal plan change rather than silently exceeding the budget.
 
-### Phase F — Release gates
+### Phase F — release gates
 - Run all unit, API, security, regression and end-to-end tests.
 - Add at least 150–300 reviewed multilingual prompts, including unsupported and adversarial questions.
-- Report failures by category; do not use a single aggregate score to hide safety failures.
-- No release claim until CI and runtime checks pass.
+- Report failures by category; aggregate scores must not hide safety failures.
+- No release claim until CI, runtime and resource checks pass.
 
-## 5. Non-negotiable FINZANJIR boundaries
+## 6. Non-negotiable FINZANJIR boundaries
 
 - A suspicious signal is not proof of guilt.
 - A risk score is not a verdict.
@@ -103,10 +118,10 @@ Target architecture:
 - AI is not the decision-maker.
 - FINZANJIR does not independently block cards or override a bank.
 - No promise of zero fraud, zero false positives or guaranteed recovery.
-- No real bank/customer/card/OTP/CVV data in model prompts, training or synthetic tests.
+- No real bank/customer/card/OTP/CVV data in prompts, logs, tests or training.
 - External web research never silently becomes canonical FINZANJIR knowledge.
 - Preserve provenance, review state, correction history and auditability.
 
-## 6. Current state after this commit
+## 7. Current state
 
-This commit records the audited baseline and a safe integration sequence only. It does not claim that semantic embeddings, LiteRT-LM integration, a new knowledge corpus, or runtime answer improvements have already been implemented.
+This branch contains the audit and this revised design plan only. It does not claim that the independent answer engine, new concept index, runtime changes, Render deployment or improved answer quality have already been implemented.
