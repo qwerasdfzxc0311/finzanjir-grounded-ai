@@ -23,6 +23,7 @@ from finzanjir_ai.orchestration.intent import (
     is_author_overview_query,
     is_author_critique_query,
     author_family_identity_entity,
+    is_signal_guilt_query,
 )
 
 
@@ -206,6 +207,38 @@ class FINZANJIRAI:
                 grounded_context=GroundedContext(items=()),
                 runtime_context=runtime,
             )
+
+        # Risk-score guilt questions have a dedicated, non-accusatory local answer.
+        # Retrieve the canonical principle directly so an incidental lexical miss
+        # cannot send this safety-critical question to an unavailable hosted model.
+        if is_signal_guilt_query(query):
+            risk_record = self.index.get_record("project_0002")
+            if risk_record is not None:
+                risk_context = self.grounder.assemble(
+                    (RetrievalResult(
+                        record_id=risk_record.record_id,
+                        score=1.0,
+                        lexical_score=1.0,
+                        semantic_score=0.0,
+                    ),),
+                    max_items=1,
+                )
+                runtime = RuntimeContext.from_refs(
+                    knowledge_refs=(risk_record.record_id,),
+                    runtime_refs=runtime_refs,
+                    working_memory_scope=working_memory_scope,
+                )
+                answer = self.answer_generator.generate(
+                    query,
+                    risk_context,
+                    context_query=contextual_query,
+                    conversation_context=conversation.context_text,
+                )
+                return OrchestrationResult(
+                    answer=answer,
+                    grounded_context=risk_context,
+                    runtime_context=runtime,
+                )
 
         # Exact family-name questions are fact lookups, not biography requests.
         # Resolve the requested relationship to one author-confirmed entity and
