@@ -160,3 +160,10 @@ def test_uzbek_regulation_3759_online_credit_fraud_process_is_retrievable():
         "nomimga onlayn kredit mikroqarz firibgarlik jabrlanuvchi ichki ishlar",
         "extref_uz_3759_online_credit_fraud",
     )
+
+
+def test_karakalpak_regulation_question_retrieves_uzbek_3759_reference():
+    _assert_retrieved(
+        "3759 nizomı masofalı finanslıq xızmetler qaysı shólkemlerge tiyisli",
+        "extref_uz_3759_scope",
+    )
