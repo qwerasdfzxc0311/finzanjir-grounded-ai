@@ -104,3 +104,17 @@ def test_runtime_index_loads_external_references_and_graph(monkeypatch):
     assert index.get_record("extref_cbu_fake_profiles") is not None
     assert index.relation_index is not None
     assert index.relation_index.related_concept_ids("layer_concept") == ()
+
+
+def test_karakalpak_aliases_retrieve_official_safety_guidance():
+    _assert_retrieved(
+        "jalǵan bank profili bir mártelik tastıyıqlaw kodı",
+        "extref_cbu_fake_profiles",
+    )
+
+
+def test_russian_aliases_retrieve_unauthorized_transaction_guidance():
+    _assert_retrieved(
+        "несанкционированная операция чужое списание",
+        "extref_cbu_unauthorized_txn",
+    )
