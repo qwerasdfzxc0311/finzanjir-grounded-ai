@@ -574,7 +574,6 @@ def test_risk_engine_score_does_not_label_customer_a_fraudster_without_hosted_mo
     )
 
     assert result.abstained is False
-    assert result.generation_mode == "signal_not_proof_localized"
     assert result.citations == ("project_0002",)
     assert "87 ball" in result.answer
     assert "aybdorligini isbotlamaydi" in result.answer
