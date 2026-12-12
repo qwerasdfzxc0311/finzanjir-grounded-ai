@@ -1,0 +1,1752 @@
+{
+  "profile_type": "external_reference_knowledge",
+  "version": "1.0",
+  "created_at": "2026-12-12",
+  "policy": {
+    "purpose": "FINZANJIR savollariga javob berishda tashqi rasmiy va sanoat manbalariga asoslangan qo‘shimcha ma’lumotlar",
+    "canonical_corpus_modified": false,
+    "author_approval_implied": false,
+    "external_research_is_project_policy": false,
+    "verification": "Each record is source-checked and remains labelled as an external reference; not an author-confirmed FINZANJIR design decision.",
+    "review_required_for_policy_adoption": true
+  },
+  "sources": [
+    {
+      "source_id": "cbu_warning_2025_03_17",
+      "publisher": "O‘zbekiston Respublikasi Markaziy banki",
+      "title": "Diqqat feyk, firibgarlardan ogoh bo‘ling!",
+      "url": "https://cbu.uz/uz/press_center/news/2237479/",
+      "published": "2025-03-17",
+      "source_type": "official_regulator_guidance"
+    },
+    {
+      "source_id": "cbu_faq_4173",
+      "publisher": "O‘zbekiston Respublikasi Markaziy banki",
+      "title": "Ko‘p beriladigan savollar",
+      "url": "https://cbu.uz/uz/press_center/question_answer/4173/",
+      "published": null,
+      "source_type": "official_regulator_faq"
+    },
+    {
+      "source_id": "pci_ssc_faq_1603",
+      "publisher": "PCI Security Standards Council",
+      "title": "Are authentication values from a 3DS transaction considered sensitive authentication data for PCI DSS purposes?",
+      "url": "https://www.pcisecuritystandards.org/faqs/1603/",
+      "published": "2026-09",
+      "source_type": "industry_security_standard_guidance"
+    },
+    {
+      "source_id": "owasp_api_top10_2023",
+      "publisher": "OWASP",
+      "title": "OWASP Top 10 API Security Risks – 2023",
+      "url": "https://api-security.owasp.org/editions/2023/en/0x11-t10/",
+      "published": "2023",
+      "source_type": "industry_security_guidance"
+    },
+    {
+      "source_id": "fatf_cyber_fraud_2023",
+      "publisher": "FATF, INTERPOL and Egmont Group",
+      "title": "Illicit Financial Flows from Cyber-Enabled Fraud",
+      "url": "https://www.fatf-gafi.org/content/dam/fatf-gafi/reports/Illicit-financial-flows-cyber-enabled-fraud.pdf",
+      "published": "2023-11",
+      "source_type": "international_typology_report"
+    },
+    {
+      "source_id": "fatf_scam_compounds_2026",
+      "publisher": "FATF",
+      "title": "Combating End-to-End Illicit Financial Flows Linked to Scam Compounds",
+      "url": "https://www.fatf-gafi.org/en/publications/Methodsandtrends/combating-illicit-financial-flows-linked-to-scam-compounds.html",
+      "published": "2026",
+      "source_type": "international_typology_report"
+    },
+    {
+      "source_id": "lexuz_cbu_reg_3759_current_2026_11_16",
+      "publisher": "O‘zbekiston Respublikasi Markaziy banki / LexUZ",
+      "title": "3759-son nizom: masofaviy moliyaviy xizmatlarda axborot xavfsizligi va frodning oldini olish bo‘yicha minimal talablar",
+      "url": "https://lex.uz/docs/8007760?ONDATE=16.11.2026+00",
+      "published": "2026-01-21; effective 2026-04-22; amendment 3759-1 effective 2026-11-16",
+      "source_type": "official_uzbekistan_regulation",
+      "accessed_at": "2026-12-12"
+    },
+    {
+      "source_id": "lexuz_1125_personal_data_amendment_2026",
+      "publisher": "O‘zbekiston Respublikasi / LexUZ",
+      "title": "O‘RQ-1125: Shaxsga doir ma’lumotlarni saqlash va ularga ishlov berish shartlariga o‘zgartirish",
+      "url": "https://www.lex.uz/docs/-8099215?type=pdf#page=1",
+      "published": "2026-03-26; official publication 2026-03-27; effective on publication",
+      "source_type": "official_uzbekistan_law",
+      "accessed_at": "2026-12-12"
+    }
+  ],
+  "records": [
+    {
+      "id": "extref_cbu_fake_profiles",
+      "concept_id": "finzanjir_ext_social_engineering",
+      "canonical_concept_id": "finzanjir_ext_social_engineering",
+      "domain": "finzanjir_architecture",
+      "subdomain": "citizen_safety",
+      "title": "Soxta rasmiy profil, OTP va zararli ilova",
+      "statement": "Markaziy bank ogohlantirishiga ko‘ra, firibgarlar bank yoki Markaziy bankka o‘xshash soxta profillar orqali fuqarodan shaxsiy ma’lumot, karta ma’lumoti va bir martalik tasdiqlash kodini olishga yoki zararli APK o‘rnatishga urinishi mumkin. Shubhali profil bilan muloqotni davom ettirmaslik, havolani ochmaslik, APKni o‘rnatmaslik va profilni bloklash tavsiya etiladi. FINZANJIR bunday holatni xavf signali sifatida qayd etishi mumkin, ammo faqat profil yoki xabar mavjudligiga qarab shaxsni aybdor deb belgilamasligi kerak.",
+      "language": "uz",
+      "aliases": [
+        "soxta bank profili",
+        "markaziy bank nomidan yozish",
+        "otp so‘rash",
+        "sms kod",
+        "bir martalik kod",
+        "zararli apk",
+        "apk yuborish",
+        "telegram firibgarligi",
+        "phishing",
+        "fishing",
+        "jalǵan bank profili",
+        "aldawshı profil",
+        "bir mártelik tastıyıqlaw kodı",
+        "zıyanlı APK",
+        "shubhalı silteme",
+        "поддельный профиль банка",
+        "одноразовый код",
+        "вредоносное приложение"
+      ],
+      "facet": "citizen_safety",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [
+        "Bu tavsiya muayyan bankning shikoyatni ko‘rib chiqish muddatini belgilamaydi."
+      ],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "Tashqi rasmiy yoki standart manbasidan olingan umumiy tavsiya; FINZANJIR muallifining alohida tasdiqlangan talabi yoki O‘zbekiston qonunining to‘liq sharhi emas.",
+        "sources": [
+          {
+            "source_id": "cbu_warning_2025_03_17",
+            "publisher": "O‘zbekiston Respublikasi Markaziy banki",
+            "title": "Diqqat feyk, firibgarlardan ogoh bo‘ling!",
+            "url": "https://cbu.uz/uz/press_center/news/2237479/",
+            "published": "2025-03-17",
+            "source_type": "official_regulator_guidance"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "external_research",
+          "verification": "source_checked",
+          "source_ids": [
+            "cbu_warning_2025_03_17"
+          ],
+          "source_urls": [
+            "https://cbu.uz/uz/press_center/news/2237479/"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      },
+      "layer_refs": [
+        "finzanjir_layer_09",
+        "finzanjir_layer_10",
+        "finzanjir_layer_11"
+      ]
+    },
+    {
+      "id": "extref_cbu_bank_email",
+      "concept_id": "finzanjir_ext_bank_impersonation",
+      "canonical_concept_id": "finzanjir_ext_bank_impersonation",
+      "domain": "finzanjir_architecture",
+      "subdomain": "citizen_safety",
+      "title": "Bank xodimi nomidan maxfiy ma’lumot so‘rash",
+      "statement": "Markaziy bank FAQ sahifasida bank xodimi sifatida tanishtirgan noma’lum shaxs karta rekvizitlarini so‘rab xat yuborsa, xatdagi havolani bosmaslik va shubhali xatni bankning rasmiy elektron manziliga yuborish tavsiya qilingan. Sahifada banklar mijozdan karta raqami va SMS orqali kelgan kodni elektron pochta orqali so‘ramasligi qayd etilgan. FINZANJIR foydalanuvchiga bank bilan faqat bankning rasmiy ilovasi, sayti yoki mustaqil tekshirilgan aloqa kanali orqali bog‘lanishni eslatishi kerak.",
+      "language": "uz",
+      "aliases": [
+        "bank xodimi deb qo‘ng‘iroq qilish",
+        "bankdan email",
+        "karta raqamini so‘rash",
+        "sms kodni so‘rash",
+        "bank nomidan yozish",
+        "soxta bank xodimi",
+        "bank xızmetkeri dep tanıstırıw",
+        "karta rekvizitlerin soraw",
+        "SMS kodın soraw",
+        "письмо от имени банка",
+        "запрос реквизитов карты"
+      ],
+      "facet": "citizen_safety",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "Tashqi rasmiy yoki standart manbasidan olingan umumiy tavsiya; FINZANJIR muallifining alohida tasdiqlangan talabi yoki O‘zbekiston qonunining to‘liq sharhi emas.",
+        "sources": [
+          {
+            "source_id": "cbu_faq_4173",
+            "publisher": "O‘zbekiston Respublikasi Markaziy banki",
+            "title": "Ko‘p beriladigan savollar",
+            "url": "https://cbu.uz/uz/press_center/question_answer/4173/",
+            "published": null,
+            "source_type": "official_regulator_faq"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "external_research",
+          "verification": "source_checked",
+          "source_ids": [
+            "cbu_faq_4173"
+          ],
+          "source_urls": [
+            "https://cbu.uz/uz/press_center/question_answer/4173/"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      },
+      "layer_refs": [
+        "finzanjir_layer_09",
+        "finzanjir_layer_10",
+        "finzanjir_layer_11"
+      ]
+    },
+    {
+      "id": "extref_cbu_unauthorized_txn",
+      "concept_id": "finzanjir_ext_unauthorized_transaction",
+      "canonical_concept_id": "finzanjir_ext_unauthorized_transaction",
+      "domain": "finzanjir_architecture",
+      "subdomain": "incident_response",
+      "title": "Fuqaro tanimagan tranzaksiyani ko‘rsa",
+      "statement": "Markaziy bank FAQ sahifasida fuqaro hisobvarag‘i ko‘chirmasida o‘zi amalga oshirmagan tranzaksiyani ko‘rsa, emitent bankni xabardor qilish va kartani bloklash kerakligi ko‘rsatilgan; bank mobil ilovasida bloklash imkoniyati bo‘lishi mumkin. FINZANJIR foydalanuvchiga bank bilan zudlik bilan bog‘lanish, tranzaksiya vaqti, summa va ko‘rinadigan identifikatorlarni saqlash hamda bankning rasmiy nizolash tartibini so‘rashni eslatishi mumkin. Pul qaytarilishi kafolatlanmaydi; yakuniy tekshiruv va qaror bank hamda vakolatli jarayonlarga tegishli.",
+      "language": "uz",
+      "aliases": [
+        "men qilmagan tranzaksiya",
+        "notanish pul yechish",
+        "ruxsatsiz tranzaksiya",
+        "hisobdan pul ketdi",
+        "kartamdan pul yechildi",
+        "transaction dispute",
+        "unauthorized payment",
+        "men ámelge asırmaǵan tranzakciya",
+        "kartadan pul ketti",
+        "kartanı bloklaw",
+        "emitent bankke xabar beriw",
+        "несанкционированная операция",
+        "чужое списание"
+      ],
+      "facet": "incident_response",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [
+        "Bankning ichki nizolash shakli, muddati va natijasi ushbu manbada to‘liq belgilanmagan."
+      ],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "Tashqi rasmiy yoki standart manbasidan olingan umumiy tavsiya; FINZANJIR muallifining alohida tasdiqlangan talabi yoki O‘zbekiston qonunining to‘liq sharhi emas.",
+        "sources": [
+          {
+            "source_id": "cbu_faq_4173",
+            "publisher": "O‘zbekiston Respublikasi Markaziy banki",
+            "title": "Ko‘p beriladigan savollar",
+            "url": "https://cbu.uz/uz/press_center/question_answer/4173/",
+            "published": null,
+            "source_type": "official_regulator_faq"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "external_research",
+          "verification": "source_checked",
+          "source_ids": [
+            "cbu_faq_4173"
+          ],
+          "source_urls": [
+            "https://cbu.uz/uz/press_center/question_answer/4173/"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      },
+      "layer_refs": [
+        "finzanjir_layer_08",
+        "finzanjir_layer_09",
+        "finzanjir_layer_11"
+      ]
+    },
+    {
+      "id": "extref_cbu_atm_retained",
+      "concept_id": "finzanjir_ext_atm_incident",
+      "canonical_concept_id": "finzanjir_ext_atm_incident",
+      "domain": "finzanjir_architecture",
+      "subdomain": "incident_response",
+      "title": "Bankomat kartani qaytarmasa",
+      "statement": "Markaziy bank FAQ sahifasida bankomat kartani qaytarmasa, zudlik bilan bankomat tegishli bo‘lgan bankka murojaat qilib kartani bloklashni so‘rash tavsiya etilgan. FINZANJIR bunday murojaatni hodisa vaqtiga bog‘langan fuqaro xabari sifatida qayd etishi va bank tasdig‘ini kutish kerakligini ko‘rsatishi mumkin. FINZANJIRning o‘zi kartani bloklay olmaydi.",
+      "language": "uz",
+      "aliases": [
+        "bankomat kartani yutib yubordi",
+        "karta bankomatda qoldi",
+        "atm kartani qaytarmadi",
+        "bankomat ichida karta",
+        "lost retained card",
+        "bankomat kartanı qaytarmadı",
+        "karta bankomat ishinde qaldı",
+        "kartanı tez bloklaw",
+        "банкомат удержал карту"
+      ],
+      "facet": "incident_response",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "Tashqi rasmiy yoki standart manbasidan olingan umumiy tavsiya; FINZANJIR muallifining alohida tasdiqlangan talabi yoki O‘zbekiston qonunining to‘liq sharhi emas.",
+        "sources": [
+          {
+            "source_id": "cbu_faq_4173",
+            "publisher": "O‘zbekiston Respublikasi Markaziy banki",
+            "title": "Ko‘p beriladigan savollar",
+            "url": "https://cbu.uz/uz/press_center/question_answer/4173/",
+            "published": null,
+            "source_type": "official_regulator_faq"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "external_research",
+          "verification": "source_checked",
+          "source_ids": [
+            "cbu_faq_4173"
+          ],
+          "source_urls": [
+            "https://cbu.uz/uz/press_center/question_answer/4173/"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      },
+      "layer_refs": [
+        "finzanjir_layer_09",
+        "finzanjir_layer_11"
+      ]
+    },
+    {
+      "id": "extref_cbu_cvv_privacy",
+      "concept_id": "finzanjir_ext_card_secret_handling",
+      "canonical_concept_id": "finzanjir_ext_card_secret_handling",
+      "domain": "finzanjir_architecture",
+      "subdomain": "privacy",
+      "title": "CVV/CVC va tasdiqlash kodlarini oshkor qilmaslik",
+      "statement": "Markaziy bank FAQ sahifasi CVV/CVC kodini maxfiy raqam sifatida tavsiflaydi va uni ochiq manbalarda ko‘rsatmaslikni aytadi. Markaziy bankning firibgarlik haqidagi ogohlantirishi OTP va shaxsiy ma’lumotlarni firibgarlarga bermaslik zarurligini qayd etadi. FINZANJIR chat, log, test va dalil fayllarida CVV, PIN, OTP yoki to‘liq autentifikatsiya sirlarini so‘ramasligi va saqlamasligi kerak.",
+      "language": "uz",
+      "aliases": [
+        "cvv",
+        "cvc",
+        "otp",
+        "pin",
+        "karta maxfiy kodi",
+        "maxfiy karta ma’lumoti",
+        "tasdiqlash kodi",
+        "CVV kod",
+        "PIN kod",
+        "OTP kodı",
+        "karta qupıya maǵlıwmatı",
+        "секретный код карты",
+        "не сообщать OTP"
+      ],
+      "facet": "privacy",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "Tashqi rasmiy yoki standart manbasidan olingan umumiy tavsiya; FINZANJIR muallifining alohida tasdiqlangan talabi yoki O‘zbekiston qonunining to‘liq sharhi emas.",
+        "sources": [
+          {
+            "source_id": "cbu_faq_4173",
+            "publisher": "O‘zbekiston Respublikasi Markaziy banki",
+            "title": "Ko‘p beriladigan savollar",
+            "url": "https://cbu.uz/uz/press_center/question_answer/4173/",
+            "published": null,
+            "source_type": "official_regulator_faq"
+          },
+          {
+            "source_id": "cbu_warning_2025_03_17",
+            "publisher": "O‘zbekiston Respublikasi Markaziy banki",
+            "title": "Diqqat feyk, firibgarlardan ogoh bo‘ling!",
+            "url": "https://cbu.uz/uz/press_center/news/2237479/",
+            "published": "2025-03-17",
+            "source_type": "official_regulator_guidance"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "external_research",
+          "verification": "source_checked",
+          "source_ids": [
+            "cbu_faq_4173",
+            "cbu_warning_2025_03_17"
+          ],
+          "source_urls": [
+            "https://cbu.uz/uz/press_center/question_answer/4173/",
+            "https://cbu.uz/uz/press_center/news/2237479/"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      },
+      "layer_refs": [
+        "finzanjir_layer_06",
+        "finzanjir_layer_10"
+      ]
+    },
+    {
+      "id": "extref_fatf_mule_caution",
+      "concept_id": "finzanjir_ext_money_mule",
+      "canonical_concept_id": "finzanjir_ext_money_mule",
+      "domain": "finzanjir_architecture",
+      "subdomain": "fraud_typology",
+      "title": "Pul tashuvchi hisoblar va aybsizlik prezumpsiyasi",
+      "statement": "FATF, INTERPOL va Egmont Group hisobotida money mule sifatida ishlatilgan shaxslar jinoyatga bila turib qo‘shilishi yoki aldov orqali bilmasdan jalb qilinishi mumkinligi qayd etilgan. Shuning uchun bir shaxsning hisobiga shubhali pul kelishi yoki undan pul o‘tishi uning firibgar ekanini isbotlamaydi. FINZANJIR bunday holatni tekshirilishi kerak bo‘lgan aloqa va tranzaksiya signali sifatida ko‘rsatishi, jabrlanuvchi yoki aldangan vositachi ehtimolini ham saqlashi kerak.",
+      "language": "uz",
+      "aliases": [
+        "money mule",
+        "pul tashuvchi",
+        "tranzit hisob",
+        "drop account",
+        "pulni olib berish",
+        "kartamdan pul o‘tkazib ber",
+        "hisobidan pul o‘tkazish",
+        "pul tasıwshı esap",
+        "aldaw arqalı jalb etilgen adam",
+        "tranzit esap",
+        "денежный мул",
+        "счет посредника"
+      ],
+      "facet": "fraud_typology",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "Tashqi rasmiy yoki standart manbasidan olingan umumiy tavsiya; FINZANJIR muallifining alohida tasdiqlangan talabi yoki O‘zbekiston qonunining to‘liq sharhi emas.",
+        "sources": [
+          {
+            "source_id": "fatf_cyber_fraud_2023",
+            "publisher": "FATF, INTERPOL and Egmont Group",
+            "title": "Illicit Financial Flows from Cyber-Enabled Fraud",
+            "url": "https://www.fatf-gafi.org/content/dam/fatf-gafi/reports/Illicit-financial-flows-cyber-enabled-fraud.pdf",
+            "published": "2023-11",
+            "source_type": "international_typology_report"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "external_research",
+          "verification": "source_checked",
+          "source_ids": [
+            "fatf_cyber_fraud_2023"
+          ],
+          "source_urls": [
+            "https://www.fatf-gafi.org/content/dam/fatf-gafi/reports/Illicit-financial-flows-cyber-enabled-fraud.pdf"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      },
+      "layer_refs": [
+        "finzanjir_layer_03",
+        "finzanjir_layer_04",
+        "finzanjir_layer_08"
+      ]
+    },
+    {
+      "id": "extref_fatf_flow_patterns",
+      "concept_id": "finzanjir_ext_fund_flow_patterns",
+      "canonical_concept_id": "finzanjir_ext_fund_flow_patterns",
+      "domain": "finzanjir_architecture",
+      "subdomain": "fraud_typology",
+      "title": "Firibgarlikdan keyingi pul harakati alomatlari",
+      "statement": "FATF hisobotlarida kichik sinov o‘tkazmalari, jabrlanuvchilardan takroriy kirimlar, pulning tezda boshqa hisob yoki hamyonlarga yo‘naltirilishi, bo‘lib-bo‘lib o‘tkazish va noodatiy naqdlashtirish pul yuvish zanjirini tekshirishga yordam beradigan tipologik alomatlar sifatida keltiriladi. Bu alomatlar alohida yoki birgalikda qo‘shimcha tekshiruvga sabab bo‘lishi mumkin, ammo o‘z-o‘zicha firibgarlik isboti emas. FINZANJIR ularni vaqt, manba, qabul qiluvchi va ma’lumot sifati bilan bog‘lab ko‘rsatishi kerak.",
+      "language": "uz",
+      "aliases": [
+        "tezda boshqa kartaga o‘tkazish",
+        "pulni bo‘lib yuborish",
+        "kichik sinov to‘lovi",
+        "test transfer",
+        "tez naqdlashtirish",
+        "pul oqimi",
+        "rapid pass through",
+        "mule account",
+        "pul tez basqa esapqa ótkerildi",
+        "kishi sınaw ótkerimi",
+        "tez naqdlastırıw",
+        "pul aǵımı",
+        "быстрый перевод дальше",
+        "тестовый перевод",
+        "обналичивание"
+      ],
+      "facet": "fraud_typology",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "Tashqi rasmiy yoki standart manbasidan olingan umumiy tavsiya; FINZANJIR muallifining alohida tasdiqlangan talabi yoki O‘zbekiston qonunining to‘liq sharhi emas.",
+        "sources": [
+          {
+            "source_id": "fatf_cyber_fraud_2023",
+            "publisher": "FATF, INTERPOL and Egmont Group",
+            "title": "Illicit Financial Flows from Cyber-Enabled Fraud",
+            "url": "https://www.fatf-gafi.org/content/dam/fatf-gafi/reports/Illicit-financial-flows-cyber-enabled-fraud.pdf",
+            "published": "2023-11",
+            "source_type": "international_typology_report"
+          },
+          {
+            "source_id": "fatf_scam_compounds_2026",
+            "publisher": "FATF",
+            "title": "Combating End-to-End Illicit Financial Flows Linked to Scam Compounds",
+            "url": "https://www.fatf-gafi.org/en/publications/Methodsandtrends/combating-illicit-financial-flows-linked-to-scam-compounds.html",
+            "published": "2026",
+            "source_type": "international_typology_report"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "external_research",
+          "verification": "source_checked",
+          "source_ids": [
+            "fatf_cyber_fraud_2023",
+            "fatf_scam_compounds_2026"
+          ],
+          "source_urls": [
+            "https://www.fatf-gafi.org/content/dam/fatf-gafi/reports/Illicit-financial-flows-cyber-enabled-fraud.pdf",
+            "https://www.fatf-gafi.org/en/publications/Methodsandtrends/combating-illicit-financial-flows-linked-to-scam-compounds.html"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      },
+      "layer_refs": [
+        "finzanjir_layer_01",
+        "finzanjir_layer_03",
+        "finzanjir_layer_08"
+      ]
+    },
+    {
+      "id": "extref_fatf_receiver_view",
+      "concept_id": "finzanjir_ext_receiver_side_signals",
+      "canonical_concept_id": "finzanjir_ext_receiver_side_signals",
+      "domain": "finzanjir_architecture",
+      "subdomain": "cross_institution",
+      "title": "Qabul qiluvchi bank ko‘radigan tarmoq signallari",
+      "statement": "FATFning 2026-yilgi scam-compound hisobotida jo‘natuvchi bank jabrlanuvchi tomonidan tasdiqlangan odatiy ko‘rinishdagi to‘lovni ko‘rishi, qabul qiluvchi tashkilot esa turli jabrlanuvchilardan takroriy kirimlar va hisoblar yoki hamyonlar orasidagi aloqalarni ko‘rishi mumkinligi tushuntiriladi. Bu FINZANJIR uchun jo‘natuvchi va qabul qiluvchi tomon signallari turlicha bo‘lishi mumkinligini anglatadi. Bunday ma’lumot almashinuvi faqat qonuniy asos, aniq ruxsat va ma’lumotni himoya qilish nazorati mavjud bo‘lganda ko‘rib chiqilishi kerak.",
+      "language": "uz",
+      "aliases": [
+        "qabul qiluvchi bank",
+        "beneficiary bank",
+        "jo‘natuvchi bank",
+        "victim payments",
+        "takroriy kirimlar",
+        "banklararo signal",
+        "cross bank",
+        "qabul etiwshi bank",
+        "jiberiwshi bank",
+        "qayta-qayta kirim",
+        "banklar arasında signal",
+        "банк получателя",
+        "банк отправителя"
+      ],
+      "facet": "cross_institution",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "Tashqi rasmiy yoki standart manbasidan olingan umumiy tavsiya; FINZANJIR muallifining alohida tasdiqlangan talabi yoki O‘zbekiston qonunining to‘liq sharhi emas.",
+        "sources": [
+          {
+            "source_id": "fatf_scam_compounds_2026",
+            "publisher": "FATF",
+            "title": "Combating End-to-End Illicit Financial Flows Linked to Scam Compounds",
+            "url": "https://www.fatf-gafi.org/en/publications/Methodsandtrends/combating-illicit-financial-flows-linked-to-scam-compounds.html",
+            "published": "2026",
+            "source_type": "international_typology_report"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "external_research",
+          "verification": "source_checked",
+          "source_ids": [
+            "fatf_scam_compounds_2026"
+          ],
+          "source_urls": [
+            "https://www.fatf-gafi.org/en/publications/Methodsandtrends/combating-illicit-financial-flows-linked-to-scam-compounds.html"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      },
+      "layer_refs": [
+        "finzanjir_layer_06",
+        "finzanjir_layer_08",
+        "finzanjir_layer_14"
+      ]
+    },
+    {
+      "id": "extref_pci_sad_storage",
+      "concept_id": "finzanjir_ext_sensitive_auth_data",
+      "canonical_concept_id": "finzanjir_ext_sensitive_auth_data",
+      "domain": "finzanjir_architecture",
+      "subdomain": "data_protection",
+      "title": "PCI DSS: maxfiy autentifikatsiya ma’lumotlarini saqlash",
+      "statement": "PCI Security Standards Council ma’lumotiga ko‘ra, to‘liq magnit yo‘l ma’lumoti, karta tekshiruv kodi (CVV/CVC) va PIN yoki PIN-blok Sensitive Authentication Data hisoblanadi; avtorizatsiya tugagandan keyin bunday ma’lumotni, hatto shifrlangan holda ham, saqlash taqiqlanadi. Bu PCI DSS talabi tegishli muhit va tashkilot doirasida qo‘llanadi; FINZANJIRning bundan ham ehtiyotkor loyiha siyosati esa CVV, PIN va OTPni umuman yig‘maslik yoki saqlamaslikdir.",
+      "language": "uz",
+      "aliases": [
+        "PCI DSS",
+        "sensitive authentication data",
+        "SAD",
+        "cvv saqlash",
+        "pin saqlash",
+        "magnit yo‘l",
+        "track data",
+        "payment card data",
+        "avtorizaciyadan keyin saqlaw",
+        "magistral maǵlıwmatı",
+        "shifrlanǵan bolsa da saqlaw",
+        "данные аутентификации",
+        "хранение CVV после авторизации"
+      ],
+      "facet": "data_protection",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [
+        "PCI DSS barcha tashkilotlarga avtomatik ravishda bir xil huquqiy majburiyat yuklaydi degan xulosa chiqarilmaydi; qo‘llanish doirasi alohida baholanadi."
+      ],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "Tashqi rasmiy yoki standart manbasidan olingan umumiy tavsiya; FINZANJIR muallifining alohida tasdiqlangan talabi yoki O‘zbekiston qonunining to‘liq sharhi emas.",
+        "sources": [
+          {
+            "source_id": "pci_ssc_faq_1603",
+            "publisher": "PCI Security Standards Council",
+            "title": "Are authentication values from a 3DS transaction considered sensitive authentication data for PCI DSS purposes?",
+            "url": "https://www.pcisecuritystandards.org/faqs/1603/",
+            "published": "2026-09",
+            "source_type": "industry_security_standard_guidance"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "external_research",
+          "verification": "source_checked",
+          "source_ids": [
+            "pci_ssc_faq_1603"
+          ],
+          "source_urls": [
+            "https://www.pcisecuritystandards.org/faqs/1603/"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      },
+      "layer_refs": [
+        "finzanjir_layer_06",
+        "finzanjir_layer_10"
+      ]
+    },
+    {
+      "id": "extref_owasp_object_auth",
+      "concept_id": "finzanjir_ext_api_object_authorization",
+      "canonical_concept_id": "finzanjir_ext_api_object_authorization",
+      "domain": "finzanjir_architecture",
+      "subdomain": "api_security",
+      "title": "API: obyekt darajasidagi ruxsat tekshiruvi",
+      "statement": "OWASP API Security Top 10 2023 API1 sifatida Broken Object Level Authorization xavfini ko‘rsatadi. API foydalanuvchi yuborgan account_id, card_id, case_id yoki boshqa obyekt identifikatoridan foydalanib ma’lumotga murojaat qilganda, server har bir so‘rovda aynan shu foydalanuvchi ushbu obyektni ko‘rish yoki o‘zgartirishga haqli ekanini tekshirishi kerak. IDni bilishning o‘zi ruxsat bermaydi. FINZANJIRda fuqaro, bank operatori, ekspert va administrator rollari bo‘yicha obyekt darajasidagi tekshiruv talab qilinadi.",
+      "language": "uz",
+      "aliases": [
+        "BOLA",
+        "broken object level authorization",
+        "IDOR",
+        "case id ruxsati",
+        "card id",
+        "account id",
+        "obyekt darajasida avtorizatsiya",
+        "obyekt dárejesinde ruxsat",
+        "basqa esap maǵlıwmatın ashıw",
+        "case ID ruxsatı",
+        "проверка доступа к объекту"
+      ],
+      "facet": "api_security",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "Tashqi rasmiy yoki standart manbasidan olingan umumiy tavsiya; FINZANJIR muallifining alohida tasdiqlangan talabi yoki O‘zbekiston qonunining to‘liq sharhi emas.",
+        "sources": [
+          {
+            "source_id": "owasp_api_top10_2023",
+            "publisher": "OWASP",
+            "title": "OWASP Top 10 API Security Risks – 2023",
+            "url": "https://api-security.owasp.org/editions/2023/en/0x11-t10/",
+            "published": "2023",
+            "source_type": "industry_security_guidance"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "external_research",
+          "verification": "source_checked",
+          "source_ids": [
+            "owasp_api_top10_2023"
+          ],
+          "source_urls": [
+            "https://api-security.owasp.org/editions/2023/en/0x11-t10/"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      },
+      "layer_refs": [
+        "finzanjir_layer_07",
+        "finzanjir_layer_10",
+        "finzanjir_layer_14"
+      ]
+    },
+    {
+      "id": "extref_owasp_property_auth",
+      "concept_id": "finzanjir_ext_api_property_auth",
+      "canonical_concept_id": "finzanjir_ext_api_property_auth",
+      "domain": "finzanjir_architecture",
+      "subdomain": "api_security",
+      "title": "API: maydon va funksiya darajasidagi ruxsat",
+      "statement": "OWASP API Security Top 10 2023 noto‘g‘ri autentifikatsiya, obyekt xususiyatlari darajasida ruxsat nazorati va funksiya darajasidagi ruxsat buzilishlarini alohida xavf sifatida ko‘rsatadi. FINZANJIR API javobida foydalanuvchiga kerak bo‘lmagan shaxsiy yoki bank ma’lumotlari qaytmasligi, mijoz yuborgan maydonlar serverdagi vakolatli qiymatlarni o‘zboshimchalik bilan o‘zgartira olmasligi va oddiy operator administrator funksiyasini chaqira olmasligi kerak.",
+      "language": "uz",
+      "aliases": [
+        "broken authentication",
+        "property level authorization",
+        "mass assignment",
+        "function level authorization",
+        "ortiqcha ma’lumot oshkor bo‘lishi",
+        "rolga asoslangan ruxsat",
+        "RBAC",
+        "maydan dárejesinde ruxsat",
+        "funkciya dárejesinde ruxsat",
+        "rol boyınsha ruxsat",
+        "права на свойства объекта",
+        "массовое присваивание"
+      ],
+      "facet": "api_security",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "Tashqi rasmiy yoki standart manbasidan olingan umumiy tavsiya; FINZANJIR muallifining alohida tasdiqlangan talabi yoki O‘zbekiston qonunining to‘liq sharhi emas.",
+        "sources": [
+          {
+            "source_id": "owasp_api_top10_2023",
+            "publisher": "OWASP",
+            "title": "OWASP Top 10 API Security Risks – 2023",
+            "url": "https://api-security.owasp.org/editions/2023/en/0x11-t10/",
+            "published": "2023",
+            "source_type": "industry_security_guidance"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "external_research",
+          "verification": "source_checked",
+          "source_ids": [
+            "owasp_api_top10_2023"
+          ],
+          "source_urls": [
+            "https://api-security.owasp.org/editions/2023/en/0x11-t10/"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      },
+      "layer_refs": [
+        "finzanjir_layer_06",
+        "finzanjir_layer_10",
+        "finzanjir_layer_14"
+      ]
+    },
+    {
+      "id": "extref_owasp_rate_limits",
+      "concept_id": "finzanjir_ext_api_abuse_limits",
+      "canonical_concept_id": "finzanjir_ext_api_abuse_limits",
+      "domain": "finzanjir_architecture",
+      "subdomain": "api_security",
+      "title": "API: resurs va biznes jarayonlarini suiiste’mol qilishdan himoya",
+      "statement": "OWASP API Security Top 10 2023 cheklanmagan resurs sarfi va maxsus biznes jarayonlariga cheklanmagan kirishni xavf sifatida ko‘rsatadi. FINZANJIR APIlarida so‘rov tezligi, hisoblash xarajati, fayl hajmi, qidiruv natijalari va qayta urinishlar chegaralanishi; login, OTP tekshirish yoki Case yaratish kabi sezgir jarayonlarda suiiste’molga qarshi server tomonidagi limit va monitoring bo‘lishi kerak. Limitlar qonuniy foydalanuvchilarni asossiz bloklamasligi uchun sinovdan o‘tkaziladi.",
+      "language": "uz",
+      "aliases": [
+        "rate limiting",
+        "unrestricted resource consumption",
+        "api so‘rov limiti",
+        "otp brute force",
+        "qayta urinishlar",
+        "api abuse",
+        "business flow abuse",
+        "API soraw shegi",
+        "sorawlardı sheklew",
+        "OTP qayta urınıw",
+        "ресурсные ограничения API",
+        "ограничение частоты запросов"
+      ],
+      "facet": "api_security",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "Tashqi rasmiy yoki standart manbasidan olingan umumiy tavsiya; FINZANJIR muallifining alohida tasdiqlangan talabi yoki O‘zbekiston qonunining to‘liq sharhi emas.",
+        "sources": [
+          {
+            "source_id": "owasp_api_top10_2023",
+            "publisher": "OWASP",
+            "title": "OWASP Top 10 API Security Risks – 2023",
+            "url": "https://api-security.owasp.org/editions/2023/en/0x11-t10/",
+            "published": "2023",
+            "source_type": "industry_security_guidance"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "external_research",
+          "verification": "source_checked",
+          "source_ids": [
+            "owasp_api_top10_2023"
+          ],
+          "source_urls": [
+            "https://api-security.owasp.org/editions/2023/en/0x11-t10/"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      },
+      "layer_refs": [
+        "finzanjir_layer_07",
+        "finzanjir_layer_13",
+        "finzanjir_layer_15"
+      ]
+    },
+    {
+      "id": "extref_owasp_ssrf_inventory",
+      "concept_id": "finzanjir_ext_api_inventory_ssrf",
+      "canonical_concept_id": "finzanjir_ext_api_inventory_ssrf",
+      "domain": "finzanjir_architecture",
+      "subdomain": "api_security",
+      "title": "API inventari, SSRF va tashqi API xavfi",
+      "statement": "OWASP API Security Top 10 2023 API inventarini noto‘g‘ri boshqarish, Server-Side Request Forgery (SSRF) va xavfli tashqi API iste’molini alohida xavflar sifatida keltiradi. FINZANJIR tashqi bank yoki servis manzillarini erkin foydalanuvchi kiritgan URL orqali chaqirmasligi; ruxsat etilgan manzillar ro‘yxati, TLS tekshiruvi, timeout, javob hajmi chegarasi va tashqi servis javobini ishonchsiz ma’lumot sifatida tekshirishdan foydalanishi kerak. Ishlatilayotgan API endpointlar va versiyalar inventari yuritilishi lozim.",
+      "language": "uz",
+      "aliases": [
+        "SSRF",
+        "server side request forgery",
+        "API inventari",
+        "tashqi API",
+        "unsafe API consumption",
+        "url allowlist",
+        "bank API xavfsizligi",
+        "API inventarı",
+        "sırtqı API qáwipsizligi",
+        "ruxsat etilgen URL tizimi",
+        "серверная подделка запросов",
+        "инвентаризация API"
+      ],
+      "facet": "api_security",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "Tashqi rasmiy yoki standart manbasidan olingan umumiy tavsiya; FINZANJIR muallifining alohida tasdiqlangan talabi yoki O‘zbekiston qonunining to‘liq sharhi emas.",
+        "sources": [
+          {
+            "source_id": "owasp_api_top10_2023",
+            "publisher": "OWASP",
+            "title": "OWASP Top 10 API Security Risks – 2023",
+            "url": "https://api-security.owasp.org/editions/2023/en/0x11-t10/",
+            "published": "2023",
+            "source_type": "industry_security_guidance"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "external_research",
+          "verification": "source_checked",
+          "source_ids": [
+            "owasp_api_top10_2023"
+          ],
+          "source_urls": [
+            "https://api-security.owasp.org/editions/2023/en/0x11-t10/"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      },
+      "layer_refs": [
+        "finzanjir_layer_07",
+        "finzanjir_layer_13",
+        "finzanjir_layer_14"
+      ]
+    },
+    {
+      "id": "extref_uz_3759_scope",
+      "concept_id": "finzanjir_ext_uz_regulatory_scope",
+      "canonical_concept_id": "finzanjir_ext_uz_regulatory_scope",
+      "domain": "finzanjir_architecture",
+      "subdomain": "uzbekistan_regulatory_guidance",
+      "title": "O‘zbekiston: 3759-son antifrod nizomining doirasi va amaldagi tahriri",
+      "statement": "Markaziy bankning 3759-son nizomi kredit tashkilotlari, to‘lov tashkilotlari va to‘lov tizimi operatorlari jismoniy shaxslarga masofaviy moliyaviy xizmat ko‘rsatganda axborot xavfsizligi, kiberxavfsizlik va frodning oldini olish bo‘yicha minimal talablarni belgilaydi. Nizom 2026-yil 21-yanvarda ro‘yxatdan o‘tgan va 2026-yil 22-aprelda kuchga kirgan; 3759-1-son o‘zgartirishlarining amaldagi tahriri 2026-yil 16-noyabrdan kuchga kirgan. FINZANJIR mustaqil texnologik platforma sifatida ushbu subyektlardan biri ekanini avtomatik taxmin qilmasligi kerak: loyiha qaysi huquqiy maqomda, qaysi xizmatni va kim nomidan ko‘rsatishi alohida yuridik baholanadi. Bank/to‘lov hamkorining o‘ziga tatbiq etiladigan majburiyatlari FINZANJIRga shartnoma va integratsiya talablari orqali ta’sir qilishi mumkin.",
+      "language": "uz",
+      "aliases": [
+        "3759-son nizom",
+        "3759",
+        "Markaziy bank antifrod talablari",
+        "masofaviy moliyaviy xizmatlar",
+        "frodning oldini olish nizomi",
+        "3759-1",
+        "2026-yil 16-noyabr tahriri",
+        "LexUZ 8007760",
+        "3759 nizomı",
+        "masofalı finanslıq xızmetler",
+        "kredit hám tólem shólkemleri",
+        "tólem sisteması operatorı",
+        "nizom qaysı shólkemlerge tiyisli"
+      ],
+      "facet": "uzbekistan_regulatory_guidance",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [
+        "Bu yozuv huquqiy xulosa emas. FINZANJIRning aniq yuridik maqomi va nizomga bevosita kirishi yurist tomonidan tasdiqlanishi kerak."
+      ],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "LexUZdagi Markaziy bankning 3759-son nizomidan olingan amaldagi normativ ma’lumot. Talablar hujjatda ko‘rsatilgan kredit/to‘lov tashkilotlari va to‘lov tizimi operatorlari doirasiga taalluqli; FINZANJIRga tatbiq etilishi uning huquqiy roli va shartnomaviy tuzilmasi bo‘yicha alohida aniqlanadi.",
+        "sources": [
+          {
+            "source_id": "lexuz_cbu_reg_3759_current_2026_11_16",
+            "publisher": "O‘zbekiston Respublikasi Markaziy banki / LexUZ",
+            "title": "3759-son nizom: masofaviy moliyaviy xizmatlarda axborot xavfsizligi va frodning oldini olish bo‘yicha minimal talablar",
+            "url": "https://lex.uz/docs/8007760?ONDATE=16.11.2026+00",
+            "published": "2026-01-21; effective 2026-04-22; amendment 3759-1 effective 2026-11-16",
+            "source_type": "official_uzbekistan_regulation",
+            "accessed_at": "2026-12-12"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "official_regulation",
+          "verification": "source_checked",
+          "source_ids": [
+            "lexuz_cbu_reg_3759_current_2026_11_16"
+          ],
+          "source_urls": [
+            "https://lex.uz/docs/8007760?ONDATE=16.11.2026+00"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified",
+          "clauses": "1-band; ro‘yxatga olish va kuchga kirish ma’lumotlari"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      },
+      "layer_refs": [
+        "finzanjir_layer_05",
+        "finzanjir_layer_12",
+        "finzanjir_layer_14"
+      ]
+    },
+    {
+      "id": "extref_uz_3759_otp_biometric",
+      "concept_id": "finzanjir_ext_uz_authentication",
+      "canonical_concept_id": "finzanjir_ext_uz_authentication",
+      "domain": "finzanjir_architecture",
+      "subdomain": "uzbekistan_regulatory_guidance",
+      "title": "O‘zbekiston 3759: biometrik tekshiruv, OTP va karta bog‘lash",
+      "statement": "3759-son nizomning amaldagi matnida masofaviy ro‘yxatdan o‘tkazishda biometrik identifikatsiya, kartani mobil ilovaga biriktirishda alohida autentifikatsiya va OTPni ro‘yxatdan o‘tgan qurilmada ishlatish talablari bor. OTP kamida 6 belgidan iborat bo‘lishi, raqam va lotin harflarini o‘z ichiga olishi, 59 soniyadan ortiq amal qilmasligi va uch marta xato kiritilganda bekor bo‘lishi kerak; uchta xatodan keyin foydalanuvchi harakati 15 daqiqaga vaqtincha cheklanadi. Biometrik tekshiruv real vaqtli liveness detection imkoniyatiga ega bo‘lishi kerak. FINZANJIR bu talablarni bank hamkori bilan integratsiya dizaynida hisobga olishi mumkin, lekin OTPni o‘zi so‘ramasligi yoki saqlamasligi kerak.",
+      "language": "uz",
+      "aliases": [
+        "OTP 59 soniya",
+        "OTP 6 belgi",
+        "3 marta xato OTP",
+        "15 daqiqa cheklov",
+        "biometrik liveness",
+        "kartani ilovaga bog‘lash",
+        "ro‘yxatdan o‘tgan qurilma",
+        "biometric verification",
+        "one time password",
+        "OTP kodı",
+        "bir mártelik kod",
+        "59 sekund",
+        "3 ret qáte",
+        "15 minut sheklew",
+        "kartani baylaw"
+      ],
+      "facet": "uzbekistan_regulatory_guidance",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [
+        "Bu muddat va parametrlar nizomning amaldagi tahririga tegishli; boshqa mamlakat yoki boshqa xizmat turiga umumlashtirilmaydi."
+      ],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "LexUZdagi Markaziy bankning 3759-son nizomidan olingan amaldagi normativ ma’lumot. Talablar hujjatda ko‘rsatilgan kredit/to‘lov tashkilotlari va to‘lov tizimi operatorlari doirasiga taalluqli; FINZANJIRga tatbiq etilishi uning huquqiy roli va shartnomaviy tuzilmasi bo‘yicha alohida aniqlanadi.",
+        "sources": [
+          {
+            "source_id": "lexuz_cbu_reg_3759_current_2026_11_16",
+            "publisher": "O‘zbekiston Respublikasi Markaziy banki / LexUZ",
+            "title": "3759-son nizom: masofaviy moliyaviy xizmatlarda axborot xavfsizligi va frodning oldini olish bo‘yicha minimal talablar",
+            "url": "https://lex.uz/docs/8007760?ONDATE=16.11.2026+00",
+            "published": "2026-01-21; effective 2026-04-22; amendment 3759-1 effective 2026-11-16",
+            "source_type": "official_uzbekistan_regulation",
+            "accessed_at": "2026-12-12"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "official_regulation",
+          "verification": "source_checked",
+          "source_ids": [
+            "lexuz_cbu_reg_3759_current_2026_11_16"
+          ],
+          "source_urls": [
+            "https://lex.uz/docs/8007760?ONDATE=16.11.2026+00"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified",
+          "clauses": "5-, 6-, 9-bandlar"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      },
+      "layer_refs": [
+        "finzanjir_layer_07",
+        "finzanjir_layer_10",
+        "finzanjir_layer_14"
+      ]
+    },
+    {
+      "id": "extref_uz_3759_device_sessions",
+      "concept_id": "finzanjir_ext_uz_device_session",
+      "canonical_concept_id": "finzanjir_ext_uz_device_session",
+      "domain": "finzanjir_architecture",
+      "subdomain": "uzbekistan_regulatory_guidance",
+      "title": "O‘zbekiston 3759: yangi qurilma, sessiya va masofaviy boshqaruv nazorati",
+      "statement": "3759-son nizom qurilma va sessiyalarni monitoring qilishni, ro‘yxatdan o‘tmagan yangi qurilmadan kirish urinishida foydalanuvchini xabardor qilishni, yangi qurilmadan kirishda biometrik tekshiruvni va akkaunt parolini tiklashda biometrik identifikatsiyani talab qiladi. Boshqa qurilmadan kirish yoki parol tiklashda akkauntga bog‘langan kartalar vaqtincha nofaol qilinib, OTP bilan qayta faollashtiriladi. Faol bo‘lmagan sessiya 3 daqiqadan oshmasligi, “Aktiv sessiyalar” bo‘limida qurilma, brauzer, IP va sessiya vaqti ko‘rsatilishi hamda foydalanuvchi sessiyani tugata olishi kerak. Masofadan boshqarish yoki zararli dastur aniqlansa, tegishli tashkilot foydalanuvchini ogohlantirishi lozim.",
+      "language": "uz",
+      "aliases": [
+        "yangi qurilma",
+        "device change",
+        "SIM almashtirish",
+        "active sessions",
+        "3 daqiqa sessiya",
+        "sessiyani tugatish",
+        "masofadan boshqarish",
+        "remote access",
+        "parolni tiklash",
+        "qurilma barmoq izi",
+        "jańa qurılma",
+        "aktiv sessiyalar",
+        "3 minut sessiya",
+        "sessiyanı juwıw",
+        "paroldı qayta tiklew",
+        "SIM almastrıw"
+      ],
+      "facet": "uzbekistan_regulatory_guidance",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [
+        "Bu talablar nizomda ko‘rsatilgan kredit va to‘lov tashkilotlari uchun; FINZANJIR mustaqil ravishda bank sessiyasini boshqaradi deb ko‘rsatilmaydi."
+      ],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "LexUZdagi Markaziy bankning 3759-son nizomidan olingan amaldagi normativ ma’lumot. Talablar hujjatda ko‘rsatilgan kredit/to‘lov tashkilotlari va to‘lov tizimi operatorlari doirasiga taalluqli; FINZANJIRga tatbiq etilishi uning huquqiy roli va shartnomaviy tuzilmasi bo‘yicha alohida aniqlanadi.",
+        "sources": [
+          {
+            "source_id": "lexuz_cbu_reg_3759_current_2026_11_16",
+            "publisher": "O‘zbekiston Respublikasi Markaziy banki / LexUZ",
+            "title": "3759-son nizom: masofaviy moliyaviy xizmatlarda axborot xavfsizligi va frodning oldini olish bo‘yicha minimal talablar",
+            "url": "https://lex.uz/docs/8007760?ONDATE=16.11.2026+00",
+            "published": "2026-01-21; effective 2026-04-22; amendment 3759-1 effective 2026-11-16",
+            "source_type": "official_uzbekistan_regulation",
+            "accessed_at": "2026-12-12"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "official_regulation",
+          "verification": "source_checked",
+          "source_ids": [
+            "lexuz_cbu_reg_3759_current_2026_11_16"
+          ],
+          "source_urls": [
+            "https://lex.uz/docs/8007760?ONDATE=16.11.2026+00"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified",
+          "clauses": "11–16-bandlar"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      },
+      "layer_refs": [
+        "finzanjir_layer_07",
+        "finzanjir_layer_10",
+        "finzanjir_layer_11"
+      ]
+    },
+    {
+      "id": "extref_uz_3759_transaction_antifraud",
+      "concept_id": "finzanjir_ext_uz_transaction_antifraud",
+      "canonical_concept_id": "finzanjir_ext_uz_transaction_antifraud",
+      "domain": "finzanjir_architecture",
+      "subdomain": "uzbekistan_regulatory_guidance",
+      "title": "O‘zbekiston 3759: tranzaksiyadan oldingi antifrod tahlili",
+      "statement": "3759-son nizom kredit va to‘lov tashkilotlari hamda to‘lov tizimi operatorlarida sessiya, tranzaksion antifrod va uyali aloqa darajasidagi xavfsizlik tizimlarini ko‘zda tutadi. Tranzaksion antifrod to‘lov bajarilishidan oldin to‘lovni, uni yuboruvchi va qabul qiluvchiga oid ma’lumotlarni hamda sessiya ma’lumotlarini tahlil qila olishi, mobil ilova, internet-banking, avtomatlashtirilgan bank tizimi va mavjud bo‘lsa karta protsessingi bilan integratsiyalanishi, foydalanuvchi harakatlarini qayd etishi va samaradorlik hisobotlarini berishi kerak. Nizom VPN/TOR/proksi, masofaviy ruxsatsiz boshqaruv, qurilma yoki SIM almashtirish, emulyator, root/jailbreak, fishing va avtomatlashtirilgan kirish urinishlarini aniqlash kabi sessiya signallarini ham sanaydi. FINZANJIR bu signal turlarini tahliliy modelga kiritishi mumkin, lekin har bir signalni yakka holda ayb isboti deb hisoblamaydi.",
+      "language": "uz",
+      "aliases": [
+        "tranzaksion antifrod",
+        "session antifrod",
+        "to‘lovdan oldin tahlil",
+        "yuboruvchi qabul qiluvchi tahlili",
+        "VPN TOR proxy",
+        "remote access",
+        "SIM swap",
+        "device fingerprint",
+        "root jailbreak",
+        "emulator",
+        "phishing detection",
+        "tranzakciyalıq antifrod",
+        "tolemden aldın analiz",
+        "jiberiwshi hám qabıllawshı",
+        "VPN TOR",
+        "SIM almastrıw",
+        "masofadan basqarıw"
+      ],
+      "facet": "uzbekistan_regulatory_guidance",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [
+        "Nizomdagi bank/to‘lov tashkilotlarining bloklash vakolati FINZANJIRga avtomatik berilmaydi; loyiha bankning vakolatli qaroriga ko‘maklashuvchi tizim sifatida qoladi."
+      ],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "LexUZdagi Markaziy bankning 3759-son nizomidan olingan amaldagi normativ ma’lumot. Talablar hujjatda ko‘rsatilgan kredit/to‘lov tashkilotlari va to‘lov tizimi operatorlari doirasiga taalluqli; FINZANJIRga tatbiq etilishi uning huquqiy roli va shartnomaviy tuzilmasi bo‘yicha alohida aniqlanadi.",
+        "sources": [
+          {
+            "source_id": "lexuz_cbu_reg_3759_current_2026_11_16",
+            "publisher": "O‘zbekiston Respublikasi Markaziy banki / LexUZ",
+            "title": "3759-son nizom: masofaviy moliyaviy xizmatlarda axborot xavfsizligi va frodning oldini olish bo‘yicha minimal talablar",
+            "url": "https://lex.uz/docs/8007760?ONDATE=16.11.2026+00",
+            "published": "2026-01-21; effective 2026-04-22; amendment 3759-1 effective 2026-11-16",
+            "source_type": "official_uzbekistan_regulation",
+            "accessed_at": "2026-12-12"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "official_regulation",
+          "verification": "source_checked",
+          "source_ids": [
+            "lexuz_cbu_reg_3759_current_2026_11_16"
+          ],
+          "source_urls": [
+            "https://lex.uz/docs/8007760?ONDATE=16.11.2026+00"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified",
+          "clauses": "36–38-bandlar"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      },
+      "layer_refs": [
+        "finzanjir_layer_03",
+        "finzanjir_layer_08",
+        "finzanjir_layer_11",
+        "finzanjir_layer_14"
+      ]
+    },
+    {
+      "id": "extref_uz_3759_fraud_reporting",
+      "concept_id": "finzanjir_ext_uz_fraud_reporting",
+      "canonical_concept_id": "finzanjir_ext_uz_fraud_reporting",
+      "domain": "finzanjir_architecture",
+      "subdomain": "uzbekistan_regulatory_guidance",
+      "title": "O‘zbekiston 3759: firibgarlik haqida xabar berish kanali",
+      "statement": "3759-son nizomning 27-bandi kredit va to‘lov tashkilotlarining mobil ilovasida “Firibgarlik haqida xabar berish” bo‘limi bo‘lishini nazarda tutadi. Unda foydalanuvchi shaxsi va aloqa ma’lumotlari, hodisaning qisqacha tavsifi, yo‘qotilgan summa va hodisa vaqti kabi maydonlar ko‘rsatilgan. FINZANJIR bunday murojaatlarni bank bilan kelishilgan, xavfsiz va minimal zarur ma’lumot yig‘ish oqimida qo‘llab-quvvatlashi mumkin. Shaxsiy ma’lumotlar faqat qonuniy asos, vakolat va maxfiylik nazorati bilan ishlanishi kerak.",
+      "language": "uz",
+      "aliases": [
+        "firibgarlik haqida xabar berish",
+        "fraud report form",
+        "bank ilovasida murojaat",
+        "yo‘qotilgan summa",
+        "hodisa vaqti",
+        "frod haqida ariza",
+        "aldaw haqqında xabar",
+        "frod haqqında xabar beriw",
+        "joǵaltılǵan summa",
+        "waqıtı",
+        "firibgarlıq haqqında xabar"
+      ],
+      "facet": "uzbekistan_regulatory_guidance",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [
+        "Maydonlar ro‘yxati bank/to‘lov tashkiloti mobil ilovasi talabidir; FINZANJIRda ularni aynan shu shaklda joriy etishdan oldin ma’lumotlarni minimallashtirish va huquqiy asos tekshiriladi."
+      ],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "LexUZdagi Markaziy bankning 3759-son nizomidan olingan amaldagi normativ ma’lumot. Talablar hujjatda ko‘rsatilgan kredit/to‘lov tashkilotlari va to‘lov tizimi operatorlari doirasiga taalluqli; FINZANJIRga tatbiq etilishi uning huquqiy roli va shartnomaviy tuzilmasi bo‘yicha alohida aniqlanadi.",
+        "sources": [
+          {
+            "source_id": "lexuz_cbu_reg_3759_current_2026_11_16",
+            "publisher": "O‘zbekiston Respublikasi Markaziy banki / LexUZ",
+            "title": "3759-son nizom: masofaviy moliyaviy xizmatlarda axborot xavfsizligi va frodning oldini olish bo‘yicha minimal talablar",
+            "url": "https://lex.uz/docs/8007760?ONDATE=16.11.2026+00",
+            "published": "2026-01-21; effective 2026-04-22; amendment 3759-1 effective 2026-11-16",
+            "source_type": "official_uzbekistan_regulation",
+            "accessed_at": "2026-12-12"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "official_regulation",
+          "verification": "source_checked",
+          "source_ids": [
+            "lexuz_cbu_reg_3759_current_2026_11_16"
+          ],
+          "source_urls": [
+            "https://lex.uz/docs/8007760?ONDATE=16.11.2026+00"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified",
+          "clauses": "27-band"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      },
+      "layer_refs": [
+        "finzanjir_layer_09",
+        "finzanjir_layer_10",
+        "finzanjir_layer_11"
+      ]
+    },
+    {
+      "id": "extref_uz_3759_evidence_retention",
+      "concept_id": "finzanjir_ext_uz_fraud_evidence_retention",
+      "canonical_concept_id": "finzanjir_ext_uz_fraud_evidence_retention",
+      "domain": "finzanjir_architecture",
+      "subdomain": "uzbekistan_regulatory_guidance",
+      "title": "O‘zbekiston 3759: antifrod dalillari va jurnalni saqlash",
+      "statement": "3759-son nizomning 39-bandiga ko‘ra shubhali yoki bloklangan operatsiyalar bo‘yicha sana-vaqt, foydalanuvchi identifikatori va qurilma ma’lumotlari, operatsiya turi va summasi, xavfni aniqlash sababi, ko‘rilgan choralar va yakuniy qaror elektron hujjatlashtiriladi; kredit tashkilotlarida bu ma’lumotlar kamida 3 yil saqlanadi. 52-band texnik jarayonlar, foydalanuvchi faoliyati, xavfsizlik holatlari, operatsiya jurnallari va tegishli dasturiy yozuvlarni ham kamida 3 yil xavfsiz saqlashni belgilaydi. FINZANJIRda provenance, vaqt tamg‘asi, sabab, ko‘rilgan chora va qaror yozuvlarini bir-biriga bog‘lash muhim; saqlash muddati tegishli tashkilot va ma’lumot toifasiga nisbatan huquqiy tekshiruv bilan belgilanadi.",
+      "language": "uz",
+      "aliases": [
+        "antifrod loglari",
+        "shubhali operatsiya dalillari",
+        "3 yil saqlash",
+        "audit trail",
+        "sana vaqt xavf sababi",
+        "bloklangan tranzaksiya jurnali",
+        "evidence retention",
+        "shubhalı operaciyalar jurnalı",
+        "3 jıl saqlaw",
+        "qáwip sebebi",
+        "dálil izbe-izligi",
+        "bloklanǵan operaciya"
+      ],
+      "facet": "uzbekistan_regulatory_guidance",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [
+        "Uch yillik muddatni barcha ma’lumot va barcha subyektlarga bir xil tatbiq etish mumkin emas; aniq band va tashkilot toifasi tekshiriladi."
+      ],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "LexUZdagi Markaziy bankning 3759-son nizomidan olingan amaldagi normativ ma’lumot. Talablar hujjatda ko‘rsatilgan kredit/to‘lov tashkilotlari va to‘lov tizimi operatorlari doirasiga taalluqli; FINZANJIRga tatbiq etilishi uning huquqiy roli va shartnomaviy tuzilmasi bo‘yicha alohida aniqlanadi.",
+        "sources": [
+          {
+            "source_id": "lexuz_cbu_reg_3759_current_2026_11_16",
+            "publisher": "O‘zbekiston Respublikasi Markaziy banki / LexUZ",
+            "title": "3759-son nizom: masofaviy moliyaviy xizmatlarda axborot xavfsizligi va frodning oldini olish bo‘yicha minimal talablar",
+            "url": "https://lex.uz/docs/8007760?ONDATE=16.11.2026+00",
+            "published": "2026-01-21; effective 2026-04-22; amendment 3759-1 effective 2026-11-16",
+            "source_type": "official_uzbekistan_regulation",
+            "accessed_at": "2026-12-12"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "official_regulation",
+          "verification": "source_checked",
+          "source_ids": [
+            "lexuz_cbu_reg_3759_current_2026_11_16"
+          ],
+          "source_urls": [
+            "https://lex.uz/docs/8007760?ONDATE=16.11.2026+00"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified",
+          "clauses": "39- va 52-bandlar"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      },
+      "layer_refs": [
+        "finzanjir_layer_01",
+        "finzanjir_layer_10",
+        "finzanjir_layer_11"
+      ]
+    },
+    {
+      "id": "extref_uz_3759_online_credit_fraud",
+      "concept_id": "finzanjir_ext_uz_online_credit_fraud",
+      "canonical_concept_id": "finzanjir_ext_uz_online_credit_fraud",
+      "domain": "finzanjir_architecture",
+      "subdomain": "uzbekistan_regulatory_guidance",
+      "title": "O‘zbekiston 3759: onlayn kredit frodi va jabrlanuvchi tartibi",
+      "statement": "3759-son nizomning 28–31-bandlari onlayn kredit yoki mikroqarz firibgarligi natijasida fuqaro nomiga qarz rasmiylashtirilgan holatni alohida tartibga soladi. Fuqaro ichki ishlar organlariga ariza beradi; tergovga qadar tekshiruv yoki tergovda frod holati aniqlanib, jabrlanuvchi maqomi tegishli qaror yoki sud ajrimi bilan tasdiqlansa, hujjat kredit tashkilotiga yuboriladi va tashkilot qarz hamda unga bog‘liq foiz/jarima undirishni to‘xtatadi. Avval undirilgan to‘lovlarni qaytarish sud qarori yoki ajrimi asosida amalga oshiriladi; nizomda kuchga kirgan qarordan keyin 15 kunlik muddat ko‘rsatilgan. Bu tartib onlayn kredit/mikroqarz frodiga tegishli, barcha karta firibgarligi holatlariga avtomatik tatbiq etilmaydi.",
+      "language": "uz",
+      "aliases": [
+        "nomimga onlayn kredit olingan",
+        "mikroqarz firibgarligi",
+        "men olmagan kredit",
+        "jabrlanuvchi maqomi",
+        "ichki ishlar organlariga ariza",
+        "kreditni undirishni to‘xtatish",
+        "15 kun qaytarish",
+        "men almagan kredit",
+        "atımnan mikroqarz",
+        "ishki isler organı",
+        "jabırlanıwshı statusı",
+        "15 kún ishinde qaytarıw"
+      ],
+      "facet": "uzbekistan_regulatory_guidance",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [
+        "Bu tartib faqat nizomda ko‘rsatilgan onlayn kredit/mikroqarz frodi holatlariga tegishli; har bir holat bo‘yicha rasmiy protsessual hujjat zarur."
+      ],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "LexUZdagi Markaziy bankning 3759-son nizomidan olingan amaldagi normativ ma’lumot. Talablar hujjatda ko‘rsatilgan kredit/to‘lov tashkilotlari va to‘lov tizimi operatorlari doirasiga taalluqli; FINZANJIRga tatbiq etilishi uning huquqiy roli va shartnomaviy tuzilmasi bo‘yicha alohida aniqlanadi.",
+        "sources": [
+          {
+            "source_id": "lexuz_cbu_reg_3759_current_2026_11_16",
+            "publisher": "O‘zbekiston Respublikasi Markaziy banki / LexUZ",
+            "title": "3759-son nizom: masofaviy moliyaviy xizmatlarda axborot xavfsizligi va frodning oldini olish bo‘yicha minimal talablar",
+            "url": "https://lex.uz/docs/8007760?ONDATE=16.11.2026+00",
+            "published": "2026-01-21; effective 2026-04-22; amendment 3759-1 effective 2026-11-16",
+            "source_type": "official_uzbekistan_regulation",
+            "accessed_at": "2026-12-12"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "official_regulation",
+          "verification": "source_checked",
+          "source_ids": [
+            "lexuz_cbu_reg_3759_current_2026_11_16"
+          ],
+          "source_urls": [
+            "https://lex.uz/docs/8007760?ONDATE=16.11.2026+00"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified",
+          "clauses": "28–31-bandlar"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      },
+      "layer_refs": [
+        "finzanjir_layer_04",
+        "finzanjir_layer_09",
+        "finzanjir_layer_11"
+      ]
+    },
+    {
+      "id": "extref_uz_3759_mobile_app_security",
+      "concept_id": "finzanjir_ext_uz_mobile_security",
+      "canonical_concept_id": "finzanjir_ext_uz_mobile_security",
+      "domain": "finzanjir_architecture",
+      "subdomain": "uzbekistan_regulatory_guidance",
+      "title": "O‘zbekiston 3759: mobil ilova va kriptografik himoya",
+      "statement": "3759-son nizom kredit va to‘lov tashkilotlari mobil ilovalarida qurilma xavfsizligini tekshirish, root/jailbreak holatlarini aniqlash, xavfli qurilmalarda ilova faoliyatini cheklash, ilova kodini ruxsatsiz o‘zgartirish va reverse engineeringdan himoya qilish, zararli kodga qarshi xavfsizlik modullarini integratsiya qilish hamda RASPdan foydalanishni nazarda tutadi. Nizomning 49–52-bandlari himoyalangan TLS, AES-256/GCM, kalitlarni boshqarish va aylantirish hamda tegishli texnik, foydalanuvchi va xavfsizlik jurnallarini saqlash talablarini belgilaydi. FINZANJIR bu talablarni arxitektura va bank integratsiyasi tekshiruv ro‘yxatiga aylantirishi mumkin; amaliy muvofiqlik mustaqil audit bilan tasdiqlanadi.",
+      "language": "uz",
+      "aliases": [
+        "root jailbreak",
+        "Play Integrity",
+        "SafetyNet",
+        "RASP",
+        "AES-256 GCM",
+        "TLS",
+        "kriptografik kalit rotatsiyasi",
+        "mobil ilova xavfsizligi",
+        "reverse engineering",
+        "AES-256",
+        "mobil qosımsha qáwipsizligi",
+        "kiberqáwipsizlik"
+      ],
+      "facet": "uzbekistan_regulatory_guidance",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [
+        "Talablar qamrovi hujjatda belgilangan kredit/to‘lov tashkilotlariga tegishli; FINZANJIRning muvofiqligi alohida tekshiriladi."
+      ],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "LexUZdagi Markaziy bankning 3759-son nizomidan olingan amaldagi normativ ma’lumot. Talablar hujjatda ko‘rsatilgan kredit/to‘lov tashkilotlari va to‘lov tizimi operatorlari doirasiga taalluqli; FINZANJIRga tatbiq etilishi uning huquqiy roli va shartnomaviy tuzilmasi bo‘yicha alohida aniqlanadi.",
+        "sources": [
+          {
+            "source_id": "lexuz_cbu_reg_3759_current_2026_11_16",
+            "publisher": "O‘zbekiston Respublikasi Markaziy banki / LexUZ",
+            "title": "3759-son nizom: masofaviy moliyaviy xizmatlarda axborot xavfsizligi va frodning oldini olish bo‘yicha minimal talablar",
+            "url": "https://lex.uz/docs/8007760?ONDATE=16.11.2026+00",
+            "published": "2026-01-21; effective 2026-04-22; amendment 3759-1 effective 2026-11-16",
+            "source_type": "official_uzbekistan_regulation",
+            "accessed_at": "2026-12-12"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "official_regulation",
+          "verification": "source_checked",
+          "source_ids": [
+            "lexuz_cbu_reg_3759_current_2026_11_16"
+          ],
+          "source_urls": [
+            "https://lex.uz/docs/8007760?ONDATE=16.11.2026+00"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified",
+          "clauses": "49–59-bandlar"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      },
+      "layer_refs": [
+        "finzanjir_layer_07",
+        "finzanjir_layer_10",
+        "finzanjir_layer_13",
+        "finzanjir_layer_14"
+      ]
+    },
+    {
+      "id": "extref_uz_1125_data_residency",
+      "concept_id": "finzanjir_ext_uz_personal_data_localization",
+      "canonical_concept_id": "finzanjir_ext_uz_personal_data_localization",
+      "domain": "finzanjir_architecture",
+      "subdomain": "uzbekistan_data_protection",
+      "title": "O‘zbekiston O‘RQ-1125: qaysi shaxsiy ma’lumotlar mamlakat ichida saqlanishi shart",
+      "statement": "2026-yildagi O‘RQ-1125-son qonun O‘RQ-547-son “Shaxsga doir ma’lumotlar to‘g‘risida”gi qonunning 27¹-moddasini yangilagan. Unda O‘zbekiston fuqarolarining quyidagi ma’lumotlari O‘zbekiston hududida saqlanishi shartligi ko‘rsatilgan: jismoniy shaxslarning biometrik ma’lumotlari, genetik ma’lumotlari va O‘zbekistonda faoliyat yuritayotgan telekommunikatsiya operatorlari xizmatlaridan foydalanuvchi jismoniy shaxslar haqidagi ma’lumotlar. Bu talab barcha shaxsga doir ma’lumotlar avtomatik ravishda faqat O‘zbekistonda saqlanishi kerak degani emas; qolgan toifalar uchun 27¹-moddaning alohida transchegaraviy shartlari tekshiriladi. FINZANJIR ma’lumotlar inventarida biometrik, genetik va telekom-abonent ma’lumotlarini alohida belgilashi, zarur bo‘lmasa ularni umuman yig‘masligi kerak.",
+      "language": "uz",
+      "aliases": [
+        "O‘RQ-1125",
+        "1125-son qonun",
+        "shaxsiy ma’lumotlarni lokalizatsiya qilish",
+        "biometrik ma’lumotlar qayerda saqlanadi",
+        "genetik ma’lumotlar",
+        "telekom abonent ma’lumotlari",
+        "O‘zbekistonda saqlash",
+        "personal data localization",
+        "хранение персональных данных в Узбекистане",
+        "биометрические данные"
+      ],
+      "facet": "uzbekistan_data_protection",
+      "layer_refs": [
+        "finzanjir_layer_06",
+        "finzanjir_layer_10",
+        "finzanjir_layer_14"
+      ],
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [
+        "Bu xulosa faqat 27¹-modda ikkinchi qismida sanalgan ma’lumotlar toifalariga tegishli; boshqa shaxsiy ma’lumotlar bo‘yicha alohida shartlar mavjud."
+      ],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "O‘RQ-1125 bilan O‘RQ-547ga kiritilgan 2026-yilgi o‘zgartirish matnidan olingan normativ ma’lumot. Muayyan ma’lumot turi, subyekt roli va amaldagi ikkilamchi qoidalar alohida tekshiriladi.",
+        "sources": [
+          {
+            "source_id": "lexuz_1125_personal_data_amendment_2026",
+            "publisher": "O‘zbekiston Respublikasi / LexUZ",
+            "title": "O‘RQ-1125: Shaxsga doir ma’lumotlarni saqlash va ularga ishlov berish shartlariga o‘zgartirish",
+            "url": "https://www.lex.uz/docs/-8099215?type=pdf#page=1",
+            "published": "2026-03-26; official publication 2026-03-27; effective on publication",
+            "source_type": "official_uzbekistan_law",
+            "accessed_at": "2026-12-12"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "official_law",
+          "verification": "source_checked",
+          "source_ids": [
+            "lexuz_1125_personal_data_amendment_2026"
+          ],
+          "source_urls": [
+            "https://www.lex.uz/docs/-8099215?type=pdf#page=1"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified",
+          "clauses": "O‘RQ-1125 bilan kiritilgan 27¹-moddaning ikkinchi qismi"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      }
+    },
+    {
+      "id": "extref_uz_1125_cross_border_registry",
+      "concept_id": "finzanjir_ext_uz_cross_border_data_transfer",
+      "canonical_concept_id": "finzanjir_ext_uz_cross_border_data_transfer",
+      "domain": "finzanjir_architecture",
+      "subdomain": "uzbekistan_data_protection",
+      "title": "O‘zbekiston O‘RQ-1125: xorijda saqlash va davlat reyestri shartlari",
+      "statement": "O‘RQ-1125 bilan yangilangan 27¹-moddaga ko‘ra, majburiy mahalliy saqlash ro‘yxatiga kirmaydigan shaxsga doir ma’lumotlar O‘zbekiston tashqarisida saqlanishi va ularga ishlov berilishi mumkin, agar qonunda ko‘rsatilgan shartlardan biri bajarilsa: tegishli xorijiy davlat bir xil himoya ta’minlaydigan davlat sifatida tan olingan bo‘lsa; operator vakolatli organ tasdiqlaydigan standart shartnomaviy shartlar yoki majburiy korporativ qoidalarga rioya qilsa; yoki operator vakolatli organ tasdiqlaydigan xalqaro standartlarga rioya qilsa. 20-modda bo‘yicha 27¹-moddaning ikkinchi qismiga kiradigan va O‘zbekistonda saqlanishi shart bo‘lgan ma’lumotlar bazalari davlat reyestrida ro‘yxatdan o‘tkazilishi lozim. FINZANJIR Render yoki boshqa xorijiy hostingdan foydalanishdan oldin ma’lumot toifalari, operator maqomi, transchegaraviy uzatish sharti va reyestr majburiyatini alohida tekshirishi kerak.",
+      "language": "uz",
+      "aliases": [
+        "xorijiy serverda shaxsiy ma’lumot",
+        "ma’lumotlarni chet elda saqlash",
+        "cross border data transfer",
+        "davlat reyestri shaxsiy ma’lumotlar",
+        "O‘RQ-1125 shartlari",
+        "standart shartnomaviy shartlar",
+        "bir xil himoya qiluvchi davlat",
+        "личные данные за рубежом",
+        "трансграничная передача персональных данных",
+        "davlat reyestriga kiritish"
+      ],
+      "facet": "uzbekistan_data_protection",
+      "layer_refs": [
+        "finzanjir_layer_01",
+        "finzanjir_layer_06",
+        "finzanjir_layer_10",
+        "finzanjir_layer_14"
+      ],
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [
+        "Bu yozuv barcha xorijiy hostingni mutlaq taqiqlamaydi. Ruxsat etilganlik ma’lumot toifasi, operator va 27¹-modda shartlariga bog‘liq; yuridik xulosa talab etiladi."
+      ],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "O‘RQ-1125 bilan O‘RQ-547ga kiritilgan 2026-yilgi o‘zgartirish matnidan olingan normativ ma’lumot. Muayyan ma’lumot turi, subyekt roli va amaldagi ikkilamchi qoidalar alohida tekshiriladi.",
+        "sources": [
+          {
+            "source_id": "lexuz_1125_personal_data_amendment_2026",
+            "publisher": "O‘zbekiston Respublikasi / LexUZ",
+            "title": "O‘RQ-1125: Shaxsga doir ma’lumotlarni saqlash va ularga ishlov berish shartlariga o‘zgartirish",
+            "url": "https://www.lex.uz/docs/-8099215?type=pdf#page=1",
+            "published": "2026-03-26; official publication 2026-03-27; effective on publication",
+            "source_type": "official_uzbekistan_law",
+            "accessed_at": "2026-12-12"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "official_law",
+          "verification": "source_checked",
+          "source_ids": [
+            "lexuz_1125_personal_data_amendment_2026"
+          ],
+          "source_urls": [
+            "https://www.lex.uz/docs/-8099215?type=pdf#page=1"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified",
+          "clauses": "20-moddaning birinchi qismi va 27¹-moddaning uchinchi–beshinchi qismlari"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      }
+    }
+  ]
+}

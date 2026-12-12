@@ -4,6 +4,8 @@ from dataclasses import dataclass
 import re
 from typing import Any, Iterable, Mapping
 
+from .relations import KnowledgeRelationIndex, build_knowledge_relation_index
+
 _TOKEN_RE = re.compile(r"[^\W_]+", re.UNICODE)
 
 
@@ -32,12 +34,29 @@ class KnowledgeIndex:
     records: tuple[NormalizedKnowledgeRecord, ...]
     _term_to_record_ids: dict[str, tuple[str, ...]]
     _concept_to_record_ids: dict[str, tuple[str, ...]]
+    relation_index: KnowledgeRelationIndex | None = None
 
     def record_ids_for_term(self, term: str) -> tuple[str, ...]:
         return self._term_to_record_ids.get(_normalize_text(term), ())
 
     def record_ids_for_concept(self, concept_id: str) -> tuple[str, ...]:
         return self._concept_to_record_ids.get(str(concept_id), ())
+
+    def related_record_ids_for_concept(
+        self,
+        concept_id: str,
+        *,
+        relation: str | None = None,
+    ) -> tuple[str, ...]:
+        """Return records linked by one explicit, directed graph relation."""
+        if self.relation_index is None:
+            return ()
+        record_ids: list[str] = []
+        for related_concept in self.relation_index.related_concept_ids(
+            concept_id, relation=relation
+        ):
+            record_ids.extend(self.record_ids_for_concept(related_concept))
+        return tuple(dict.fromkeys(record_ids))
 
     def get_record(self, record_id: str) -> NormalizedKnowledgeRecord | None:
         for record in self.records:
@@ -98,7 +117,11 @@ def normalize_record(record: Mapping[str, Any]) -> NormalizedKnowledgeRecord:
     )
 
 
-def build_knowledge_index(records: Iterable[Mapping[str, Any]]) -> KnowledgeIndex:
+def build_knowledge_index(
+    records: Iterable[Mapping[str, Any]],
+    *,
+    relation_index: KnowledgeRelationIndex | None = None,
+) -> KnowledgeIndex:
     """Build deterministic lexical and canonical-concept indexes in source order."""
     normalized = tuple(normalize_record(record) for record in records)
     term_ids: dict[str, list[str]] = {}
@@ -114,6 +137,7 @@ def build_knowledge_index(records: Iterable[Mapping[str, Any]]) -> KnowledgeInde
         records=normalized,
         _term_to_record_ids={key: tuple(value) for key, value in term_ids.items()},
         _concept_to_record_ids={key: tuple(value) for key, value in concept_ids.items()},
+        relation_index=relation_index,
     )
 
 
@@ -122,4 +146,6 @@ def build_index_from_document(document: Mapping[str, Any]) -> KnowledgeIndex:
     records = document.get("records")
     if not isinstance(records, list):
         raise ValueError("Canonical knowledge records must be a list")
-    return build_knowledge_index(records)
+    graph = document.get("knowledge_graph")
+    relation_index = build_knowledge_relation_index(graph) if graph is not None else None
+    return build_knowledge_index(records, relation_index=relation_index)
