@@ -67,6 +67,15 @@
       "published": "2026-01-21; effective 2026-04-22; amendment 3759-1 effective 2026-11-16",
       "source_type": "official_uzbekistan_regulation",
       "accessed_at": "2026-12-12"
+    },
+    {
+      "source_id": "lexuz_1125_personal_data_amendment_2026",
+      "publisher": "O‘zbekiston Respublikasi / LexUZ",
+      "title": "O‘RQ-1125: Shaxsga doir ma’lumotlarni saqlash va ularga ishlov berish shartlariga o‘zgartirish",
+      "url": "https://www.lex.uz/docs/-8099215?type=pdf#page=1",
+      "published": "2026-03-26; official publication 2026-03-27; effective on publication",
+      "source_type": "official_uzbekistan_law",
+      "accessed_at": "2026-12-12"
     }
   ],
   "records": [
@@ -1595,6 +1604,149 @@
         "finzanjir_layer_13",
         "finzanjir_layer_14"
       ]
+    },
+    {
+      "id": "extref_uz_1125_data_residency",
+      "concept_id": "finzanjir_ext_uz_personal_data_localization",
+      "canonical_concept_id": "finzanjir_ext_uz_personal_data_localization",
+      "domain": "finzanjir_architecture",
+      "subdomain": "uzbekistan_data_protection",
+      "title": "O‘zbekiston O‘RQ-1125: qaysi shaxsiy ma’lumotlar mamlakat ichida saqlanishi shart",
+      "statement": "2026-yildagi O‘RQ-1125-son qonun O‘RQ-547-son “Shaxsga doir ma’lumotlar to‘g‘risida”gi qonunning 27¹-moddasini yangilagan. Unda O‘zbekiston fuqarolarining quyidagi ma’lumotlari O‘zbekiston hududida saqlanishi shartligi ko‘rsatilgan: jismoniy shaxslarning biometrik ma’lumotlari, genetik ma’lumotlari va O‘zbekistonda faoliyat yuritayotgan telekommunikatsiya operatorlari xizmatlaridan foydalanuvchi jismoniy shaxslar haqidagi ma’lumotlar. Bu talab barcha shaxsga doir ma’lumotlar avtomatik ravishda faqat O‘zbekistonda saqlanishi kerak degani emas; qolgan toifalar uchun 27¹-moddaning alohida transchegaraviy shartlari tekshiriladi. FINZANJIR ma’lumotlar inventarida biometrik, genetik va telekom-abonent ma’lumotlarini alohida belgilashi, zarur bo‘lmasa ularni umuman yig‘masligi kerak.",
+      "language": "uz",
+      "aliases": [
+        "O‘RQ-1125",
+        "1125-son qonun",
+        "shaxsiy ma’lumotlarni lokalizatsiya qilish",
+        "biometrik ma’lumotlar qayerda saqlanadi",
+        "genetik ma’lumotlar",
+        "telekom abonent ma’lumotlari",
+        "O‘zbekistonda saqlash",
+        "personal data localization",
+        "хранение персональных данных в Узбекистане",
+        "биометрические данные"
+      ],
+      "facet": "uzbekistan_data_protection",
+      "layer_refs": [
+        "finzanjir_layer_06",
+        "finzanjir_layer_10",
+        "finzanjir_layer_14"
+      ],
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [
+        "Bu xulosa faqat 27¹-modda ikkinchi qismida sanalgan ma’lumotlar toifalariga tegishli; boshqa shaxsiy ma’lumotlar bo‘yicha alohida shartlar mavjud."
+      ],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "O‘RQ-1125 bilan O‘RQ-547ga kiritilgan 2026-yilgi o‘zgartirish matnidan olingan normativ ma’lumot. Muayyan ma’lumot turi, subyekt roli va amaldagi ikkilamchi qoidalar alohida tekshiriladi.",
+        "sources": [
+          {
+            "source_id": "lexuz_1125_personal_data_amendment_2026",
+            "publisher": "O‘zbekiston Respublikasi / LexUZ",
+            "title": "O‘RQ-1125: Shaxsga doir ma’lumotlarni saqlash va ularga ishlov berish shartlariga o‘zgartirish",
+            "url": "https://www.lex.uz/docs/-8099215?type=pdf#page=1",
+            "published": "2026-03-26; official publication 2026-03-27; effective on publication",
+            "source_type": "official_uzbekistan_law",
+            "accessed_at": "2026-12-12"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "official_law",
+          "verification": "source_checked",
+          "source_ids": [
+            "lexuz_1125_personal_data_amendment_2026"
+          ],
+          "source_urls": [
+            "https://www.lex.uz/docs/-8099215?type=pdf#page=1"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified",
+          "clauses": "O‘RQ-1125 bilan kiritilgan 27¹-moddaning ikkinchi qismi"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      }
+    },
+    {
+      "id": "extref_uz_1125_cross_border_registry",
+      "concept_id": "finzanjir_ext_uz_cross_border_data_transfer",
+      "canonical_concept_id": "finzanjir_ext_uz_cross_border_data_transfer",
+      "domain": "finzanjir_architecture",
+      "subdomain": "uzbekistan_data_protection",
+      "title": "O‘zbekiston O‘RQ-1125: xorijda saqlash va davlat reyestri shartlari",
+      "statement": "O‘RQ-1125 bilan yangilangan 27¹-moddaga ko‘ra, majburiy mahalliy saqlash ro‘yxatiga kirmaydigan shaxsga doir ma’lumotlar O‘zbekiston tashqarisida saqlanishi va ularga ishlov berilishi mumkin, agar qonunda ko‘rsatilgan shartlardan biri bajarilsa: tegishli xorijiy davlat bir xil himoya ta’minlaydigan davlat sifatida tan olingan bo‘lsa; operator vakolatli organ tasdiqlaydigan standart shartnomaviy shartlar yoki majburiy korporativ qoidalarga rioya qilsa; yoki operator vakolatli organ tasdiqlaydigan xalqaro standartlarga rioya qilsa. 20-modda bo‘yicha 27¹-moddaning ikkinchi qismiga kiradigan va O‘zbekistonda saqlanishi shart bo‘lgan ma’lumotlar bazalari davlat reyestrida ro‘yxatdan o‘tkazilishi lozim. FINZANJIR Render yoki boshqa xorijiy hostingdan foydalanishdan oldin ma’lumot toifalari, operator maqomi, transchegaraviy uzatish sharti va reyestr majburiyatini alohida tekshirishi kerak.",
+      "language": "uz",
+      "aliases": [
+        "xorijiy serverda shaxsiy ma’lumot",
+        "ma’lumotlarni chet elda saqlash",
+        "cross border data transfer",
+        "davlat reyestri shaxsiy ma’lumotlar",
+        "O‘RQ-1125 shartlari",
+        "standart shartnomaviy shartlar",
+        "bir xil himoya qiluvchi davlat",
+        "личные данные за рубежом",
+        "трансграничная передача персональных данных",
+        "davlat reyestriga kiritish"
+      ],
+      "facet": "uzbekistan_data_protection",
+      "layer_refs": [
+        "finzanjir_layer_01",
+        "finzanjir_layer_06",
+        "finzanjir_layer_10",
+        "finzanjir_layer_14"
+      ],
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [
+        "Bu yozuv barcha xorijiy hostingni mutlaq taqiqlamaydi. Ruxsat etilganlik ma’lumot toifasi, operator va 27¹-modda shartlariga bog‘liq; yuridik xulosa talab etiladi."
+      ],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "O‘RQ-1125 bilan O‘RQ-547ga kiritilgan 2026-yilgi o‘zgartirish matnidan olingan normativ ma’lumot. Muayyan ma’lumot turi, subyekt roli va amaldagi ikkilamchi qoidalar alohida tekshiriladi.",
+        "sources": [
+          {
+            "source_id": "lexuz_1125_personal_data_amendment_2026",
+            "publisher": "O‘zbekiston Respublikasi / LexUZ",
+            "title": "O‘RQ-1125: Shaxsga doir ma’lumotlarni saqlash va ularga ishlov berish shartlariga o‘zgartirish",
+            "url": "https://www.lex.uz/docs/-8099215?type=pdf#page=1",
+            "published": "2026-03-26; official publication 2026-03-27; effective on publication",
+            "source_type": "official_uzbekistan_law",
+            "accessed_at": "2026-12-12"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "official_law",
+          "verification": "source_checked",
+          "source_ids": [
+            "lexuz_1125_personal_data_amendment_2026"
+          ],
+          "source_urls": [
+            "https://www.lex.uz/docs/-8099215?type=pdf#page=1"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified",
+          "clauses": "20-moddaning birinchi qismi va 27¹-moddaning uchinchi–beshinchi qismlari"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      }
     }
   ]
 }
