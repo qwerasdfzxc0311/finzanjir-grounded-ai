@@ -111,3 +111,62 @@ def build_knowledge_relation_index(graph: Any) -> KnowledgeRelationIndex:
         _node_ids_by_concept={key: tuple(value) for key, value in node_ids_by_concept.items()},
         _outgoing_by_node={key: tuple(value) for key, value in outgoing.items()},
     )
+
+
+def extend_knowledge_graph_with_external_references(
+    graph: Any,
+    records: list[Mapping[str, Any]],
+) -> dict[str, list[dict[str, Any]]]:
+    """Create an in-memory overlay linking sourced references to canonical layers.
+
+    The canonical graph object is copied and never mutated. External-reference
+    nodes are added only to the runtime graph and connect to existing layer
+    concepts through explicit 'external_reference_for_layer' edges.
+    """
+    if not isinstance(graph, Mapping):
+        raise KnowledgeGraphError("knowledge_graph must be an object")
+    raw_nodes, raw_edges = graph.get("nodes"), graph.get("edges")
+    if not isinstance(raw_nodes, list) or not isinstance(raw_edges, list):
+        raise KnowledgeGraphError("knowledge_graph nodes and edges must be lists")
+
+    nodes = [dict(node) for node in raw_nodes]
+    edges = [dict(edge) for edge in raw_edges]
+    layer_node_by_concept = {
+        str(node.get("concept_id")): str(node.get("id"))
+        for node in nodes
+        if isinstance(node, Mapping) and str(node.get("concept_id", "")).startswith("finzanjir_layer_")
+    }
+    node_ids = {str(node.get("id")) for node in nodes}
+    for record in records:
+        if not isinstance(record, Mapping):
+            raise KnowledgeGraphError("external reference must be an object")
+        record_id = str(record.get("id") or "").strip()
+        concept_id = str(record.get("concept_id") or "").strip()
+        label = str(record.get("title") or "").strip()
+        layer_refs = record.get("layer_refs")
+        if not record_id.startswith("extref_") or not concept_id or not label:
+            raise KnowledgeGraphError("external reference requires extref ID, concept_id and title")
+        if not isinstance(layer_refs, list) or not layer_refs:
+            raise KnowledgeGraphError(f"external reference {record_id} requires layer_refs")
+        external_node_id = f"external_{record_id}"
+        if external_node_id in node_ids:
+            raise KnowledgeGraphError(f"duplicate external graph node: {external_node_id}")
+        nodes.append({"id": external_node_id, "concept_id": concept_id, "label": label})
+        node_ids.add(external_node_id)
+        seen_layers: set[str] = set()
+        for layer_concept in layer_refs:
+            layer_concept = str(layer_concept)
+            if layer_concept in seen_layers:
+                continue
+            seen_layers.add(layer_concept)
+            layer_node_id = layer_node_by_concept.get(layer_concept)
+            if layer_node_id is None:
+                raise KnowledgeGraphError(
+                    f"external reference {record_id} points to unknown FINZANJIR layer: {layer_concept}"
+                )
+            edges.append({
+                "from": layer_node_id,
+                "related_id": external_node_id,
+                "relation": "external_reference_for_layer",
+            })
+    return {"nodes": nodes, "edges": edges}
