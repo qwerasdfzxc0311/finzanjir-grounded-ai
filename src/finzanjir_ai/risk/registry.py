@@ -71,7 +71,7 @@ CORROBORATION_POLICIES = {
     "SIG-036": {
         "allowed_signal_ids": frozenset({"SIG-002"}),
         "same_correlation_ref": True,
-        "event_order": "after_or_same",
+        "event_order": "after",
         "max_gap_seconds": 300,
         "status": "source_derived_synthetic_test_policy",
     },
