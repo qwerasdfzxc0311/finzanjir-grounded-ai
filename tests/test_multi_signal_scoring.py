@@ -114,7 +114,12 @@ def test_every_registered_signal_has_a_synthetic_evidence_test_path(signal_id):
         assert result["contributions"][0]["score_suppressed_reason"] == "context_only"
     elif definition.requires_corroboration:
         assert result["score"] == 0
-        assert result["contributions"][0]["score_suppressed_reason"] == "requires_corroboration"
+        expected_reason = (
+            "corroboration_context_missing"
+            if signal_id == "SIG-036"
+            else "corroboration_policy_pending"
+        )
+        assert result["contributions"][0]["score_suppressed_reason"] == expected_reason
     else:
         assert result["score"] == definition.weight
 
