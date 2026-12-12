@@ -72,6 +72,8 @@ def detect_query_language(query: str) -> str:
         "bank kartasini", "bank kartani", "kartasini o'zi", "kartani o'zi",
         "o'zi bloklay", "o'zi bloklay oladimi", "bloklay oladimi",
         "bloklash mumkinmi", "bloklaydimi", "qila oladimi",
+        "risk engine", "chiqarsa", "bu mijoz", "firibgar deganimi",
+        "aybdorligini isbot", "mijoz firibgar",
     )
     if (
         re.search(r"[ўҳ]", value)
