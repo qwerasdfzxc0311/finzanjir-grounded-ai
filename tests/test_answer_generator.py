@@ -552,3 +552,30 @@ def test_uzbek_signal_question_uses_local_grounded_fallback_without_provider():
     assert "Ilg'or signal deb bir nechta mustaqil signallar" in result.answer
     assert result.provider_status == "not_configured"
 
+
+
+
+def test_risk_engine_score_does_not_label_customer_a_fraudster_without_hosted_model():
+    context = GroundedContext(items=(GroundedContextItem(
+        record_id="project_0002",
+        concept_id="risk-is-not-guilt",
+        statement=(
+            "Risk score is a risk indicator, not proof of guilt. "
+            "A suspicious signal requires authorized human review and transaction context."
+        ),
+        score=0.96,
+        provenance=({"source": "project-risk-principle"},),
+        evidence={"status": "supported", "verification": "verified"},
+    ),))
+
+    result = GroundedAnswerGenerator(FailedProvider()).generate(
+        "Risk Engine 87 ball chiqarsa, bu mijoz firibgar deganimi?",
+        context,
+    )
+
+    assert result.abstained is False
+    assert result.generation_mode == "signal_not_proof_localized"
+    assert result.citations == ("project_0002",)
+    assert "87 ball" not in result.answer or "87" in result.answer
+    assert "aybdorligini isbotlamaydi" in result.answer
+    assert "avtomatik bloklash" in result.answer
