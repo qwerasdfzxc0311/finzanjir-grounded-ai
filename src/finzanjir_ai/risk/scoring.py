@@ -6,7 +6,7 @@ from datetime import datetime
 from collections import defaultdict
 from typing import Any
 
-from .registry import FAMILY_CAPS, REGISTRY_VERSION, SIGNAL_REGISTRY
+from .registry import CORROBORATION_POLICIES, FAMILY_CAPS, REGISTRY_VERSION, SIGNAL_REGISTRY
 
 
 def _unit_interval(value: Any, field: str) -> float:
@@ -86,6 +86,12 @@ def evaluate_signal_set(
             or len(corroborating_ids) != len(set(corroborating_ids))
         ):
             raise ValueError("corroborating_signal_ids must contain unique registered signal IDs")
+        correlation_ref = event.get("correlation_ref")
+        if correlation_ref is not None and (
+            not isinstance(correlation_ref, str)
+            or not re.fullmatch(r"[A-Za-z0-9._:-]{1,256}", correlation_ref.strip())
+        ):
+            raise ValueError(f"signal_events[{index}].correlation_ref must be a bounded opaque identifier")
         rule_version = event.get("rule_version", "unspecified")
         detector_version = event.get("detector_version", "unspecified")
         if not isinstance(rule_version, str) or not rule_version.strip():
@@ -99,8 +105,12 @@ def evaluate_signal_set(
             "event_key": event_key,
             "source": event["source"].strip(),
             "observed_at": event["observed_at"].strip(),
+            "observed_at_dt": observed_at,
+            "correlation_ref": correlation_ref.strip() if isinstance(correlation_ref, str) else None,
             "evidence_quality": _unit_interval(event.get("evidence_quality"), "evidence_quality"),
             "recency_factor": _unit_interval(event.get("recency_factor"), "recency_factor"),
+            # Caller-supplied corroborating IDs are retained for traceability only;
+            # they are never authoritative for score eligibility.
             "corroborating_signal_ids": set(corroborating_ids),
             "rule_version": rule_version.strip(),
             "detector_version": detector_version.strip(),
@@ -122,17 +132,30 @@ def evaluate_signal_set(
         options: list[tuple[float, str, dict[str, Any], str | None]] = []
         for item in evidence_groups[event_key]:
             definition = item["definition"]
-            corroborated = any(
-                signal_id in other_signal_ids
-                for other_event_key, other_signal_ids in signal_ids_by_event.items()
-                if other_event_key != event_key
-                for signal_id in item["corroborating_signal_ids"]
-            )
             suppressed_reason = None
             if not definition.score_eligible:
                 suppressed_reason = "context_only"
-            elif definition.requires_corroboration and not corroborated:
-                suppressed_reason = "requires_corroboration"
+            elif definition.requires_corroboration:
+                policy = CORROBORATION_POLICIES.get(item["signal_id"])
+                if policy is None:
+                    suppressed_reason = "corroboration_policy_pending"
+                elif not item["correlation_ref"]:
+                    suppressed_reason = "corroboration_context_missing"
+                else:
+                    corroborated = False
+                    for other in normalized:
+                        if other["event_key"] == item["event_key"]:
+                            continue
+                        if other["signal_id"] not in policy["allowed_signal_ids"]:
+                            continue
+                        if policy["same_correlation_ref"] and other["correlation_ref"] != item["correlation_ref"]:
+                            continue
+                        gap = (other["observed_at_dt"] - item["observed_at_dt"]).total_seconds()
+                        if policy["event_order"] == "after_or_same" and 0 <= gap <= policy["max_gap_seconds"]:
+                            corroborated = True
+                            break
+                    if not corroborated:
+                        suppressed_reason = "source_grounded_corroboration_not_satisfied"
             eligible = suppressed_reason is None
             raw = definition.weight * item["evidence_quality"] * item["recency_factor"] if eligible else 0.0
             options.append((raw, definition.signal_id, item, suppressed_reason))
@@ -166,6 +189,7 @@ def evaluate_signal_set(
             "family": definition.family,
             "evidence_id": chosen["evidence_id"],
             "event_key": event_key,
+            "correlation_ref": chosen["correlation_ref"],
             "source": chosen["source"],
             "observed_at": chosen["observed_at"],
             "rule_version": chosen["rule_version"],
