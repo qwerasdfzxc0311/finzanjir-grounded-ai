@@ -53,7 +53,7 @@
       ],
       "same_correlation_ref_required": true,
       "distinct_event_key_required": true,
-      "event_order": "SIG-002 event must be at or after SIG-036 event",
+      "event_order": "after",
       "max_gap_seconds": 300,
       "note": "Derived from SMALL-001 mapping and the small-signal example's five-minute follow-up context. Synthetic test policy only; not calibrated or production-approved."
     },
