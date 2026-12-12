@@ -4,6 +4,7 @@ from datetime import datetime
 from functools import lru_cache
 import json
 import math
+import re
 from pathlib import Path
 from typing import Any
 
@@ -149,6 +150,7 @@ class SyntheticSignalDetector:
         features: dict[str, Any],
         evidence_quality: float = 1.0,
         recency_factor: float = 1.0,
+        evidence_refs: dict[str, dict[str, str]] | None = None,
     ) -> dict[str, Any]:
         if not isinstance(scenario_id, str) or not scenario_id.strip() or len(scenario_id) > 128:
             raise ValueError("scenario_id must be a non-empty string of at most 128 characters")
@@ -241,23 +243,66 @@ class SyntheticSignalDetector:
                 "legal_gate": rule["legal_gate"],
             })
 
-        corroborating_ids = [value for value in detected_ids]
+        if evidence_refs is None:
+            evidence_refs = {}
+        if not isinstance(evidence_refs, dict):
+            raise ValueError("evidence_refs must be an object keyed by detected signal ID")
+        if set(evidence_refs) - set(detected_ids):
+            raise ValueError("evidence_refs may only reference detected signal IDs")
+
+        normalized_refs: dict[str, dict[str, str | None]] = {}
+        evidence_event_keys: dict[str, str] = {}
+        for signal_id, reference in evidence_refs.items():
+            if signal_id not in SIGNAL_REGISTRY or not isinstance(reference, dict):
+                raise ValueError("evidence_refs must contain registered signal IDs and object values")
+            if set(reference) - {"event_key", "evidence_id", "correlation_ref"}:
+                raise ValueError(f"evidence_refs[{signal_id}] contains unsupported fields")
+            for field in ("event_key", "evidence_id"):
+                value = reference.get(field)
+                if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9._:-]{1,256}", value.strip()):
+                    raise ValueError(f"evidence_refs[{signal_id}].{field} must be a bounded opaque identifier")
+            correlation_ref = reference.get("correlation_ref")
+            if correlation_ref is not None and (
+                not isinstance(correlation_ref, str)
+                or not re.fullmatch(r"[A-Za-z0-9._:-]{1,256}", correlation_ref.strip())
+            ):
+                raise ValueError(f"evidence_refs[{signal_id}].correlation_ref must be a bounded opaque identifier")
+            evidence_id = reference["evidence_id"].strip()
+            event_key = reference["event_key"].strip()
+            previous_key = evidence_event_keys.get(evidence_id)
+            if previous_key is not None and previous_key != event_key:
+                raise ValueError("the same evidence_id cannot refer to multiple event_key values")
+            evidence_event_keys[evidence_id] = event_key
+            normalized_refs[signal_id] = {
+                "event_key": event_key,
+                "evidence_id": evidence_id,
+                "correlation_ref": correlation_ref.strip() if isinstance(correlation_ref, str) else None,
+            }
+
         observations = []
+        missing_evidence_identity_signal_ids = []
         for outcome in outcomes:
             if outcome["status"] != "DETECTED":
                 continue
             signal_id = outcome["signal_id"]
+            reference = normalized_refs.get(signal_id)
+            if reference is None:
+                outcome["evidence_identity_status"] = "MISSING"
+                missing_evidence_identity_signal_ids.append(signal_id)
+                continue
+            outcome["evidence_identity_status"] = "SUPPLIED"
             rule = self._rules[signal_id]
             observations.append({
                 "signal_id": signal_id,
                 "condition_met": True,
-                "evidence_id": f"{scenario_id.strip()}:{signal_id}",
-                "event_key": f"{scenario_id.strip()}:{signal_id}",
+                "evidence_id": reference["evidence_id"],
+                "event_key": reference["event_key"],
+                "correlation_ref": reference["correlation_ref"],
                 "source": "synthetic-feature-detector",
                 "observed_at": timestamp.isoformat().replace("+00:00", "Z"),
                 "evidence_quality": float(evidence_quality),
                 "recency_factor": float(recency_factor),
-                "corroborating_signal_ids": [value for value in corroborating_ids if value != signal_id],
+                "corroborating_signal_ids": [],
                 "rule_version": rule["rule_version"],
                 "detector_version": rule["detector_version"],
                 "scope": "bank_internal",
@@ -273,6 +318,7 @@ class SyntheticSignalDetector:
             "detected_signal_ids": detected_ids,
             "detections": outcomes,
             "signal_observations": observations,
+            "missing_evidence_identity_signal_ids": missing_evidence_identity_signal_ids,
             "limitations": [
                 "Candidate engineering rules are evaluated against supplied synthetic feature values only.",
                 "The feature engine does not connect to or inspect bank source systems.",
