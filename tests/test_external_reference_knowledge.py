@@ -44,7 +44,7 @@ def test_pci_sensitive_authentication_data_guidance_is_searchable():
 
 def test_fatf_money_mule_typology_is_searchable_without_guilt_claim():
     record = _assert_retrieved("money mule aldov orqali bilmasdan jalb qilingan shaxs aybdor emas", "extref_fatf_mule_caution")
-    assert "aybdor deb" in record.statement
+    assert "bilmasdan" in record.statement and "aldangan vositachi" in record.statement
 
 
 def test_owasp_object_level_api_authorization_is_searchable():
@@ -117,4 +117,46 @@ def test_russian_aliases_retrieve_unauthorized_transaction_guidance():
     _assert_retrieved(
         "несанкционированная операция чужое списание",
         "extref_cbu_unauthorized_txn",
+    )
+
+
+def test_uzbek_regulation_3759_scope_is_retrievable():
+    _assert_retrieved(
+        "3759 nizom qaysi tashkilotlarga masofaviy moliyaviy xizmatlar uchun qo‘llanadi",
+        "extref_uz_3759_scope",
+    )
+
+
+def test_uzbek_regulation_3759_otp_and_biometric_controls_are_retrievable():
+    _assert_retrieved(
+        "OTP 59 soniya uch marta xato 15 daqiqa biometrik liveness",
+        "extref_uz_3759_otp_biometric",
+    )
+
+
+def test_uzbek_regulation_3759_device_and_session_controls_are_retrievable():
+    _assert_retrieved(
+        "yangi qurilma faol sessiyalar 3 daqiqa parol tiklash biometrik",
+        "extref_uz_3759_device_sessions",
+    )
+
+
+def test_uzbek_regulation_3759_transaction_antifraud_is_retrievable():
+    _assert_retrieved(
+        "tranzaksion antifrod to‘lovdan oldin yuboruvchi qabul qiluvchi sessiya VPN TOR",
+        "extref_uz_3759_transaction_antifraud",
+    )
+
+
+def test_uzbek_regulation_3759_evidence_retention_is_retrievable():
+    _assert_retrieved(
+        "shubhali bloklangan operatsiya log sana vaqt xavf sababi 3 yil saqlash",
+        "extref_uz_3759_evidence_retention",
+    )
+
+
+def test_uzbek_regulation_3759_online_credit_fraud_process_is_retrievable():
+    _assert_retrieved(
+        "nomimga onlayn kredit mikroqarz firibgarlik jabrlanuvchi ichki ishlar",
+        "extref_uz_3759_online_credit_fraud",
     )
