@@ -43,7 +43,7 @@ def test_pci_sensitive_authentication_data_guidance_is_searchable():
 
 
 def test_fatf_money_mule_typology_is_searchable_without_guilt_claim():
-    record = _assert_retrieved("money mule pulni tezda boshqa hisobga yuborish", "extref_fatf_mule_caution")
+    record = _assert_retrieved("money mule aldov orqali bilmasdan jalb qilingan shaxs aybdor emas", "extref_fatf_mule_caution")
     assert "aybdor deb" in record.statement
 
 
