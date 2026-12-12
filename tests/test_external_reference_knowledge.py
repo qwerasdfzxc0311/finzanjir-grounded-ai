@@ -4,6 +4,7 @@ import pytest
 
 from finzanjir_ai.knowledge.index import build_knowledge_index
 from finzanjir_ai.knowledge.loader import load_external_reference_records
+from finzanjir_ai.knowledge.relations import extend_knowledge_graph_with_external_references
 from finzanjir_ai.orchestration.engine import _is_project_knowledge_record
 from finzanjir_ai.retrieval.grounding import GroundedContextAssembler
 from finzanjir_ai.retrieval.hybrid import HybridRetriever
@@ -67,6 +68,7 @@ def test_external_reference_loader_rejects_unverified_records(tmp_path):
             "title": "Test",
             "statement": "Test evidence statement.",
             "aliases": [],
+            "layer_refs": ["finzanjir_layer_01"],
             "evidence": {
                 "status": "supported",
                 "verification": "unverified",
@@ -88,7 +90,14 @@ def test_runtime_index_loads_external_references_and_graph(monkeypatch):
     import finzanjir_ai.prototype.flow as flow
 
     graph = {
-        "nodes": [{"id": "layer_01", "concept_id": "layer_concept", "label": "Dalil"}],
+        "nodes": [
+            {
+                "id": f"layer_{number:02d}",
+                "concept_id": f"finzanjir_layer_{number:02d}",
+                "label": f"Layer {number}",
+            }
+            for number in range(1, 17)
+        ],
         "edges": [],
     }
     monkeypatch.setattr(
@@ -103,7 +112,12 @@ def test_runtime_index_loads_external_references_and_graph(monkeypatch):
 
     assert index.get_record("extref_cbu_fake_profiles") is not None
     assert index.relation_index is not None
-    assert index.relation_index.related_concept_ids("layer_concept") == ()
+    assert "extref_cbu_fake_profiles" in index.related_record_ids_for_concept(
+        "finzanjir_layer_11", relation="external_reference_for_layer"
+    )
+    assert "extref_uz_3759_transaction_antifraud" in index.related_record_ids_for_concept(
+        "finzanjir_layer_08", relation="external_reference_for_layer"
+    )
 
 
 def test_karakalpak_aliases_retrieve_official_safety_guidance():
@@ -167,3 +181,42 @@ def test_karakalpak_regulation_question_retrieves_uzbek_3759_reference():
         "3759 nizomı masofalı finanslıq xızmetler qaysı shólkemlerge tiyisli",
         "extref_uz_3759_scope",
     )
+
+
+def test_external_graph_overlay_links_sourced_nodes_to_existing_layers_without_mutating_source():
+    graph = {
+        "nodes": [{"id": "layer_11", "concept_id": "finzanjir_layer_11", "label": "Incident response"}],
+        "edges": [],
+    }
+    records = [{
+        "id": "extref_example",
+        "concept_id": "external_concept",
+        "title": "External source record",
+        "layer_refs": ["finzanjir_layer_11"],
+    }]
+
+    overlay = extend_knowledge_graph_with_external_references(graph, records)
+
+    assert len(graph["nodes"]) == 1
+    assert len(graph["edges"]) == 0
+    assert overlay["edges"] == [{
+        "from": "layer_11",
+        "related_id": "external_extref_example",
+        "relation": "external_reference_for_layer",
+    }]
+
+
+def test_external_graph_overlay_rejects_unknown_architecture_layers():
+    graph = {
+        "nodes": [{"id": "layer_11", "concept_id": "finzanjir_layer_11", "label": "Incident response"}],
+        "edges": [],
+    }
+    records = [{
+        "id": "extref_example",
+        "concept_id": "external_concept",
+        "title": "External source record",
+        "layer_refs": ["finzanjir_layer_99"],
+    }]
+
+    with pytest.raises(ValueError, match="unknown FINZANJIR layer"):
+        extend_knowledge_graph_with_external_references(graph, records)
