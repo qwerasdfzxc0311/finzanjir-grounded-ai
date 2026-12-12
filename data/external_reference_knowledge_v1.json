@@ -58,6 +58,15 @@
       "url": "https://www.fatf-gafi.org/en/publications/Methodsandtrends/combating-illicit-financial-flows-linked-to-scam-compounds.html",
       "published": "2026",
       "source_type": "international_typology_report"
+    },
+    {
+      "source_id": "lexuz_cbu_reg_3759_current_2026_11_16",
+      "publisher": "O‘zbekiston Respublikasi Markaziy banki / LexUZ",
+      "title": "3759-son nizom: masofaviy moliyaviy xizmatlarda axborot xavfsizligi va frodning oldini olish bo‘yicha minimal talablar",
+      "url": "https://lex.uz/docs/8007760?ONDATE=16.11.2026+00",
+      "published": "2026-01-21; effective 2026-04-22; amendment 3759-1 effective 2026-11-16",
+      "source_type": "official_uzbekistan_regulation",
+      "accessed_at": "2026-12-12"
     }
   ],
   "records": [
@@ -920,6 +929,521 @@
           ],
           "accessed_at": "2026-12-12",
           "review_status": "external_source_verified"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      }
+    },
+    {
+      "id": "extref_uz_3759_scope",
+      "concept_id": "finzanjir_ext_uz_regulatory_scope",
+      "canonical_concept_id": "finzanjir_ext_uz_regulatory_scope",
+      "domain": "finzanjir_architecture",
+      "subdomain": "uzbekistan_regulatory_guidance",
+      "title": "O‘zbekiston: 3759-son antifrod nizomining doirasi va amaldagi tahriri",
+      "statement": "Markaziy bankning 3759-son nizomi kredit tashkilotlari, to‘lov tashkilotlari va to‘lov tizimi operatorlari jismoniy shaxslarga masofaviy moliyaviy xizmat ko‘rsatganda axborot xavfsizligi, kiberxavfsizlik va frodning oldini olish bo‘yicha minimal talablarni belgilaydi. Nizom 2026-yil 21-yanvarda ro‘yxatdan o‘tgan va 2026-yil 22-aprelda kuchga kirgan; 3759-1-son o‘zgartirishlarining amaldagi tahriri 2026-yil 16-noyabrdan kuchga kirgan. FINZANJIR mustaqil texnologik platforma sifatida ushbu subyektlardan biri ekanini avtomatik taxmin qilmasligi kerak: loyiha qaysi huquqiy maqomda, qaysi xizmatni va kim nomidan ko‘rsatishi alohida yuridik baholanadi. Bank/to‘lov hamkorining o‘ziga tatbiq etiladigan majburiyatlari FINZANJIRga shartnoma va integratsiya talablari orqali ta’sir qilishi mumkin.",
+      "language": "uz",
+      "aliases": [
+        "3759-son nizom",
+        "3759",
+        "Markaziy bank antifrod talablari",
+        "masofaviy moliyaviy xizmatlar",
+        "frodning oldini olish nizomi",
+        "3759-1",
+        "2026-yil 16-noyabr tahriri",
+        "LexUZ 8007760"
+      ],
+      "facet": "uzbekistan_regulatory_guidance",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [
+        "Bu yozuv huquqiy xulosa emas. FINZANJIRning aniq yuridik maqomi va nizomga bevosita kirishi yurist tomonidan tasdiqlanishi kerak."
+      ],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "LexUZdagi Markaziy bankning 3759-son nizomidan olingan amaldagi normativ ma’lumot. Talablar hujjatda ko‘rsatilgan kredit/to‘lov tashkilotlari va to‘lov tizimi operatorlari doirasiga taalluqli; FINZANJIRga tatbiq etilishi uning huquqiy roli va shartnomaviy tuzilmasi bo‘yicha alohida aniqlanadi.",
+        "sources": [
+          {
+            "source_id": "lexuz_cbu_reg_3759_current_2026_11_16",
+            "publisher": "O‘zbekiston Respublikasi Markaziy banki / LexUZ",
+            "title": "3759-son nizom: masofaviy moliyaviy xizmatlarda axborot xavfsizligi va frodning oldini olish bo‘yicha minimal talablar",
+            "url": "https://lex.uz/docs/8007760?ONDATE=16.11.2026+00",
+            "published": "2026-01-21; effective 2026-04-22; amendment 3759-1 effective 2026-11-16",
+            "source_type": "official_uzbekistan_regulation",
+            "accessed_at": "2026-12-12"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "official_regulation",
+          "verification": "source_checked",
+          "source_ids": [
+            "lexuz_cbu_reg_3759_current_2026_11_16"
+          ],
+          "source_urls": [
+            "https://lex.uz/docs/8007760?ONDATE=16.11.2026+00"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified",
+          "clauses": "1-band; ro‘yxatga olish va kuchga kirish ma’lumotlari"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      }
+    },
+    {
+      "id": "extref_uz_3759_otp_biometric",
+      "concept_id": "finzanjir_ext_uz_authentication",
+      "canonical_concept_id": "finzanjir_ext_uz_authentication",
+      "domain": "finzanjir_architecture",
+      "subdomain": "uzbekistan_regulatory_guidance",
+      "title": "O‘zbekiston 3759: biometrik tekshiruv, OTP va karta bog‘lash",
+      "statement": "3759-son nizomning amaldagi matnida masofaviy ro‘yxatdan o‘tkazishda biometrik identifikatsiya, kartani mobil ilovaga biriktirishda alohida autentifikatsiya va OTPni ro‘yxatdan o‘tgan qurilmada ishlatish talablari bor. OTP kamida 6 belgidan iborat bo‘lishi, raqam va lotin harflarini o‘z ichiga olishi, 59 soniyadan ortiq amal qilmasligi va uch marta xato kiritilganda bekor bo‘lishi kerak; uchta xatodan keyin foydalanuvchi harakati 15 daqiqaga vaqtincha cheklanadi. Biometrik tekshiruv real vaqtli liveness detection imkoniyatiga ega bo‘lishi kerak. FINZANJIR bu talablarni bank hamkori bilan integratsiya dizaynida hisobga olishi mumkin, lekin OTPni o‘zi so‘ramasligi yoki saqlamasligi kerak.",
+      "language": "uz",
+      "aliases": [
+        "OTP 59 soniya",
+        "OTP 6 belgi",
+        "3 marta xato OTP",
+        "15 daqiqa cheklov",
+        "biometrik liveness",
+        "kartani ilovaga bog‘lash",
+        "ro‘yxatdan o‘tgan qurilma",
+        "biometric verification",
+        "one time password"
+      ],
+      "facet": "uzbekistan_regulatory_guidance",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [
+        "Bu muddat va parametrlar nizomning amaldagi tahririga tegishli; boshqa mamlakat yoki boshqa xizmat turiga umumlashtirilmaydi."
+      ],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "LexUZdagi Markaziy bankning 3759-son nizomidan olingan amaldagi normativ ma’lumot. Talablar hujjatda ko‘rsatilgan kredit/to‘lov tashkilotlari va to‘lov tizimi operatorlari doirasiga taalluqli; FINZANJIRga tatbiq etilishi uning huquqiy roli va shartnomaviy tuzilmasi bo‘yicha alohida aniqlanadi.",
+        "sources": [
+          {
+            "source_id": "lexuz_cbu_reg_3759_current_2026_11_16",
+            "publisher": "O‘zbekiston Respublikasi Markaziy banki / LexUZ",
+            "title": "3759-son nizom: masofaviy moliyaviy xizmatlarda axborot xavfsizligi va frodning oldini olish bo‘yicha minimal talablar",
+            "url": "https://lex.uz/docs/8007760?ONDATE=16.11.2026+00",
+            "published": "2026-01-21; effective 2026-04-22; amendment 3759-1 effective 2026-11-16",
+            "source_type": "official_uzbekistan_regulation",
+            "accessed_at": "2026-12-12"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "official_regulation",
+          "verification": "source_checked",
+          "source_ids": [
+            "lexuz_cbu_reg_3759_current_2026_11_16"
+          ],
+          "source_urls": [
+            "https://lex.uz/docs/8007760?ONDATE=16.11.2026+00"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified",
+          "clauses": "5-, 6-, 9-bandlar"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      }
+    },
+    {
+      "id": "extref_uz_3759_device_sessions",
+      "concept_id": "finzanjir_ext_uz_device_session",
+      "canonical_concept_id": "finzanjir_ext_uz_device_session",
+      "domain": "finzanjir_architecture",
+      "subdomain": "uzbekistan_regulatory_guidance",
+      "title": "O‘zbekiston 3759: yangi qurilma, sessiya va masofaviy boshqaruv nazorati",
+      "statement": "3759-son nizom qurilma va sessiyalarni monitoring qilishni, ro‘yxatdan o‘tmagan yangi qurilmadan kirish urinishida foydalanuvchini xabardor qilishni, yangi qurilmadan kirishda biometrik tekshiruvni va akkaunt parolini tiklashda biometrik identifikatsiyani talab qiladi. Boshqa qurilmadan kirish yoki parol tiklashda akkauntga bog‘langan kartalar vaqtincha nofaol qilinib, OTP bilan qayta faollashtiriladi. Faol bo‘lmagan sessiya 3 daqiqadan oshmasligi, “Aktiv sessiyalar” bo‘limida qurilma, brauzer, IP va sessiya vaqti ko‘rsatilishi hamda foydalanuvchi sessiyani tugata olishi kerak. Masofadan boshqarish yoki zararli dastur aniqlansa, tegishli tashkilot foydalanuvchini ogohlantirishi lozim.",
+      "language": "uz",
+      "aliases": [
+        "yangi qurilma",
+        "device change",
+        "SIM almashtirish",
+        "active sessions",
+        "3 daqiqa sessiya",
+        "sessiyani tugatish",
+        "masofadan boshqarish",
+        "remote access",
+        "parolni tiklash",
+        "qurilma barmoq izi"
+      ],
+      "facet": "uzbekistan_regulatory_guidance",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [
+        "Bu talablar nizomda ko‘rsatilgan kredit va to‘lov tashkilotlari uchun; FINZANJIR mustaqil ravishda bank sessiyasini boshqaradi deb ko‘rsatilmaydi."
+      ],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "LexUZdagi Markaziy bankning 3759-son nizomidan olingan amaldagi normativ ma’lumot. Talablar hujjatda ko‘rsatilgan kredit/to‘lov tashkilotlari va to‘lov tizimi operatorlari doirasiga taalluqli; FINZANJIRga tatbiq etilishi uning huquqiy roli va shartnomaviy tuzilmasi bo‘yicha alohida aniqlanadi.",
+        "sources": [
+          {
+            "source_id": "lexuz_cbu_reg_3759_current_2026_11_16",
+            "publisher": "O‘zbekiston Respublikasi Markaziy banki / LexUZ",
+            "title": "3759-son nizom: masofaviy moliyaviy xizmatlarda axborot xavfsizligi va frodning oldini olish bo‘yicha minimal talablar",
+            "url": "https://lex.uz/docs/8007760?ONDATE=16.11.2026+00",
+            "published": "2026-01-21; effective 2026-04-22; amendment 3759-1 effective 2026-11-16",
+            "source_type": "official_uzbekistan_regulation",
+            "accessed_at": "2026-12-12"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "official_regulation",
+          "verification": "source_checked",
+          "source_ids": [
+            "lexuz_cbu_reg_3759_current_2026_11_16"
+          ],
+          "source_urls": [
+            "https://lex.uz/docs/8007760?ONDATE=16.11.2026+00"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified",
+          "clauses": "11–16-bandlar"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      }
+    },
+    {
+      "id": "extref_uz_3759_transaction_antifraud",
+      "concept_id": "finzanjir_ext_uz_transaction_antifraud",
+      "canonical_concept_id": "finzanjir_ext_uz_transaction_antifraud",
+      "domain": "finzanjir_architecture",
+      "subdomain": "uzbekistan_regulatory_guidance",
+      "title": "O‘zbekiston 3759: tranzaksiyadan oldingi antifrod tahlili",
+      "statement": "3759-son nizom kredit va to‘lov tashkilotlari hamda to‘lov tizimi operatorlarida sessiya, tranzaksion antifrod va uyali aloqa darajasidagi xavfsizlik tizimlarini ko‘zda tutadi. Tranzaksion antifrod to‘lov bajarilishidan oldin to‘lovni, uni yuboruvchi va qabul qiluvchiga oid ma’lumotlarni hamda sessiya ma’lumotlarini tahlil qila olishi, mobil ilova, internet-banking, avtomatlashtirilgan bank tizimi va mavjud bo‘lsa karta protsessingi bilan integratsiyalanishi, foydalanuvchi harakatlarini qayd etishi va samaradorlik hisobotlarini berishi kerak. Nizom VPN/TOR/proksi, masofaviy ruxsatsiz boshqaruv, qurilma yoki SIM almashtirish, emulyator, root/jailbreak, fishing va avtomatlashtirilgan kirish urinishlarini aniqlash kabi sessiya signallarini ham sanaydi. FINZANJIR bu signal turlarini tahliliy modelga kiritishi mumkin, lekin har bir signalni yakka holda ayb isboti deb hisoblamaydi.",
+      "language": "uz",
+      "aliases": [
+        "tranzaksion antifrod",
+        "session antifrod",
+        "to‘lovdan oldin tahlil",
+        "yuboruvchi qabul qiluvchi tahlili",
+        "VPN TOR proxy",
+        "remote access",
+        "SIM swap",
+        "device fingerprint",
+        "root jailbreak",
+        "emulator",
+        "phishing detection"
+      ],
+      "facet": "uzbekistan_regulatory_guidance",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [
+        "Nizomdagi bank/to‘lov tashkilotlarining bloklash vakolati FINZANJIRga avtomatik berilmaydi; loyiha bankning vakolatli qaroriga ko‘maklashuvchi tizim sifatida qoladi."
+      ],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "LexUZdagi Markaziy bankning 3759-son nizomidan olingan amaldagi normativ ma’lumot. Talablar hujjatda ko‘rsatilgan kredit/to‘lov tashkilotlari va to‘lov tizimi operatorlari doirasiga taalluqli; FINZANJIRga tatbiq etilishi uning huquqiy roli va shartnomaviy tuzilmasi bo‘yicha alohida aniqlanadi.",
+        "sources": [
+          {
+            "source_id": "lexuz_cbu_reg_3759_current_2026_11_16",
+            "publisher": "O‘zbekiston Respublikasi Markaziy banki / LexUZ",
+            "title": "3759-son nizom: masofaviy moliyaviy xizmatlarda axborot xavfsizligi va frodning oldini olish bo‘yicha minimal talablar",
+            "url": "https://lex.uz/docs/8007760?ONDATE=16.11.2026+00",
+            "published": "2026-01-21; effective 2026-04-22; amendment 3759-1 effective 2026-11-16",
+            "source_type": "official_uzbekistan_regulation",
+            "accessed_at": "2026-12-12"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "official_regulation",
+          "verification": "source_checked",
+          "source_ids": [
+            "lexuz_cbu_reg_3759_current_2026_11_16"
+          ],
+          "source_urls": [
+            "https://lex.uz/docs/8007760?ONDATE=16.11.2026+00"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified",
+          "clauses": "36–38-bandlar"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      }
+    },
+    {
+      "id": "extref_uz_3759_fraud_reporting",
+      "concept_id": "finzanjir_ext_uz_fraud_reporting",
+      "canonical_concept_id": "finzanjir_ext_uz_fraud_reporting",
+      "domain": "finzanjir_architecture",
+      "subdomain": "uzbekistan_regulatory_guidance",
+      "title": "O‘zbekiston 3759: firibgarlik haqida xabar berish kanali",
+      "statement": "3759-son nizomning 27-bandi kredit va to‘lov tashkilotlarining mobil ilovasida “Firibgarlik haqida xabar berish” bo‘limi bo‘lishini nazarda tutadi. Unda foydalanuvchi shaxsi va aloqa ma’lumotlari, hodisaning qisqacha tavsifi, yo‘qotilgan summa va hodisa vaqti kabi maydonlar ko‘rsatilgan. FINZANJIR bunday murojaatlarni bank bilan kelishilgan, xavfsiz va minimal zarur ma’lumot yig‘ish oqimida qo‘llab-quvvatlashi mumkin. Shaxsiy ma’lumotlar faqat qonuniy asos, vakolat va maxfiylik nazorati bilan ishlanishi kerak.",
+      "language": "uz",
+      "aliases": [
+        "firibgarlik haqida xabar berish",
+        "fraud report form",
+        "bank ilovasida murojaat",
+        "yo‘qotilgan summa",
+        "hodisa vaqti",
+        "frod haqida ariza"
+      ],
+      "facet": "uzbekistan_regulatory_guidance",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [
+        "Maydonlar ro‘yxati bank/to‘lov tashkiloti mobil ilovasi talabidir; FINZANJIRda ularni aynan shu shaklda joriy etishdan oldin ma’lumotlarni minimallashtirish va huquqiy asos tekshiriladi."
+      ],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "LexUZdagi Markaziy bankning 3759-son nizomidan olingan amaldagi normativ ma’lumot. Talablar hujjatda ko‘rsatilgan kredit/to‘lov tashkilotlari va to‘lov tizimi operatorlari doirasiga taalluqli; FINZANJIRga tatbiq etilishi uning huquqiy roli va shartnomaviy tuzilmasi bo‘yicha alohida aniqlanadi.",
+        "sources": [
+          {
+            "source_id": "lexuz_cbu_reg_3759_current_2026_11_16",
+            "publisher": "O‘zbekiston Respublikasi Markaziy banki / LexUZ",
+            "title": "3759-son nizom: masofaviy moliyaviy xizmatlarda axborot xavfsizligi va frodning oldini olish bo‘yicha minimal talablar",
+            "url": "https://lex.uz/docs/8007760?ONDATE=16.11.2026+00",
+            "published": "2026-01-21; effective 2026-04-22; amendment 3759-1 effective 2026-11-16",
+            "source_type": "official_uzbekistan_regulation",
+            "accessed_at": "2026-12-12"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "official_regulation",
+          "verification": "source_checked",
+          "source_ids": [
+            "lexuz_cbu_reg_3759_current_2026_11_16"
+          ],
+          "source_urls": [
+            "https://lex.uz/docs/8007760?ONDATE=16.11.2026+00"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified",
+          "clauses": "27-band"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      }
+    },
+    {
+      "id": "extref_uz_3759_evidence_retention",
+      "concept_id": "finzanjir_ext_uz_fraud_evidence_retention",
+      "canonical_concept_id": "finzanjir_ext_uz_fraud_evidence_retention",
+      "domain": "finzanjir_architecture",
+      "subdomain": "uzbekistan_regulatory_guidance",
+      "title": "O‘zbekiston 3759: antifrod dalillari va jurnalni saqlash",
+      "statement": "3759-son nizomning 39-bandiga ko‘ra shubhali yoki bloklangan operatsiyalar bo‘yicha sana-vaqt, foydalanuvchi identifikatori va qurilma ma’lumotlari, operatsiya turi va summasi, xavfni aniqlash sababi, ko‘rilgan choralar va yakuniy qaror elektron hujjatlashtiriladi; kredit tashkilotlarida bu ma’lumotlar kamida 3 yil saqlanadi. 52-band texnik jarayonlar, foydalanuvchi faoliyati, xavfsizlik holatlari, operatsiya jurnallari va tegishli dasturiy yozuvlarni ham kamida 3 yil xavfsiz saqlashni belgilaydi. FINZANJIRda provenance, vaqt tamg‘asi, sabab, ko‘rilgan chora va qaror yozuvlarini bir-biriga bog‘lash muhim; saqlash muddati tegishli tashkilot va ma’lumot toifasiga nisbatan huquqiy tekshiruv bilan belgilanadi.",
+      "language": "uz",
+      "aliases": [
+        "antifrod loglari",
+        "shubhali operatsiya dalillari",
+        "3 yil saqlash",
+        "audit trail",
+        "sana vaqt xavf sababi",
+        "bloklangan tranzaksiya jurnali",
+        "evidence retention"
+      ],
+      "facet": "uzbekistan_regulatory_guidance",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [
+        "Uch yillik muddatni barcha ma’lumot va barcha subyektlarga bir xil tatbiq etish mumkin emas; aniq band va tashkilot toifasi tekshiriladi."
+      ],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "LexUZdagi Markaziy bankning 3759-son nizomidan olingan amaldagi normativ ma’lumot. Talablar hujjatda ko‘rsatilgan kredit/to‘lov tashkilotlari va to‘lov tizimi operatorlari doirasiga taalluqli; FINZANJIRga tatbiq etilishi uning huquqiy roli va shartnomaviy tuzilmasi bo‘yicha alohida aniqlanadi.",
+        "sources": [
+          {
+            "source_id": "lexuz_cbu_reg_3759_current_2026_11_16",
+            "publisher": "O‘zbekiston Respublikasi Markaziy banki / LexUZ",
+            "title": "3759-son nizom: masofaviy moliyaviy xizmatlarda axborot xavfsizligi va frodning oldini olish bo‘yicha minimal talablar",
+            "url": "https://lex.uz/docs/8007760?ONDATE=16.11.2026+00",
+            "published": "2026-01-21; effective 2026-04-22; amendment 3759-1 effective 2026-11-16",
+            "source_type": "official_uzbekistan_regulation",
+            "accessed_at": "2026-12-12"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "official_regulation",
+          "verification": "source_checked",
+          "source_ids": [
+            "lexuz_cbu_reg_3759_current_2026_11_16"
+          ],
+          "source_urls": [
+            "https://lex.uz/docs/8007760?ONDATE=16.11.2026+00"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified",
+          "clauses": "39- va 52-bandlar"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      }
+    },
+    {
+      "id": "extref_uz_3759_online_credit_fraud",
+      "concept_id": "finzanjir_ext_uz_online_credit_fraud",
+      "canonical_concept_id": "finzanjir_ext_uz_online_credit_fraud",
+      "domain": "finzanjir_architecture",
+      "subdomain": "uzbekistan_regulatory_guidance",
+      "title": "O‘zbekiston 3759: onlayn kredit frodi va jabrlanuvchi tartibi",
+      "statement": "3759-son nizomning 28–31-bandlari onlayn kredit yoki mikroqarz firibgarligi natijasida fuqaro nomiga qarz rasmiylashtirilgan holatni alohida tartibga soladi. Fuqaro ichki ishlar organlariga ariza beradi; tergovga qadar tekshiruv yoki tergovda frod holati aniqlanib, jabrlanuvchi maqomi tegishli qaror yoki sud ajrimi bilan tasdiqlansa, hujjat kredit tashkilotiga yuboriladi va tashkilot qarz hamda unga bog‘liq foiz/jarima undirishni to‘xtatadi. Avval undirilgan to‘lovlarni qaytarish sud qarori yoki ajrimi asosida amalga oshiriladi; nizomda kuchga kirgan qarordan keyin 15 kunlik muddat ko‘rsatilgan. Bu tartib onlayn kredit/mikroqarz frodiga tegishli, barcha karta firibgarligi holatlariga avtomatik tatbiq etilmaydi.",
+      "language": "uz",
+      "aliases": [
+        "nomimga onlayn kredit olingan",
+        "mikroqarz firibgarligi",
+        "men olmagan kredit",
+        "jabrlanuvchi maqomi",
+        "ichki ishlar organlariga ariza",
+        "kreditni undirishni to‘xtatish",
+        "15 kun qaytarish"
+      ],
+      "facet": "uzbekistan_regulatory_guidance",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [
+        "Bu tartib faqat nizomda ko‘rsatilgan onlayn kredit/mikroqarz frodi holatlariga tegishli; har bir holat bo‘yicha rasmiy protsessual hujjat zarur."
+      ],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "LexUZdagi Markaziy bankning 3759-son nizomidan olingan amaldagi normativ ma’lumot. Talablar hujjatda ko‘rsatilgan kredit/to‘lov tashkilotlari va to‘lov tizimi operatorlari doirasiga taalluqli; FINZANJIRga tatbiq etilishi uning huquqiy roli va shartnomaviy tuzilmasi bo‘yicha alohida aniqlanadi.",
+        "sources": [
+          {
+            "source_id": "lexuz_cbu_reg_3759_current_2026_11_16",
+            "publisher": "O‘zbekiston Respublikasi Markaziy banki / LexUZ",
+            "title": "3759-son nizom: masofaviy moliyaviy xizmatlarda axborot xavfsizligi va frodning oldini olish bo‘yicha minimal talablar",
+            "url": "https://lex.uz/docs/8007760?ONDATE=16.11.2026+00",
+            "published": "2026-01-21; effective 2026-04-22; amendment 3759-1 effective 2026-11-16",
+            "source_type": "official_uzbekistan_regulation",
+            "accessed_at": "2026-12-12"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "official_regulation",
+          "verification": "source_checked",
+          "source_ids": [
+            "lexuz_cbu_reg_3759_current_2026_11_16"
+          ],
+          "source_urls": [
+            "https://lex.uz/docs/8007760?ONDATE=16.11.2026+00"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified",
+          "clauses": "28–31-bandlar"
+        }
+      ],
+      "reconciliation": {
+        "status": "separate_external_reference_layer",
+        "canonical_merge": false
+      }
+    },
+    {
+      "id": "extref_uz_3759_mobile_app_security",
+      "concept_id": "finzanjir_ext_uz_mobile_security",
+      "canonical_concept_id": "finzanjir_ext_uz_mobile_security",
+      "domain": "finzanjir_architecture",
+      "subdomain": "uzbekistan_regulatory_guidance",
+      "title": "O‘zbekiston 3759: mobil ilova va kriptografik himoya",
+      "statement": "3759-son nizom kredit va to‘lov tashkilotlari mobil ilovalarida qurilma xavfsizligini tekshirish, root/jailbreak holatlarini aniqlash, xavfli qurilmalarda ilova faoliyatini cheklash, ilova kodini ruxsatsiz o‘zgartirish va reverse engineeringdan himoya qilish, zararli kodga qarshi xavfsizlik modullarini integratsiya qilish hamda RASPdan foydalanishni nazarda tutadi. Nizomning 49–52-bandlari himoyalangan TLS, AES-256/GCM, kalitlarni boshqarish va aylantirish hamda tegishli texnik, foydalanuvchi va xavfsizlik jurnallarini saqlash talablarini belgilaydi. FINZANJIR bu talablarni arxitektura va bank integratsiyasi tekshiruv ro‘yxatiga aylantirishi mumkin; amaliy muvofiqlik mustaqil audit bilan tasdiqlanadi.",
+      "language": "uz",
+      "aliases": [
+        "root jailbreak",
+        "Play Integrity",
+        "SafetyNet",
+        "RASP",
+        "AES-256 GCM",
+        "TLS",
+        "kriptografik kalit rotatsiyasi",
+        "mobil ilova xavfsizligi",
+        "reverse engineering"
+      ],
+      "facet": "uzbekistan_regulatory_guidance",
+      "relations": [],
+      "examples": [],
+      "constraints": [],
+      "limitations": [
+        "Talablar qamrovi hujjatda belgilangan kredit/to‘lov tashkilotlariga tegishli; FINZANJIRning muvofiqligi alohida tekshiriladi."
+      ],
+      "evidence": {
+        "status": "supported",
+        "verification": "external_source_verified",
+        "classification": "external_reference",
+        "confidence": null,
+        "scope": "LexUZdagi Markaziy bankning 3759-son nizomidan olingan amaldagi normativ ma’lumot. Talablar hujjatda ko‘rsatilgan kredit/to‘lov tashkilotlari va to‘lov tizimi operatorlari doirasiga taalluqli; FINZANJIRga tatbiq etilishi uning huquqiy roli va shartnomaviy tuzilmasi bo‘yicha alohida aniqlanadi.",
+        "sources": [
+          {
+            "source_id": "lexuz_cbu_reg_3759_current_2026_11_16",
+            "publisher": "O‘zbekiston Respublikasi Markaziy banki / LexUZ",
+            "title": "3759-son nizom: masofaviy moliyaviy xizmatlarda axborot xavfsizligi va frodning oldini olish bo‘yicha minimal talablar",
+            "url": "https://lex.uz/docs/8007760?ONDATE=16.11.2026+00",
+            "published": "2026-01-21; effective 2026-04-22; amendment 3759-1 effective 2026-11-16",
+            "source_type": "official_uzbekistan_regulation",
+            "accessed_at": "2026-12-12"
+          }
+        ]
+      },
+      "provenance": [
+        {
+          "source_type": "official_regulation",
+          "verification": "source_checked",
+          "source_ids": [
+            "lexuz_cbu_reg_3759_current_2026_11_16"
+          ],
+          "source_urls": [
+            "https://lex.uz/docs/8007760?ONDATE=16.11.2026+00"
+          ],
+          "accessed_at": "2026-12-12",
+          "review_status": "external_source_verified",
+          "clauses": "49–59-bandlar"
         }
       ],
       "reconciliation": {
