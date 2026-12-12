@@ -570,15 +570,15 @@
       "expected_base_weight": 5,
       "requires_corroboration": true,
       "context_only": false,
-      "corroborator_signal_id": "SIG-018",
+      "corroborator_signal_id": "SIG-002",
       "expected_target_contribution": 5,
       "expected_evidence_count": 2,
-      "expected_independent_families": 2,
+      "expected_independent_families": 1,
       "expected_case_eligible": false,
       "data_mode": "synthetic",
       "scope": "bank_internal",
       "expected_score_eligible": true,
-      "expected_total_score": 25
+      "expected_total_score": 20
     },
     {
       "scenario_id": "SYN-SIG-037",
@@ -586,15 +586,15 @@
       "expected_base_weight": 5,
       "requires_corroboration": true,
       "context_only": false,
-      "corroborator_signal_id": "SIG-018",
-      "expected_target_contribution": 5,
-      "expected_evidence_count": 2,
-      "expected_independent_families": 2,
+      "corroborator_signal_id": null,
+      "expected_target_contribution": 0,
+      "expected_evidence_count": 1,
+      "expected_independent_families": 0,
       "expected_case_eligible": false,
       "data_mode": "synthetic",
       "scope": "bank_internal",
-      "expected_score_eligible": true,
-      "expected_total_score": 25
+      "expected_score_eligible": false,
+      "expected_total_score": 0
     },
     {
       "scenario_id": "SYN-SIG-038",
@@ -618,15 +618,15 @@
       "expected_base_weight": 5,
       "requires_corroboration": true,
       "context_only": false,
-      "corroborator_signal_id": "SIG-018",
-      "expected_target_contribution": 5,
-      "expected_evidence_count": 2,
-      "expected_independent_families": 2,
+      "corroborator_signal_id": null,
+      "expected_target_contribution": 0,
+      "expected_evidence_count": 1,
+      "expected_independent_families": 0,
       "expected_case_eligible": false,
       "data_mode": "synthetic",
       "scope": "bank_internal",
-      "expected_score_eligible": true,
-      "expected_total_score": 25
+      "expected_score_eligible": false,
+      "expected_total_score": 0
     },
     {
       "scenario_id": "SYN-SIG-040",
