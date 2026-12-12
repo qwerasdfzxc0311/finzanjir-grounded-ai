@@ -148,7 +148,7 @@ def evaluate_signal_set(
                         if policy["same_correlation_ref"] and other["correlation_ref"] != item["correlation_ref"]:
                             continue
                         gap = (other["observed_at_dt"] - item["observed_at_dt"]).total_seconds()
-                        if policy["event_order"] == "after_or_same" and 0 <= gap <= policy["max_gap_seconds"]:
+                        if policy["event_order"] == "after" and 0 < gap <= policy["max_gap_seconds"]:
                             corroborated = True
                             break
                     if not corroborated:
