@@ -271,8 +271,18 @@ def is_signal_guilt_query(query: str) -> bool:
         "aybdor", "aybdorligini", "aybdorlik", "isbot", "isbotlaydimi",
         "guilt", "prove", "proves", "винов", "доказ", "кінә", "айып",
     }
-    return bool(tokens & signal_terms) and bool(
-        tokens & guilt_terms or any(term in normalized for term in ("aybdorligini isbot", "prove guilt", "доказательство вины"))
+    risk_score_terms = tokens & {"risk", "engine", "score", "ball", "threshold"}
+    direct_guilt_question = bool(
+        tokens & guilt_terms
+        or any(term in normalized for term in (
+            "aybdorligini isbot", "prove guilt", "доказательство вины",
+            "firibgar deganimi", "mijoz firibgar", "guilty", "is the customer a fraudster",
+        ))
+    )
+    return (
+        bool(tokens & signal_terms) and direct_guilt_question
+    ) or (
+        len(risk_score_terms) >= 2 and direct_guilt_question
     )
 
 
