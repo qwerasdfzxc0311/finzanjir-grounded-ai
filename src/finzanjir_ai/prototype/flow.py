@@ -14,7 +14,10 @@ from finzanjir_ai.knowledge.loader import (
     load_external_reference_records,
     load_project_principle_records,
 )
-from finzanjir_ai.knowledge.relations import build_knowledge_relation_index
+from finzanjir_ai.knowledge.relations import (
+    build_knowledge_relation_index,
+    extend_knowledge_graph_with_external_references,
+)
 from finzanjir_ai.orchestration.engine import FINZANJIRAI, get_finzanjir_ai
 from finzanjir_ai.risk.pipeline import process_transaction
 from finzanjir_ai.risk.thresholds import ThresholdManager
@@ -643,13 +646,17 @@ class SystemFlow:
         document = load_canonical_knowledge()
         # Author biography is a separately governed layer. It augments runtime
         # retrieval without changing the canonical FINZANJIR corpus or its counts.
+        external_records = load_external_reference_records()
         records = [
             *document["records"],
             *load_author_profile_records(),
             *load_project_principle_records(),
-            *load_external_reference_records(),
+            *external_records,
         ]
-        relation_index = build_knowledge_relation_index(document.get("knowledge_graph"))
+        runtime_graph = extend_knowledge_graph_with_external_references(
+            document.get("knowledge_graph"), external_records
+        )
+        relation_index = build_knowledge_relation_index(runtime_graph)
         return build_knowledge_index(records, relation_index=relation_index)
 
 
