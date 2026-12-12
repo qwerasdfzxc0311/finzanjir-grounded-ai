@@ -442,3 +442,40 @@ def test_telegram_ai_request_uses_grounded_policy(monkeypatch):
         FakeClient(), "FINZANJIR qanday ishlaydi?", []
     ))
     assert answer == "Dalilga tayangan javob."
+
+
+
+def test_durable_memory_read_failure_falls_back_to_bounded_local_history(monkeypatch):
+    import asyncio
+
+    _configure(monkeypatch)
+    telegram._remember_turn(55, "old question", "old answer")
+
+    class OfflineMemoryClient:
+        async def get(self, url, headers):
+            raise telegram.httpx.ConnectError("memory store offline")
+
+    history, available = asyncio.run(telegram._load_history_or_local(OfflineMemoryClient(), 55))
+
+    assert available is False
+    assert history == telegram._conversation_history(55)
+
+
+def test_durable_memory_write_failure_does_not_discard_local_history(monkeypatch):
+    import asyncio
+
+    _configure(monkeypatch)
+    expected = [
+        {"role": "user", "content": "new question"},
+        {"role": "assistant", "content": "grounded answer"},
+    ]
+    telegram._set_conversation_history(56, expected)
+
+    class OfflineMemoryClient:
+        async def put(self, url, headers, json):
+            raise telegram.httpx.ConnectError("memory store offline")
+
+    saved = asyncio.run(telegram._save_history_if_available(OfflineMemoryClient(), 56, expected))
+
+    assert saved is False
+    assert telegram._conversation_history(56) == expected
