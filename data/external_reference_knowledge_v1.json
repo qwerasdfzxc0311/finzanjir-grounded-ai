@@ -140,7 +140,12 @@
       "reconciliation": {
         "status": "separate_external_reference_layer",
         "canonical_merge": false
-      }
+      },
+      "layer_refs": [
+        "finzanjir_layer_09",
+        "finzanjir_layer_10",
+        "finzanjir_layer_11"
+      ]
     },
     {
       "id": "extref_cbu_bank_email",
@@ -203,7 +208,12 @@
       "reconciliation": {
         "status": "separate_external_reference_layer",
         "canonical_merge": false
-      }
+      },
+      "layer_refs": [
+        "finzanjir_layer_09",
+        "finzanjir_layer_10",
+        "finzanjir_layer_11"
+      ]
     },
     {
       "id": "extref_cbu_unauthorized_txn",
@@ -270,7 +280,12 @@
       "reconciliation": {
         "status": "separate_external_reference_layer",
         "canonical_merge": false
-      }
+      },
+      "layer_refs": [
+        "finzanjir_layer_08",
+        "finzanjir_layer_09",
+        "finzanjir_layer_11"
+      ]
     },
     {
       "id": "extref_cbu_atm_retained",
@@ -331,7 +346,11 @@
       "reconciliation": {
         "status": "separate_external_reference_layer",
         "canonical_merge": false
-      }
+      },
+      "layer_refs": [
+        "finzanjir_layer_09",
+        "finzanjir_layer_11"
+      ]
     },
     {
       "id": "extref_cbu_cvv_privacy",
@@ -406,7 +425,11 @@
       "reconciliation": {
         "status": "separate_external_reference_layer",
         "canonical_merge": false
-      }
+      },
+      "layer_refs": [
+        "finzanjir_layer_06",
+        "finzanjir_layer_10"
+      ]
     },
     {
       "id": "extref_fatf_mule_caution",
@@ -470,7 +493,12 @@
       "reconciliation": {
         "status": "separate_external_reference_layer",
         "canonical_merge": false
-      }
+      },
+      "layer_refs": [
+        "finzanjir_layer_03",
+        "finzanjir_layer_04",
+        "finzanjir_layer_08"
+      ]
     },
     {
       "id": "extref_fatf_flow_patterns",
@@ -547,7 +575,12 @@
       "reconciliation": {
         "status": "separate_external_reference_layer",
         "canonical_merge": false
-      }
+      },
+      "layer_refs": [
+        "finzanjir_layer_01",
+        "finzanjir_layer_03",
+        "finzanjir_layer_08"
+      ]
     },
     {
       "id": "extref_fatf_receiver_view",
@@ -612,7 +645,12 @@
       "reconciliation": {
         "status": "separate_external_reference_layer",
         "canonical_merge": false
-      }
+      },
+      "layer_refs": [
+        "finzanjir_layer_06",
+        "finzanjir_layer_08",
+        "finzanjir_layer_14"
+      ]
     },
     {
       "id": "extref_pci_sad_storage",
@@ -679,7 +717,11 @@
       "reconciliation": {
         "status": "separate_external_reference_layer",
         "canonical_merge": false
-      }
+      },
+      "layer_refs": [
+        "finzanjir_layer_06",
+        "finzanjir_layer_10"
+      ]
     },
     {
       "id": "extref_owasp_object_auth",
@@ -742,7 +784,12 @@
       "reconciliation": {
         "status": "separate_external_reference_layer",
         "canonical_merge": false
-      }
+      },
+      "layer_refs": [
+        "finzanjir_layer_07",
+        "finzanjir_layer_10",
+        "finzanjir_layer_14"
+      ]
     },
     {
       "id": "extref_owasp_property_auth",
@@ -806,7 +853,12 @@
       "reconciliation": {
         "status": "separate_external_reference_layer",
         "canonical_merge": false
-      }
+      },
+      "layer_refs": [
+        "finzanjir_layer_06",
+        "finzanjir_layer_10",
+        "finzanjir_layer_14"
+      ]
     },
     {
       "id": "extref_owasp_rate_limits",
@@ -870,7 +922,12 @@
       "reconciliation": {
         "status": "separate_external_reference_layer",
         "canonical_merge": false
-      }
+      },
+      "layer_refs": [
+        "finzanjir_layer_07",
+        "finzanjir_layer_13",
+        "finzanjir_layer_15"
+      ]
     },
     {
       "id": "extref_owasp_ssrf_inventory",
@@ -934,7 +991,12 @@
       "reconciliation": {
         "status": "separate_external_reference_layer",
         "canonical_merge": false
-      }
+      },
+      "layer_refs": [
+        "finzanjir_layer_07",
+        "finzanjir_layer_13",
+        "finzanjir_layer_14"
+      ]
     },
     {
       "id": "extref_uz_3759_scope",
@@ -1003,7 +1065,12 @@
       "reconciliation": {
         "status": "separate_external_reference_layer",
         "canonical_merge": false
-      }
+      },
+      "layer_refs": [
+        "finzanjir_layer_05",
+        "finzanjir_layer_12",
+        "finzanjir_layer_14"
+      ]
     },
     {
       "id": "extref_uz_3759_otp_biometric",
@@ -1074,7 +1141,12 @@
       "reconciliation": {
         "status": "separate_external_reference_layer",
         "canonical_merge": false
-      }
+      },
+      "layer_refs": [
+        "finzanjir_layer_07",
+        "finzanjir_layer_10",
+        "finzanjir_layer_14"
+      ]
     },
     {
       "id": "extref_uz_3759_device_sessions",
@@ -1146,7 +1218,12 @@
       "reconciliation": {
         "status": "separate_external_reference_layer",
         "canonical_merge": false
-      }
+      },
+      "layer_refs": [
+        "finzanjir_layer_07",
+        "finzanjir_layer_10",
+        "finzanjir_layer_11"
+      ]
     },
     {
       "id": "extref_uz_3759_transaction_antifraud",
@@ -1219,7 +1296,13 @@
       "reconciliation": {
         "status": "separate_external_reference_layer",
         "canonical_merge": false
-      }
+      },
+      "layer_refs": [
+        "finzanjir_layer_03",
+        "finzanjir_layer_08",
+        "finzanjir_layer_11",
+        "finzanjir_layer_14"
+      ]
     },
     {
       "id": "extref_uz_3759_fraud_reporting",
@@ -1286,7 +1369,12 @@
       "reconciliation": {
         "status": "separate_external_reference_layer",
         "canonical_merge": false
-      }
+      },
+      "layer_refs": [
+        "finzanjir_layer_09",
+        "finzanjir_layer_10",
+        "finzanjir_layer_11"
+      ]
     },
     {
       "id": "extref_uz_3759_evidence_retention",
@@ -1354,7 +1442,12 @@
       "reconciliation": {
         "status": "separate_external_reference_layer",
         "canonical_merge": false
-      }
+      },
+      "layer_refs": [
+        "finzanjir_layer_01",
+        "finzanjir_layer_10",
+        "finzanjir_layer_11"
+      ]
     },
     {
       "id": "extref_uz_3759_online_credit_fraud",
@@ -1422,7 +1515,12 @@
       "reconciliation": {
         "status": "separate_external_reference_layer",
         "canonical_merge": false
-      }
+      },
+      "layer_refs": [
+        "finzanjir_layer_04",
+        "finzanjir_layer_09",
+        "finzanjir_layer_11"
+      ]
     },
     {
       "id": "extref_uz_3759_mobile_app_security",
@@ -1490,7 +1588,13 @@
       "reconciliation": {
         "status": "separate_external_reference_layer",
         "canonical_merge": false
-      }
+      },
+      "layer_refs": [
+        "finzanjir_layer_07",
+        "finzanjir_layer_10",
+        "finzanjir_layer_13",
+        "finzanjir_layer_14"
+      ]
     }
   ]
 }
