@@ -583,7 +583,7 @@ class GroundedAnswerGenerator:
     def generate(self, query: str, context: GroundedContext, *, context_query: str | None = None, conversation_context: str = "") -> AnswerResult:
         from finzanjir_ai.orchestration.intent import (
             classify_query_intent, detect_query_language, is_bank_authority_query,
-            is_signal_guilt_query, is_case_purpose_query, is_fraud_graph_definition_query,
+            is_signal_guilt_query, is_risk_score_guilt_query, is_case_purpose_query, is_fraud_graph_definition_query,
             is_c_model_query, is_sixteen_layer_query, is_author_motivation_query, is_author_motivation_follow_up,
             is_author_critique_query, is_system_complement_query,
         )
@@ -698,12 +698,44 @@ class GroundedAnswerGenerator:
         if is_signal_guilt_query(query) and any(
             item.record_id == "project_0002" for item in grounded_items
         ):
+            if is_risk_score_guilt_query(query):
+                score_match = re.search(r"(?<!\d)(\d{1,3})(?:\s*/\s*100)?\s*(?:ball|score|points?)?", query, re.IGNORECASE)
+                score_text = (score_match.group(1) + " ball") if score_match else "Risk Engine balli"
+                risk_score_answer = {
+                    "uz": (
+                        "Yo‘q. " + score_text + " — xavf ko‘rsatkichi, mijozning firibgar ekanini yoki aybdorligini isbotlamaydi. "
+                        "U mavjud xavf belgilari va kontekst asosida qo‘shimcha tekshiruv zarurligini baholashga yordam beradi. "
+                        "Yakuniy xulosa dalillar va bankning vakolatli inson ko‘rigiga tayanadi; ballning o‘zi avtomatik bloklash buyrug‘i emas."
+                    ),
+                    "ru": (
+                        "Нет. " + score_text + " — показатель риска, а не доказательство того, что клиент является мошенником или виновен. "
+                        "Он помогает оценить необходимость дополнительной проверки с учетом признаков и контекста. "
+                        "Вывод требует доказательств и проверки уполномоченным сотрудником банка; сам балл не является командой блокировки."
+                    ),
+                    "en": (
+                        "No. " + score_text + " is a risk indicator, not proof that the customer is a fraudster or guilty. "
+                        "It helps assess whether further review is warranted using available signals and context. "
+                        "Any conclusion requires evidence and authorized bank review; the score itself is not a blocking instruction."
+                    ),
+                    "kk": (
+                        "Жоқ. " + score_text + " — тәуекел көрсеткіші, клиенттің алаяқ екенін немесе кінәлі екенін дәлелдемейді. "
+                        "Ол белгілер мен мәнмәтін негізінде қосымша тексеру қажеттігін бағалауға көмектеседі. "
+                        "Қорытынды дәлелдерге және банктің уәкілетті қызметкерінің тексеруіне сүйенеді; баллдың өзі бұғаттау пәрмені емес."
+                    ),
+                    "kaa": (
+                        "Joq. " + score_text + " — qáwip kórsetkishi, klienttiń aldawshı ekenin yamasa ayıplılıǵın dálillemeydi. "
+                        "Ol bar belgiler hám kontekst tiykarında qosımsha tekseriw kerek ekenin bahalawǵa járdemlesedi. "
+                        "Juwmaq dálillerge hám banktiń wákiletli qızmetkeri tekseriwine súyenedi; ball avtomat bloklaw buyrıǵı emes."
+                    ),
+                }.get(language, self.SIGNAL_GUILT_ANSWERS["uz"])
+            else:
+                risk_score_answer = self.SIGNAL_GUILT_ANSWERS.get(language, self.SIGNAL_GUILT_ANSWERS["uz"])
             return AnswerResult(
-                answer=self.SIGNAL_GUILT_ANSWERS.get(language, self.SIGNAL_GUILT_ANSWERS["uz"]),
+                answer=risk_score_answer,
                 confidence=confidence,
                 abstained=False,
                 citations=("project_0002",),
-                generation_mode="signal_not_proof_localized",
+                generation_mode="risk_score_not_guilt_localized" if is_risk_score_guilt_query(query) else "signal_not_proof_localized",
                 provider_status="not_attempted",
             )
 
