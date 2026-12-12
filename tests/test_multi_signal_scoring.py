@@ -121,8 +121,8 @@ def test_every_registered_signal_has_a_synthetic_evidence_test_path(signal_id):
 
 def test_micro_transaction_candidate_scores_only_with_a_distinct_corroborating_signal():
     result = evaluate_signal_set([
-        _event("SIG-036", "ev-micro", corroborating_signal_ids=["SIG-002"]),
-        _event("SIG-002", "ev-follow-up"),
+        _event("SIG-036", "ev-micro", correlation_ref="card-ref-1"),
+        _event("SIG-002", "ev-follow-up", correlation_ref="card-ref-1", observed_at="2026-11-12T09:04:00Z"),
     ])
 
     assert result["score"] == 20
@@ -284,3 +284,46 @@ def test_scoring_is_independent_of_arrival_order_for_nonchronological_events():
     assert forward == reverse
     assert forward["score"] == 80
     assert forward["evidence_count"] == 5
+
+
+def test_sig036_rejects_unrelated_signal_as_corroboration_even_if_caller_claims_it():
+    result = evaluate_signal_set([
+        _event("SIG-036", "ev-micro", correlation_ref="card-ref-1", corroborating_signal_ids=["SIG-001"]),
+        _event("SIG-001", "ev-amount", correlation_ref="card-ref-1", observed_at="2026-11-12T09:01:00Z"),
+    ])
+    target = next(item for item in result["contributions"] if item["signal_id"] == "SIG-036")
+    assert target["score_eligible"] is False
+    assert target["score_suppressed_reason"] == "source_grounded_corroboration_not_satisfied"
+
+
+def test_sig036_requires_same_pseudonymous_card_reference():
+    result = evaluate_signal_set([
+        _event("SIG-036", "ev-micro", correlation_ref="card-a"),
+        _event("SIG-002", "ev-follow-up", correlation_ref="card-b", observed_at="2026-11-12T09:01:00Z"),
+    ])
+    target = next(item for item in result["contributions"] if item["signal_id"] == "SIG-036")
+    assert target["score_eligible"] is False
+
+
+@pytest.mark.parametrize("followup_at", [
+    "2026-11-12T08:59:59Z",
+    "2026-11-12T09:05:01Z",
+])
+def test_sig036_requires_followup_after_within_five_minutes(followup_at):
+    result = evaluate_signal_set([
+        _event("SIG-036", "ev-micro", correlation_ref="card-ref-1"),
+        _event("SIG-002", "ev-follow-up", correlation_ref="card-ref-1", observed_at=followup_at),
+    ])
+    target = next(item for item in result["contributions"] if item["signal_id"] == "SIG-036")
+    assert target["score_eligible"] is False
+
+
+@pytest.mark.parametrize("signal_id", ["SIG-037", "SIG-039"])
+def test_unresolved_corroboration_policies_remain_suppressed(signal_id):
+    result = evaluate_signal_set([
+        _event(signal_id, f"ev-{signal_id}", correlation_ref="shared-ref", corroborating_signal_ids=["SIG-018"]),
+        _event("SIG-018", "ev-arbitrary", correlation_ref="shared-ref", observed_at="2026-11-12T09:01:00Z"),
+    ])
+    target = next(item for item in result["contributions"] if item["signal_id"] == signal_id)
+    assert target["score_eligible"] is False
+    assert target["score_suppressed_reason"] == "corroboration_policy_pending"
