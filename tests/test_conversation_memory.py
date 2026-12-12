@@ -116,22 +116,22 @@ def test_mother_follow_up_uses_separate_author_biography_record():
     assert "2023-yil may" in result.answer.answer
 
 
-def test_api_contract_limits_history_to_twelve_valid_turns():
+def test_api_contract_limits_history_to_twenty_four_messages():
     request = AIAnswerRequest(
         question="U nima sababdan yaratgan?",
         conversation_history=[
-            {"role": "user", "content": f"oldingi savol {index}"}
-            for index in range(12)
+            {"role": "user", "content": f"oldingi xabar {index}"}
+            for index in range(24)
         ],
     )
-    assert len(request.conversation_history) == 12
+    assert len(request.conversation_history) == 24
 
     with pytest.raises(ValidationError):
         AIAnswerRequest(
             question="U nima sababdan yaratgan?",
             conversation_history=[
-                {"role": "user", "content": f"oldingi savol {index}"}
-                for index in range(13)
+                {"role": "user", "content": f"oldingi xabar {index}"}
+                for index in range(25)
             ],
         )
 
