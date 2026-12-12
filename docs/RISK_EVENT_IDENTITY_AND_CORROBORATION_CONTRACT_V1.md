@@ -1,6 +1,6 @@
 # FINZANJIR — Risk Event Identity and Corroboration Contract v1.0
 
-**Status:** proposed synthetic architecture contract; not production-approved.  
+**Status:** synthetic architecture contract implemented on the open audit branch; not merged or production-approved.  
 **Machine-readable contract:** \`contracts/risk_event_identity_v1.json\`  
 **Purpose:** prevent one synthetic feature bundle or an unrelated signal from being counted as independent corroborating evidence.
 
@@ -43,7 +43,7 @@ The ZIP's SMALL-001 mapping links the candidate to SIG-002. The small-signal exp
 - corroborating signal: SIG-002 only;
 - a different \`event_key\` is required;
 - the same opaque \`correlation_ref\` (same pseudonymous card context) is required;
-- SIG-002 event time must be at or after SIG-036 and no more than 300 seconds later;
+- SIG-002 event time must be strictly after SIG-036 and no more than 300 seconds later;
 - if any condition is missing, mismatched or outside the window, SIG-036 contributes zero;
 - the low amount alone is never suspicious.
 
@@ -134,3 +134,15 @@ else:
 7. Update the implementation evidence registry only after test evidence is available.
 
 No risk weights are changed by this contract.
+
+## 8. Branch implementation status
+
+The audit branch now contains the first runtime implementation of this contract:
+
+- detector observations require explicit event/evidence references; the detector no longer fabricates `scenario_id:signal_id` identities;
+- missing event identity is reported as an abstention in detector shadow evaluation;
+- scorer uses the explicit SIG-036 → SIG-002 policy, same pseudonymous correlation reference, distinct event key and strict later-event ordering within 300 seconds;
+- SIG-037/SIG-039 are suppressed with `corroboration_policy_pending`;
+- registry scoring metadata now declares `event_key` as the deduplication key.
+
+Full CI is pending. This branch is not merged; do not describe the runtime change as deployed or production-ready.
