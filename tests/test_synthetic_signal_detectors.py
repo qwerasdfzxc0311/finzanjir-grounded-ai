@@ -165,11 +165,19 @@ def test_detected_signal_observations_are_unique_and_have_provenance():
         scenario_id="micro-test",
         observed_at="2026-11-12T09:00:00Z",
         features=features,
+        evidence_refs={
+            "SIG-036": {
+                "evidence_id": "ev-micro-1",
+                "event_key": "event-micro-1",
+                "correlation_ref": "card-ref-1",
+            }
+        },
     )
     observation = result["signal_observations"][0]
     assert observation["signal_id"] == "SIG-036"
-    assert observation["evidence_id"] == "micro-test:SIG-036"
-    assert observation["event_key"] == "micro-test:SIG-036"
+    assert observation["evidence_id"] == "ev-micro-1"
+    assert observation["event_key"] == "event-micro-1"
+    assert observation["correlation_ref"] == "card-ref-1"
     assert observation["scope"] == "bank_internal"
     assert observation["rule_version"] == "1.0.0-candidate"
     assert observation["corroborating_signal_ids"] == []
@@ -363,6 +371,13 @@ def test_every_signal_zero_recency_factor_contributes_zero_priority(rule):
         observed_at="2026-11-12T09:00:00Z",
         features=_fixture(rule),
         recency_factor=0,
+        evidence_refs={
+            rule["signal_id"]: {
+                "event_key": f"event-{rule['signal_id']}",
+                "evidence_id": f"evidence-{rule['signal_id']}",
+                "correlation_ref": f"correlation-{rule['signal_id']}",
+            }
+        },
     )
     outcome = next(item for item in detection["detections"] if item["signal_id"] == rule["signal_id"])
     assert outcome["status"] == "DETECTED"
@@ -470,3 +485,17 @@ def test_each_declared_detector_condition_has_a_non_detection_path(rule, conditi
     assert outcome["status"] in {"NOT_DETECTED", "INSUFFICIENT_DATA"}
     if outcome["status"] == "INSUFFICIENT_DATA":
         assert outcome["reason_code"] == "invalid_feature_values"
+
+
+def test_detector_does_not_fabricate_event_identity_from_scenario_and_signal_ids():
+    rule = next(item for item in CONTRACT["detectors"] if item["signal_id"] == "SIG-036")
+    result = SyntheticSignalDetector().evaluate(
+        scenario_id="missing-event-identity",
+        observed_at="2026-11-12T09:00:00Z",
+        features=_fixture(rule),
+    )
+    assert result["signal_observations"] == []
+    assert result["missing_evidence_identity_signal_ids"] == ["SIG-036"]
+    outcome = next(item for item in result["detections"] if item["signal_id"] == "SIG-036")
+    assert outcome["status"] == "DETECTED"
+    assert outcome["evidence_identity_status"] == "MISSING"

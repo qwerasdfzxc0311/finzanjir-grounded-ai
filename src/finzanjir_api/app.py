@@ -72,6 +72,7 @@ class DetectorShadowScenario(BaseModel):
     observed_at: str = Field(min_length=1, max_length=64)
     target_signal_ids: list[str] = Field(min_length=1, max_length=40)
     features: dict[str, Any] = Field(default_factory=dict, max_length=100)
+    evidence_refs: dict[str, dict[str, str]] | None = None
     evidence_quality: float = Field(default=1.0, ge=0, le=1)
     recency_factor: float = Field(default=1.0, ge=0, le=1)
 
@@ -96,6 +97,7 @@ class PrototypeTransaction(BaseModel):
     shadow_mode: StrictBool = True
     signal_features: dict[str, Any] | None = None
     detector_scenario_id: str = Field(default="synthetic-prototype", min_length=1, max_length=128)
+    detector_evidence_refs: dict[str, dict[str, str]] | None = None
     detector_evidence_quality: float = Field(default=1.0, ge=0, le=1)
     detector_recency_factor: float = Field(default=1.0, ge=0, le=1)
 
@@ -455,11 +457,13 @@ def _execute_prototype(
                 observed_at=payload["occurred_at"],
                 features=payload["signal_features"],
                 evidence_quality=payload["detector_evidence_quality"],
+                evidence_refs=payload.get("detector_evidence_refs"),
                 recency_factor=payload["detector_recency_factor"],
             )
             payload["signal_observations"] = detector_result["signal_observations"]
         payload.pop("signal_features", None)
         payload.pop("detector_scenario_id", None)
+        payload.pop("detector_evidence_refs", None)
         payload.pop("detector_evidence_quality", None)
         payload.pop("detector_recency_factor", None)
         # Authorization is a trusted server-side decision, never a client claim.

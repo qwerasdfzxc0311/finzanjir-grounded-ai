@@ -14,9 +14,14 @@ def _observation(scenario, signal_id, evidence_id, corroborating=None):
         "condition_met": True,
         "evidence_id": evidence_id,
         "source": "synthetic-scenario-catalog",
-        "observed_at": "2026-11-12T09:00:00Z",
+        "observed_at": (
+            "2026-11-12T09:01:00Z"
+            if scenario["signal_id"] == "SIG-036" and signal_id == "SIG-002"
+            else "2026-11-12T09:00:00Z"
+        ),
         "evidence_quality": 1.0,
         "recency_factor": 1.0,
+        "correlation_ref": f"corr-{scenario['scenario_id']}",
         "corroborating_signal_ids": corroborating or [],
         "rule_version": "scenario-rule-v1",
         "detector_version": "scenario-adapter-v1",

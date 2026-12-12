@@ -65,6 +65,18 @@ _DEFINITIONS = (
 
 SIGNAL_REGISTRY = {item.signal_id: item for item in _DEFINITIONS}
 
+# Only explicitly source-grounded synthetic corroboration policies are executable.
+# SIG-037 and SIG-039 intentionally have no policy and remain score-suppressed.
+CORROBORATION_POLICIES = {
+    "SIG-036": {
+        "allowed_signal_ids": frozenset({"SIG-002"}),
+        "same_correlation_ref": True,
+        "event_order": "after",
+        "max_gap_seconds": 300,
+        "status": "source_derived_synthetic_test_policy",
+    },
+}
+
 FAMILY_CAPS = {
     "TRANSACTION_AMOUNT": 20,
     "TRANSACTION_VELOCITY": 25,

@@ -64,6 +64,13 @@ def test_detector_shadow_api_runs_feature_detection_and_scoring():
                 "observed_at": "2026-11-12T09:00:00Z",
                 "target_signal_ids": ["SIG-018", "SIG-006", "SIG-012", "SIG-004", "SIG-002"],
                 "features": high_features,
+                "evidence_refs": {
+                    "SIG-018": {"event_key": "evt-mfa", "evidence_id": "ev-mfa", "correlation_ref": "subject-1"},
+                    "SIG-006": {"event_key": "evt-device", "evidence_id": "ev-device", "correlation_ref": "subject-1"},
+                    "SIG-012": {"event_key": "evt-reset", "evidence_id": "ev-reset", "correlation_ref": "subject-1"},
+                    "SIG-004": {"event_key": "evt-beneficiary", "evidence_id": "ev-beneficiary", "correlation_ref": "subject-1"},
+                    "SIG-002": {"event_key": "evt-velocity", "evidence_id": "ev-velocity", "correlation_ref": "subject-1"},
+                },
             }],
         },
     )

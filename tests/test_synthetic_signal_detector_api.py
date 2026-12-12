@@ -28,6 +28,13 @@ def test_prototype_run_can_detect_and_score_multiple_synthetic_features():
             "synthetic": True,
             "shadow_mode": False,
             "detector_scenario_id": "five-family-positive",
+            "detector_evidence_refs": {
+                "SIG-018": {"event_key": "evt-mfa", "evidence_id": "ev-mfa", "correlation_ref": "subject-1"},
+                "SIG-006": {"event_key": "evt-device", "evidence_id": "ev-device", "correlation_ref": "subject-1"},
+                "SIG-012": {"event_key": "evt-reset", "evidence_id": "ev-reset", "correlation_ref": "subject-1"},
+                "SIG-004": {"event_key": "evt-beneficiary", "evidence_id": "ev-beneficiary", "correlation_ref": "subject-1"},
+                "SIG-002": {"event_key": "evt-velocity", "evidence_id": "ev-velocity", "correlation_ref": "subject-1"},
+            },
             "signal_features": {
                 "mfa_strength_decreased": True,
                 "mfa_change_to_transfer_seconds": 300,
@@ -130,6 +137,13 @@ def test_detector_features_flow_through_shadow_without_case_or_bank_action():
             "synthetic": True,
             "shadow_mode": True,
             "detector_scenario_id": "five-family-shadow",
+            "detector_evidence_refs": {
+                "SIG-018": {"event_key": "evt-mfa", "evidence_id": "ev-mfa", "correlation_ref": "subject-1"},
+                "SIG-006": {"event_key": "evt-device", "evidence_id": "ev-device", "correlation_ref": "subject-1"},
+                "SIG-012": {"event_key": "evt-reset", "evidence_id": "ev-reset", "correlation_ref": "subject-1"},
+                "SIG-004": {"event_key": "evt-beneficiary", "evidence_id": "ev-beneficiary", "correlation_ref": "subject-1"},
+                "SIG-002": {"event_key": "evt-velocity", "evidence_id": "ev-velocity", "correlation_ref": "subject-1"},
+            },
             "signal_features": {
                 "mfa_strength_decreased": True,
                 "mfa_change_to_transfer_seconds": 300,
@@ -157,3 +171,35 @@ def test_detector_features_flow_through_shadow_without_case_or_bank_action():
     assert len(body["audit"]) == 1
     assert body["cross_bank"]["matches"] == []
     assert len(body["layers_16"]) == 16
+
+
+def test_feature_detector_without_explicit_event_identity_cannot_open_case():
+    response = client.post(
+        "/api/prototype/run",
+        json={
+            "transaction_id": "TX-DETECTOR-NO-EVENT-001",
+            "bank_id": "bank-synthetic-a",
+            "amount": 2500,
+            "occurred_at": "2026-11-12T09:00:00Z",
+            "synthetic": True,
+            "shadow_mode": False,
+            "signal_features": {
+                "mfa_strength_decreased": True,
+                "mfa_change_to_transfer_seconds": 300,
+                "device_age_hours": 1,
+                "trusted_device": False,
+                "password_reset_to_transfer_seconds": 300,
+                "beneficiary_age_days": 1,
+                "beneficiary_prior_transaction_count": 0,
+                "transaction_count_10m": 5,
+            },
+        },
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body["detector"]["detected_count"] == 5
+    assert body["detector"]["signal_observations"] == []
+    assert len(body["detector"]["missing_evidence_identity_signal_ids"]) == 5
+    assert body["pipeline"]["risk"]["evidence_count"] == 0
+    assert body["pipeline"]["risk"]["case_eligible"] is False
+    assert body["case"] is None

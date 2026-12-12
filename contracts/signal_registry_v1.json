@@ -400,15 +400,16 @@
       0,
       1
     ],
-    "deduplicate_by": "evidence_id",
-    "deduplication": "For a repeated evidence_id, retain only the highest eligible contribution; ties are resolved by signal_id.",
+    "deduplicate_by": "event_key",
+    "deduplication": "For a repeated source event_key, retain only the highest eligible contribution; ties are deterministic. Each evidence_id must map to exactly one event_key.",
     "family_caps_applied_before_total": true,
     "maximum_score": 100,
     "default_escalation_threshold": 75,
     "minimum_independent_families": 2,
     "minimum_unique_evidence_items": 2,
     "shadow_mode_default": true,
-    "shadow_mode_effect": "No Case, payment, bank status, or authoritative citizen decision is changed."
+    "shadow_mode_effect": "No Case, payment, bank status, or authoritative citizen decision is changed.",
+    "evidence_id_invariant": "A single evidence_id cannot be reassigned to multiple event_key values."
   },
   "small_signal_mappings": [
     {
