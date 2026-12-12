@@ -5,6 +5,24 @@ from typing import Any
 
 from finzanjir_ai.retrieval.text import meaningful_tokens
 
+_UZBEK_SUFFIXES = (
+    "larining", "larning", "lariga", "larini", "lardan", "larda",
+    "lar", "ning", "dagi", "dan", "ni", "ga", "da",
+)
+
+
+def _matching_tokens(value: str) -> set[str]:
+    """Add conservative Uzbek inflection stems for matching, never altering source text."""
+    tokens = set(meaningful_tokens(value))
+    expanded = set(tokens)
+    for token in tokens:
+        for suffix in _UZBEK_SUFFIXES:
+            if token.endswith(suffix) and len(token) - len(suffix) >= 4:
+                expanded.add(token[:-len(suffix)])
+                break
+    return expanded
+
+
 
 @dataclass(frozen=True)
 class LocalComposition:
@@ -37,7 +55,7 @@ def compose_local_grounded_answer(
     It ranks already-grounded statements, preserves their wording, and returns
     the exact source record IDs used. Missing matches produce an abstention.
     """
-    query_tokens = set(meaningful_tokens(query))
+    query_tokens = _matching_tokens(query)
     if not items:
         return LocalComposition("", (), True, "local_composer_no_match")
 
@@ -51,8 +69,8 @@ def compose_local_grounded_answer(
         normalized = " ".join(meaningful_tokens(statement))
         if not normalized or normalized in seen:
             continue
-        statement_tokens = set(normalized.split())
-        alias_tokens = set(meaningful_tokens(" ".join(getattr(item, "aliases", ()) or ())))
+        statement_tokens = _matching_tokens(statement)
+        alias_tokens = _matching_tokens(" ".join(getattr(item, "aliases", ()) or ()))
         direct_overlap = len(query_tokens & statement_tokens)
         alias_overlap = len(query_tokens & alias_tokens)
         source_score = max(0.0, min(1.0, float(getattr(item, "score", 0.0) or 0.0)))

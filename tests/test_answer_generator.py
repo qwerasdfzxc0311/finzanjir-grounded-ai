@@ -528,3 +528,27 @@ def test_provider_failure_comparison_uses_project_definition_and_localizes_kazak
     assert "Жасуша" not in result.answer
     assert "Салыстыру шегі" in result.answer
     assert result.answer.startswith("Жоба дереккөздерінде FINZANJIR туралы расталған мәліметтер:")
+
+def test_uzbek_signal_question_uses_local_grounded_fallback_without_provider():
+    context = GroundedContext(items=(GroundedContextItem(
+        record_id="project_signal_advanced",
+        concept_id="advanced_signal_definition",
+        statement=(
+            "Ilg'or signal deb bir nechta mustaqil signallar birgalikda "
+            "baholangan holatga aytiladi."
+        ),
+        score=0.95,
+        provenance=({"source": "project-signal-definition"},),
+        evidence={"status": "supported"},
+    ),))
+
+    result = GroundedAnswerGenerator().generate(
+        "Aynan qaysi signallar ilg'or signal?", context
+    )
+
+    assert result.abstained is False
+    assert result.generation_mode == "local_composed_grounded"
+    assert result.citations == ("project_signal_advanced",)
+    assert "Ilg'or signal deb bir nechta mustaqil signallar" in result.answer
+    assert result.provider_status == "not_configured"
+
