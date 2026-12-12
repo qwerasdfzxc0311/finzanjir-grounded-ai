@@ -17,6 +17,7 @@ def _observation(scenario, signal_id, evidence_id, corroborating=None):
         "observed_at": "2026-11-12T09:00:00Z",
         "evidence_quality": 1.0,
         "recency_factor": 1.0,
+        "correlation_ref": f"corr-{scenario['scenario_id']}",
         "corroborating_signal_ids": corroborating or [],
         "rule_version": "scenario-rule-v1",
         "detector_version": "scenario-adapter-v1",
