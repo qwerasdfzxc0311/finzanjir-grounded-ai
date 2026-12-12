@@ -953,7 +953,12 @@
         "frodning oldini olish nizomi",
         "3759-1",
         "2026-yil 16-noyabr tahriri",
-        "LexUZ 8007760"
+        "LexUZ 8007760",
+        "3759 nizomı",
+        "masofalı finanslıq xızmetler",
+        "kredit hám tólem shólkemleri",
+        "tólem sisteması operatorı",
+        "nizom qaysı shólkemlerge tiyisli"
       ],
       "facet": "uzbekistan_regulatory_guidance",
       "relations": [],
@@ -1018,7 +1023,13 @@
         "kartani ilovaga bog‘lash",
         "ro‘yxatdan o‘tgan qurilma",
         "biometric verification",
-        "one time password"
+        "one time password",
+        "OTP kodı",
+        "bir mártelik kod",
+        "59 sekund",
+        "3 ret qáte",
+        "15 minut sheklew",
+        "kartani baylaw"
       ],
       "facet": "uzbekistan_regulatory_guidance",
       "relations": [],
@@ -1084,7 +1095,13 @@
         "masofadan boshqarish",
         "remote access",
         "parolni tiklash",
-        "qurilma barmoq izi"
+        "qurilma barmoq izi",
+        "jańa qurılma",
+        "aktiv sessiyalar",
+        "3 minut sessiya",
+        "sessiyanı juwıw",
+        "paroldı qayta tiklew",
+        "SIM almastrıw"
       ],
       "facet": "uzbekistan_regulatory_guidance",
       "relations": [],
@@ -1151,7 +1168,13 @@
         "device fingerprint",
         "root jailbreak",
         "emulator",
-        "phishing detection"
+        "phishing detection",
+        "tranzakciyalıq antifrod",
+        "tolemden aldın analiz",
+        "jiberiwshi hám qabıllawshı",
+        "VPN TOR",
+        "SIM almastrıw",
+        "masofadan basqarıw"
       ],
       "facet": "uzbekistan_regulatory_guidance",
       "relations": [],
@@ -1213,7 +1236,12 @@
         "bank ilovasida murojaat",
         "yo‘qotilgan summa",
         "hodisa vaqti",
-        "frod haqida ariza"
+        "frod haqida ariza",
+        "aldaw haqqında xabar",
+        "frod haqqında xabar beriw",
+        "joǵaltılǵan summa",
+        "waqıtı",
+        "firibgarlıq haqqında xabar"
       ],
       "facet": "uzbekistan_regulatory_guidance",
       "relations": [],
@@ -1276,7 +1304,12 @@
         "audit trail",
         "sana vaqt xavf sababi",
         "bloklangan tranzaksiya jurnali",
-        "evidence retention"
+        "evidence retention",
+        "shubhalı operaciyalar jurnalı",
+        "3 jıl saqlaw",
+        "qáwip sebebi",
+        "dálil izbe-izligi",
+        "bloklanǵan operaciya"
       ],
       "facet": "uzbekistan_regulatory_guidance",
       "relations": [],
@@ -1339,7 +1372,12 @@
         "jabrlanuvchi maqomi",
         "ichki ishlar organlariga ariza",
         "kreditni undirishni to‘xtatish",
-        "15 kun qaytarish"
+        "15 kun qaytarish",
+        "men almagan kredit",
+        "atımnan mikroqarz",
+        "ishki isler organı",
+        "jabırlanıwshı statusı",
+        "15 kún ishinde qaytarıw"
       ],
       "facet": "uzbekistan_regulatory_guidance",
       "relations": [],
@@ -1404,7 +1442,10 @@
         "TLS",
         "kriptografik kalit rotatsiyasi",
         "mobil ilova xavfsizligi",
-        "reverse engineering"
+        "reverse engineering",
+        "AES-256",
+        "mobil qosımsha qáwipsizligi",
+        "kiberqáwipsizlik"
       ],
       "facet": "uzbekistan_regulatory_guidance",
       "relations": [],
