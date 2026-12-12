@@ -1,6 +1,13 @@
 from finzanjir_ai.orchestration.intent import classify_query_intent, normalize_query_for_intent
 
 
+def test_mixed_technical_english_and_uzbek_question_is_detected_as_uzbek():
+    from finzanjir_ai.orchestration.intent import detect_query_language
+
+    query = "Risk Engine 87 ball chiqarsa, bu mijoz firibgar deganimi?"
+    assert detect_query_language(query) == "uz"
+
+
 def test_misspelled_tortoise_lifespan_is_general_knowledge():
     assert normalize_query_for_intent("toshvaqa qansha yil umir koradi") == "toshbaqa qancha yil umr ko'radi"
     assert classify_query_intent("toshvaqa qansha yil umir koradi") == "general_knowledge"
