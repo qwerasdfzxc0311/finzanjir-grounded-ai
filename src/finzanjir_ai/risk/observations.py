@@ -12,6 +12,7 @@ _ALLOWED_FIELDS = frozenset({
     "condition_met",
     "evidence_id",
     "event_key",
+    "correlation_ref",
     "source",
     "observed_at",
     "evidence_quality",
@@ -93,10 +94,17 @@ def normalize_signal_observations(
             or not re.fullmatch(r"[A-Za-z0-9._:-]{1,256}", event_key.strip())
         ):
             raise ValueError(f"signal_observations[{index}].event_key must be a 1-256 character opaque identifier")
+        correlation_ref = observation.get("correlation_ref")
+        if correlation_ref is not None and (
+            not isinstance(correlation_ref, str)
+            or not re.fullmatch(r"[A-Za-z0-9._:-]{1,256}", correlation_ref.strip())
+        ):
+            raise ValueError(f"signal_observations[{index}].correlation_ref must be a bounded opaque identifier")
         normalized.append({
             "signal_id": signal_id,
             "evidence_id": observation["evidence_id"].strip(),
             "event_key": event_key.strip(),
+            "correlation_ref": correlation_ref.strip() if isinstance(correlation_ref, str) else None,
             "source": observation["source"].strip(),
             "observed_at": observation["observed_at"].strip(),
             "evidence_quality": float(quality),
