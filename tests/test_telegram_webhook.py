@@ -449,6 +449,11 @@ def test_durable_memory_read_failure_falls_back_to_bounded_local_history(monkeyp
     import asyncio
 
     _configure(monkeypatch)
+    from cryptography.fernet import Fernet
+    monkeypatch.setenv("FINZANJIR_MEMORY_URL", "https://runtime.example")
+    monkeypatch.setenv("FINZANJIR_MEMORY_SERVICE_TOKEN", "service-test-token")
+    monkeypatch.setenv("TELEGRAM_MEMORY_ENCRYPTION_KEY", Fernet.generate_key().decode("ascii"))
+    monkeypatch.setenv("TELEGRAM_MEMORY_HASH_KEY", "h" * 40)
     telegram._remember_turn(55, "old question", "old answer")
 
     class OfflineMemoryClient:
@@ -465,6 +470,11 @@ def test_durable_memory_write_failure_does_not_discard_local_history(monkeypatch
     import asyncio
 
     _configure(monkeypatch)
+    from cryptography.fernet import Fernet
+    monkeypatch.setenv("FINZANJIR_MEMORY_URL", "https://runtime.example")
+    monkeypatch.setenv("FINZANJIR_MEMORY_SERVICE_TOKEN", "service-test-token")
+    monkeypatch.setenv("TELEGRAM_MEMORY_ENCRYPTION_KEY", Fernet.generate_key().decode("ascii"))
+    monkeypatch.setenv("TELEGRAM_MEMORY_HASH_KEY", "h" * 40)
     expected = [
         {"role": "user", "content": "new question"},
         {"role": "assistant", "content": "grounded answer"},
