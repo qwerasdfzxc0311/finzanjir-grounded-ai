@@ -80,7 +80,15 @@
         "apk yuborish",
         "telegram firibgarligi",
         "phishing",
-        "fishing"
+        "fishing",
+        "jalǵan bank profili",
+        "aldawshı profil",
+        "bir mártelik tastıyıqlaw kodı",
+        "zıyanlı APK",
+        "shubhalı silteme",
+        "поддельный профиль банка",
+        "одноразовый код",
+        "вредоносное приложение"
       ],
       "facet": "citizen_safety",
       "relations": [],
@@ -140,7 +148,12 @@
         "karta raqamini so‘rash",
         "sms kodni so‘rash",
         "bank nomidan yozish",
-        "soxta bank xodimi"
+        "soxta bank xodimi",
+        "bank xızmetkeri dep tanıstırıw",
+        "karta rekvizitlerin soraw",
+        "SMS kodın soraw",
+        "письмо от имени банка",
+        "запрос реквизитов карты"
       ],
       "facet": "citizen_safety",
       "relations": [],
@@ -199,7 +212,13 @@
         "hisobdan pul ketdi",
         "kartamdan pul yechildi",
         "transaction dispute",
-        "unauthorized payment"
+        "unauthorized payment",
+        "men ámelge asırmaǵan tranzakciya",
+        "kartadan pul ketti",
+        "kartanı bloklaw",
+        "emitent bankke xabar beriw",
+        "несанкционированная операция",
+        "чужое списание"
       ],
       "facet": "incident_response",
       "relations": [],
@@ -258,7 +277,11 @@
         "karta bankomatda qoldi",
         "atm kartani qaytarmadi",
         "bankomat ichida karta",
-        "lost retained card"
+        "lost retained card",
+        "bankomat kartanı qaytarmadı",
+        "karta bankomat ishinde qaldı",
+        "kartanı tez bloklaw",
+        "банкомат удержал карту"
       ],
       "facet": "incident_response",
       "relations": [],
@@ -317,7 +340,13 @@
         "pin",
         "karta maxfiy kodi",
         "maxfiy karta ma’lumoti",
-        "tasdiqlash kodi"
+        "tasdiqlash kodi",
+        "CVV kod",
+        "PIN kod",
+        "OTP kodı",
+        "karta qupıya maǵlıwmatı",
+        "секретный код карты",
+        "не сообщать OTP"
       ],
       "facet": "privacy",
       "relations": [],
@@ -386,7 +415,12 @@
         "drop account",
         "pulni olib berish",
         "kartamdan pul o‘tkazib ber",
-        "hisobidan pul o‘tkazish"
+        "hisobidan pul o‘tkazish",
+        "pul tasıwshı esap",
+        "aldaw arqalı jalb etilgen adam",
+        "tranzit esap",
+        "денежный мул",
+        "счет посредника"
       ],
       "facet": "fraud_typology",
       "relations": [],
@@ -446,7 +480,14 @@
         "tez naqdlashtirish",
         "pul oqimi",
         "rapid pass through",
-        "mule account"
+        "mule account",
+        "pul tez basqa esapqa ótkerildi",
+        "kishi sınaw ótkerimi",
+        "tez naqdlastırıw",
+        "pul aǵımı",
+        "быстрый перевод дальше",
+        "тестовый перевод",
+        "обналичивание"
       ],
       "facet": "fraud_typology",
       "relations": [],
@@ -515,7 +556,13 @@
         "victim payments",
         "takroriy kirimlar",
         "banklararo signal",
-        "cross bank"
+        "cross bank",
+        "qabul etiwshi bank",
+        "jiberiwshi bank",
+        "qayta-qayta kirim",
+        "banklar arasında signal",
+        "банк получателя",
+        "банк отправителя"
       ],
       "facet": "cross_institution",
       "relations": [],
@@ -575,7 +622,12 @@
         "pin saqlash",
         "magnit yo‘l",
         "track data",
-        "payment card data"
+        "payment card data",
+        "avtorizaciyadan keyin saqlaw",
+        "magistral maǵlıwmatı",
+        "shifrlanǵan bolsa da saqlaw",
+        "данные аутентификации",
+        "хранение CVV после авторизации"
       ],
       "facet": "data_protection",
       "relations": [],
@@ -636,7 +688,11 @@
         "case id ruxsati",
         "card id",
         "account id",
-        "obyekt darajasida avtorizatsiya"
+        "obyekt darajasida avtorizatsiya",
+        "obyekt dárejesinde ruxsat",
+        "basqa esap maǵlıwmatın ashıw",
+        "case ID ruxsatı",
+        "проверка доступа к объекту"
       ],
       "facet": "api_security",
       "relations": [],
@@ -695,7 +751,12 @@
         "function level authorization",
         "ortiqcha ma’lumot oshkor bo‘lishi",
         "rolga asoslangan ruxsat",
-        "RBAC"
+        "RBAC",
+        "maydan dárejesinde ruxsat",
+        "funkciya dárejesinde ruxsat",
+        "rol boyınsha ruxsat",
+        "права на свойства объекта",
+        "массовое присваивание"
       ],
       "facet": "api_security",
       "relations": [],
@@ -754,7 +815,12 @@
         "otp brute force",
         "qayta urinishlar",
         "api abuse",
-        "business flow abuse"
+        "business flow abuse",
+        "API soraw shegi",
+        "sorawlardı sheklew",
+        "OTP qayta urınıw",
+        "ресурсные ограничения API",
+        "ограничение частоты запросов"
       ],
       "facet": "api_security",
       "relations": [],
@@ -813,7 +879,12 @@
         "tashqi API",
         "unsafe API consumption",
         "url allowlist",
-        "bank API xavfsizligi"
+        "bank API xavfsizligi",
+        "API inventarı",
+        "sırtqı API qáwipsizligi",
+        "ruxsat etilgen URL tizimi",
+        "серверная подделка запросов",
+        "инвентаризация API"
       ],
       "facet": "api_security",
       "relations": [],
