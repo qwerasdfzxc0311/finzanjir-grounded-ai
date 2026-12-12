@@ -1,0 +1,106 @@
+import json
+
+import pytest
+
+from finzanjir_ai.knowledge.index import build_knowledge_index
+from finzanjir_ai.knowledge.loader import load_external_reference_records
+from finzanjir_ai.orchestration.engine import _is_project_knowledge_record
+from finzanjir_ai.retrieval.grounding import GroundedContextAssembler
+from finzanjir_ai.retrieval.hybrid import HybridRetriever
+
+
+def _records():
+    return load_external_reference_records()
+
+
+def _assert_retrieved(query: str, expected_id: str):
+    index = build_knowledge_index(_records())
+    results = HybridRetriever(index).search(query, top_k=20)
+    assert expected_id in {item.record_id for item in results}
+    context = GroundedContextAssembler(index).assemble(results, query=query)
+    assert expected_id in {item.record_id for item in context.items}
+    record = index.get_record(expected_id)
+    assert record is not None
+    assert _is_project_knowledge_record(record)
+    assert record.evidence["verification"] == "external_source_verified"
+    assert record.provenance[0]["source_type"] == "external_research"
+    return record
+
+
+def test_official_cbu_guidance_for_fake_profiles_and_otp_is_searchable():
+    record = _assert_retrieved("OTP soxta profil zararli APK", "extref_cbu_fake_profiles")
+    assert "cbu_warning_2025_03_17" in {
+        source["source_id"] for source in record.evidence["sources"]
+    }
+
+
+def test_cbu_unauthorized_transaction_response_is_searchable():
+    _assert_retrieved("men qilmagan tranzaksiya kartani bloklash", "extref_cbu_unauthorized_txn")
+
+
+def test_pci_sensitive_authentication_data_guidance_is_searchable():
+    _assert_retrieved("CVV PIN ma'lumotlarini avtorizatsiyadan keyin saqlash", "extref_pci_sad_storage")
+
+
+def test_fatf_money_mule_typology_is_searchable_without_guilt_claim():
+    record = _assert_retrieved("money mule pulni tezda boshqa hisobga yuborish", "extref_fatf_mule_caution")
+    assert "aybdor deb" in record.statement
+
+
+def test_owasp_object_level_api_authorization_is_searchable():
+    _assert_retrieved("API case id object level authorization", "extref_owasp_object_auth")
+
+
+def test_external_reference_loader_rejects_unverified_records(tmp_path):
+    document = {
+        "profile_type": "external_reference_knowledge",
+        "policy": {"author_approval_implied": False},
+        "sources": [{
+            "source_id": "s1",
+            "url": "https://example.org/source",
+        }],
+        "records": [{
+            "id": "extref_test",
+            "concept_id": "c1",
+            "canonical_concept_id": "c1",
+            "domain": "finzanjir_architecture",
+            "title": "Test",
+            "statement": "Test evidence statement.",
+            "aliases": [],
+            "evidence": {
+                "status": "supported",
+                "verification": "unverified",
+                "classification": "external_reference",
+                "sources": [{"source_id": "s1"}],
+            },
+            "provenance": [{"review_status": "external_source_verified"}],
+            "reconciliation": {},
+        }],
+    }
+    path = tmp_path / "external.json"
+    path.write_text(json.dumps(document), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="verification state"):
+        load_external_reference_records(path)
+
+
+def test_runtime_index_loads_external_references_and_graph(monkeypatch):
+    import finzanjir_ai.prototype.flow as flow
+
+    graph = {
+        "nodes": [{"id": "layer_01", "concept_id": "layer_concept", "label": "Dalil"}],
+        "edges": [],
+    }
+    monkeypatch.setattr(
+        flow, "load_canonical_knowledge",
+        lambda: {"records": [], "knowledge_graph": graph},
+    )
+    monkeypatch.setattr(flow, "load_author_profile_records", lambda: [])
+    monkeypatch.setattr(flow, "load_project_principle_records", lambda: [])
+    monkeypatch.setattr(flow, "load_external_reference_records", _records)
+
+    index = flow.SystemFlow.demo_knowledge_index()
+
+    assert index.get_record("extref_cbu_fake_profiles") is not None
+    assert index.relation_index is not None
+    assert index.relation_index.related_concept_ids("layer_concept") == ()
