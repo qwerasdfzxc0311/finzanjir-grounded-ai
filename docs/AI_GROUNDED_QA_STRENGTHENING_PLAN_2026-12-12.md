@@ -1,7 +1,7 @@
 # FINZANJIR Grounded AI — Independent QA and Knowledge Core Plan
 Date: 2026-12-12
 Branch: ai/grounded-qa-strengthening-2026-12-12
-Status: audited baseline and implementation plan; runtime changes are not yet claimed.
+Status: active feature-branch implementation; canonical corpus remains unchanged.
 
 ## 1. Audited repository baseline
 
@@ -11,6 +11,7 @@ Baseline: main
 The current repository already contains:
 - canonical knowledge corpus v0.6 (project documentation reports 8,804 records);
 - separately governed author profile and project-principles records;
+- separate external-reference knowledge layer (`data/external_reference_knowledge_v1.json`) with 13 source-checked records from six official/standards bodies;
 - multilingual intent detection, spelling normalization, morphology and script variants;
 - local query expansion, BM25-style lexical retrieval, Reciprocal Rank Fusion (RRF), reranking and evidence-status filtering;
 - Gemini/OpenRouter provider fallback in the current answer path;
@@ -133,8 +134,21 @@ The Git repository's file size or a 500 MB storage figure is not the same as run
 - Added `tests/test_knowledge_relations.py` for graph traversal, labels, dangling-edge rejection, corpus-index integration and backward compatibility.
 - Canonical source records and their statements, IDs, evidence and provenance were not modified.
 
+### External reference knowledge added
+
+A separate, non-canonical file `data/external_reference_knowledge_v1.json` now contains 13 source-checked records. It covers:
+- Central Bank of Uzbekistan guidance on fake official profiles, OTP/social engineering, suspicious bank emails, unrecognized transactions, retained ATM cards and card-secret handling;
+- FATF/INTERPOL/Egmont typologies for money-mule recruitment, small test transfers, rapid onward movement, unusual cash-out and sender/receiver institution visibility;
+- PCI Security Standards Council guidance on sensitive authentication data after authorization;
+- OWASP API Security Top 10 controls covering object-level authorization, authentication/property/function authorization, resource and business-flow limits, API inventory, SSRF and unsafe external API consumption.
+
+The records are loaded into the existing runtime knowledge index by `SystemFlow.demo_knowledge_index()`. They carry `external_source_verified` and `external_reference` metadata, source URLs, publisher/date fields and provenance. They are not marked author-confirmed and do not change the canonical v0.6 record count. Their statements explicitly distinguish external guidance from FINZANJIR's own confirmed design decisions. Money-mule and transaction patterns are indicators for review, never proof of guilt.
+
 ### Remaining work
 
-The graph is now available to runtime components through the knowledge index, but automatic graph-aware retrieval/ranking and evidence-linked multi-part answer planning are not yet implemented. Those require separate relevance rules and regression tests so that a graph relationship cannot be mistaken for direct evidence. The full GitHub Actions test workflow is currently running for the feature-branch commit; no pass result is claimed until it completes.
+- Complete the graph-aware retrieval/ranking integration and ensure graph relationships are not treated as direct evidence.
+- Build evidence-linked multi-part answer planning and test compound Uzbek/Karakalpak queries.
+- Add more authoritative Uzbekistan-specific legal and regulator material only after source-by-source review; the current external layer is not a complete legal knowledge base.
+- Run and inspect the full GitHub Actions suite; no pass result is claimed until it completes.
 
 This remains a draft feature branch. No production deployment, Render configuration change, or canonical knowledge migration has been performed.
