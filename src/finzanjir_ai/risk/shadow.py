@@ -168,16 +168,25 @@ def evaluate_detector_shadow_batch(
             features=features,
             evidence_quality=scenario.get("evidence_quality", 1.0),
             recency_factor=scenario.get("recency_factor", 1.0),
+            evidence_refs=scenario.get("evidence_refs"),
         )
         by_id = {item["signal_id"]: item for item in detection["detections"]}
         target_results = [by_id[signal_id] for signal_id in target_ids]
         insufficient = [item["signal_id"] for item in target_results if item["status"] == "INSUFFICIENT_DATA"]
+        missing_identity = [
+            item["signal_id"]
+            for item in target_results
+            if item["status"] == "DETECTED" and item.get("evidence_identity_status") == "MISSING"
+        ]
         evaluation = evaluate_signal_set(
             detection["signal_observations"],
             escalation_threshold=escalation_threshold,
         )
         if insufficient:
             predicted = "abstained_insufficient_data"
+            abstained[expected] += 1
+        elif missing_identity:
+            predicted = "abstained_missing_event_identity"
             abstained[expected] += 1
         else:
             predicted = "suspicious" if evaluation["case_eligible"] else "benign"
@@ -197,6 +206,7 @@ def evaluate_detector_shadow_batch(
             "target_signal_ids": target_ids,
             "target_signal_statuses": {item["signal_id"]: item["status"] for item in target_results},
             "insufficient_target_signal_ids": insufficient,
+            "missing_evidence_identity_signal_ids": missing_identity,
             "detected_signal_ids": detection["detected_signal_ids"],
             "score": evaluation["score"],
             "risk_level": evaluation["risk_level"],
@@ -234,7 +244,7 @@ def evaluate_detector_shadow_batch(
         "results": results,
         "limitations": [
             "Only explicitly labelled synthetic feature bundles and candidate detector rules were evaluated.",
-            "Target features that are missing are reported as abstentions, not benign outcomes.",
+            "Target features or explicit source-event identity that are missing are reported as abstentions, not benign outcomes.",
             "This does not measure real bank source coverage, real-world fraud prevalence, or production precision/recall.",
             "Risk Score is a prioritization score, not a probability or guilt finding.",
             "No Case, payment, bank status, customer block, or authoritative decision is created.",
