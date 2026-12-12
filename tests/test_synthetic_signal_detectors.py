@@ -371,6 +371,13 @@ def test_every_signal_zero_recency_factor_contributes_zero_priority(rule):
         observed_at="2026-11-12T09:00:00Z",
         features=_fixture(rule),
         recency_factor=0,
+        evidence_refs={
+            rule["signal_id"]: {
+                "event_key": f"event-{rule['signal_id']}",
+                "evidence_id": f"evidence-{rule['signal_id']}",
+                "correlation_ref": f"correlation-{rule['signal_id']}",
+            }
+        },
     )
     outcome = next(item for item in detection["detections"] if item["signal_id"] == rule["signal_id"])
     assert outcome["status"] == "DETECTED"
