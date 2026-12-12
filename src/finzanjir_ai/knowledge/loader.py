@@ -105,7 +105,7 @@ def load_external_reference_records(path: Path | None = None) -> list[dict]:
         raise ValueError("Every external source must have a unique ID and HTTPS URL")
     required = {
         "id", "concept_id", "canonical_concept_id", "domain", "title", "statement",
-        "aliases", "evidence", "provenance", "reconciliation",
+        "aliases", "layer_refs", "evidence", "provenance", "reconciliation",
     }
     seen: set[str] = set()
     for position, record in enumerate(records):
@@ -115,6 +115,15 @@ def load_external_reference_records(path: Path | None = None) -> list[dict]:
         if not record_id.startswith("extref_") or record_id in seen:
             raise ValueError(f"Invalid or duplicate external reference ID: {record_id}")
         seen.add(record_id)
+        layer_refs = record.get("layer_refs")
+        valid_layers = {f"finzanjir_layer_{number:02d}" for number in range(1, 17)}
+        if (
+            not isinstance(layer_refs, list)
+            or not layer_refs
+            or len(set(layer_refs)) != len(layer_refs)
+            or any(layer not in valid_layers for layer in layer_refs)
+        ):
+            raise ValueError(f"External reference {record_id} has invalid FINZANJIR layer_refs")
         if record.get("domain") != "finzanjir_architecture":
             raise ValueError(f"External reference {record_id} has an invalid domain")
         evidence = record.get("evidence")
