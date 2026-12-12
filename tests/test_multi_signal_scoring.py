@@ -332,3 +332,12 @@ def test_unresolved_corroboration_policies_remain_suppressed(signal_id):
     target = next(item for item in result["contributions"] if item["signal_id"] == signal_id)
     assert target["score_eligible"] is False
     assert target["score_suppressed_reason"] == "corroboration_policy_pending"
+
+
+def test_sig036_rejects_same_timestamp_followup_as_not_later():
+    result = evaluate_signal_set([
+        _event("SIG-036", "ev-micro", correlation_ref="card-ref-1"),
+        _event("SIG-002", "ev-follow-up", correlation_ref="card-ref-1"),
+    ])
+    target = next(item for item in result["contributions"] if item["signal_id"] == "SIG-036")
+    assert target["score_eligible"] is False
