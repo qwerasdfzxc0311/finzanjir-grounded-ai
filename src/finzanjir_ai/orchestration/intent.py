@@ -297,10 +297,8 @@ def is_signal_guilt_query(query: str) -> bool:
             "firibgar deganimi", "mijoz firibgar", "guilty", "is the customer a fraudster",
         ))
     )
-    return (
+    return is_risk_score_guilt_query(query) or (
         bool(tokens & signal_terms) and direct_guilt_question
-    ) or (
-        len(risk_score_terms) >= 2 and direct_guilt_question
     )
 
 
