@@ -21,6 +21,24 @@ def test_health_endpoint_reports_runtime_api():
     assert response.json()["service"] == "finzanjir-grounded-ai"
 
 
+def test_ai_endpoint_accepts_full_12_turn_telegram_history():
+    history = [
+        {"role": "user" if index % 2 == 0 else "assistant", "content": f"Old conversation turn {index}"}
+        for index in range(24)
+    ]
+    response = client.post(
+        "/api/ai/answer",
+        json={
+            "question": "FINZANJIR nima?",
+            "runtime_refs": [],
+            "conversation_history": history,
+            "model_policy": "grounded",
+        },
+    )
+    assert response.status_code == 200
+    assert response.json()["answer"]
+
+
 def test_ai_endpoint_answers_from_grounded_knowledge():
     response = client.post(
         "/api/ai/answer",
